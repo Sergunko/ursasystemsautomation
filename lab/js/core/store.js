@@ -84,9 +84,18 @@ export function createSimulationStore() {
         AI_Underrange: false,
         User_Bit_1: false,
         User_Bit_2: false,
+        Tank_Low_LS: true,
+        Tank_High_LS: false,
+        Pump_Run_Cmd: false,
+        Tank_High_Alarm: false,
+        Alarm_Active: false,
+        Beacon_Light: false,
       },
+      reals: { Tank_Level_Pct: 52.0 },
       timers: {
         Jam_Timer: { preset: 4000, acc: 0, en: false, tt: false, dn: false },
+        Flash_On_Tmr: { preset: 500, acc: 0, en: false, tt: false, dn: false },
+        Flash_Off_Tmr: { preset: 500, acc: 0, en: false, tt: false, dn: false },
       },
       counters: {
         Box_Counter: { preset: 100, acc: 0, cu: false, dn: false, prevIn: false },
@@ -125,7 +134,10 @@ export function createSimulationStore() {
       ],
       nextBoxId: 4,
     },
+    // Pump & Tank level process (second plant scene)
+    tank: { levelPct: 52.0, inflowOpen: true, drainOpen: false, impellerAngle: 0 },
     ui: {
+      scene: 'sorter', // 'sorter' | 'tank'
       pbStartHoldMs: 0,
       pbStopPressed: false,
       selectedDevice: 'vfd2',
@@ -166,14 +178,29 @@ export function stepSimulation(sim, dtMs) {
   let rawPe1 = false;
   let rawPe2 = false;
   for (const b of sim.conv.boxes) {
-    if (!b.diverting) {
+    // A parcel sliding onto the transfer (y = 0) is still on the deck and can break a beam
+    if (!b.diverting || b.y === 0) {
       if (b.x <= sim.conv.pe1X && (b.x + b.w) >= sim.conv.pe1X) rawPe1 = true;
       if (b.x <= sim.conv.pe2X && (b.x + b.w) >= sim.conv.pe2X) rawPe2 = true;
     }
   }
   const rioActive = Boolean(e.sensors24VWired && netStatus.rioCommOk);
 
+  // Tank level physics (pump needs its run command, a closed safety relay and 480V)
+  const tank = sim.tank;
+  if (tank.inflowOpen) tank.levelPct += 9.0 * dt;
+  if (tank.drainOpen) tank.levelPct -= 6.0 * dt;
+  if (sim.plc.bools.Pump_Run_Cmd && safetyOk && e.mainDisconnectClosed) {
+    tank.levelPct -= 16.0 * dt;
+    tank.impellerAngle += 9 * dt;
+  }
+  tank.levelPct = Math.max(0, Math.min(100, tank.levelPct));
+
   // 5. Update PLC Input Table
+  sim.plc.bools.Tank_Low_LS = tank.levelPct >= 20.0;
+  sim.plc.bools.Tank_High_LS = tank.levelPct >= 80.0;
+  if (!sim.plc.reals) sim.plc.reals = {};
+  sim.plc.reals.Tank_Level_Pct = Math.round(tank.levelPct * 10) / 10;
   if (sim.ui.pbStartHoldMs > 0) {
     sim.ui.pbStartHoldMs = Math.max(0, sim.ui.pbStartHoldMs - dtMs);
   }
@@ -270,10 +297,16 @@ export function stepSimulation(sim, dtMs) {
     }
 
     if (b.diverting) {
-      // Gliding up into Top Takeaway Chute (Lane A)!
-      b.x += 120 * dt;
-      b.y -= 175 * dt;
-      if (b.y < -95) {
+      // 90-degree pop-up transfer: square up on Spur A, then lift straight UP
+      const targetX = 742 - b.w * 0.5;
+      const step = Math.max(speed2, 200) * dt;
+      if (Math.abs(targetX - b.x) > step) {
+        b.x += Math.sign(targetX - b.x) * step;
+      } else {
+        b.x = targetX;
+        b.y -= 180 * dt;
+      }
+      if (b.y < -118) {
         sim.conv.divertedCount += 1;
         respawnBox(sim, b);
       }
@@ -292,7 +325,7 @@ export function stepSimulation(sim, dtMs) {
     b.x = Math.max(b.x, nextX); // an already-overlapping parcel waits, never jumps backward
 
     // Trigger divert into Takeaway Chute if the diverter is up as parcel reaches divert zone!
-    if (sim.conv.divertAngle > 16 && b.x + b.w >= sim.conv.divertX - 18 && b.x <= sim.conv.divertX + 35) {
+    if (sim.conv.divertAngle > 16 && b.x + b.w >= sim.conv.divertX - 18 && b.x + b.w * 0.5 <= 748) {
       b.diverting = true;
     } else if (b.x > 985) {
       sim.conv.straightCount += 1;

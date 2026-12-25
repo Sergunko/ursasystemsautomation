@@ -24,6 +24,15 @@ function resetCellClean(sim) {
   sim.plc.bools.Conv_Run_Cmd = true;
   sim.plc.bools.Divert_Sol_Cmd = false;
   sim.mode = 'RUN';
+  sim.ui.scene = 'sorter';
+  sim.tank = { levelPct: 52.0, inflowOpen: true, drainOpen: false, impellerAngle: 0 };
+  sim.plc.bools.Pump_Run_Cmd = false;
+  sim.plc.bools.Tank_High_Alarm = false;
+  sim.plc.bools.Alarm_Active = false;
+  sim.plc.bools.Beacon_Light = false;
+  sim.plc.reals = { Tank_Level_Pct: 52.0 };
+  sim.plc.timers.Flash_On_Tmr = { preset: 500, acc: 0, en: false, tt: false, dn: false };
+  sim.plc.timers.Flash_Off_Tmr = { preset: 500, acc: 0, en: false, tt: false, dn: false };
 }
 
 export const MISSIONS = [
@@ -37,7 +46,7 @@ export const MISSIONS = [
       resetCellClean(sim);
     },
     grade() {
-      return { passed: false, hint: 'Free Sandbox Mode — select Exercise 01–08 in the top bar to test a commissioning or troubleshooting scenario.' };
+      return { passed: false, hint: 'Free Sandbox Mode — select Exercise 01–11 in the top bar to test a commissioning or troubleshooting scenario.' };
     },
   },
   {
@@ -298,6 +307,117 @@ export const MISSIONS = [
       if (!sim.elec.audit.clampedZeroMa) return { passed: false, hint: 'Select Clamp Meter and click "4-20mA Loop" test point to verify 0.00 mA first.' };
       if (sim.elec.analogWireBroken || getAnalogLoopMa(sim.elec) < 4.0) return { passed: false, hint: 'Click "Repair 4-20mA Wire" in Hardware & Wiring.' };
       return { passed: true, hint: `EXERCISE 09 PASSED! Verified 0.00 mA broken loop and restored ${getAnalogLoopMa(sim.elec).toFixed(2)} mA live signal.` };
+    },
+  },
+  {
+    id: 'm8_pumptank',
+    num: '10',
+    title: 'Auto Pump-Down Tank Control + High-Level Alarm',
+    stage: 'PUMP & TANK',
+    brief: 'Classic controls interview test! Switch to OFFLINE EDIT and build: 1) Rung 0: Auto pump-down seal-in — start Pump_Run_Cmd when Tank_High_LS (80%) closes, seal in Pump_Run_Cmd, and keep running while Tank_Low_LS (20%) is closed. 2) Rung 1: Use GRT (Tank_Level_Pct > 85) -> OTE Tank_High_Alarm. Switch to ONLINE RUN and Verify!',
+    setup(sim) {
+      resetCellClean(sim);
+      sim.ui.scene = 'tank';
+      sim.ui.selectedDevice = 'tank';
+      sim.tank.levelPct = 65.0;
+      sim.tank.inflowOpen = true;
+      sim.rungs = [
+        {
+          id: 'rung0',
+          comment: 'EXERCISE 10: Pump-down seal-in (Tank_High_LS starts, Tank_Low_LS stops) -> Pump_Run_Cmd',
+          nodes: [{ type: 'XIC', tag: 'Tank_Low_LS' }],
+        },
+        {
+          id: 'rung1',
+          comment: 'EXERCISE 10: High-level alarm above 85% -> Tank_High_Alarm',
+          nodes: [{ type: 'GRT', tag: 'Tank_Level_Pct', sourceB: 85 }],
+        },
+      ];
+    },
+    grade(sim) {
+      if (sim.mode !== 'RUN') return { passed: false, hint: 'Switch back to ONLINE / RUN mode before verifying!' };
+      const rungs = cloneRungs(sim.rungs);
+      const st = {
+        bools: { Tank_Low_LS: true, Tank_High_LS: false, Pump_Run_Cmd: false, Tank_High_Alarm: false },
+        reals: { Tank_Level_Pct: 50 },
+        timers: {}, counters: {},
+      };
+      prescanProgram(rungs, st);
+      // Two scans per step so outputs settle regardless of rung order
+      const scan = (low, high, level) => {
+        st.bools.Tank_Low_LS = low;
+        st.bools.Tank_High_LS = high;
+        st.reals.Tank_Level_Pct = level;
+        evalProgram(rungs, st, 20);
+        evalProgram(rungs, st, 20);
+      };
+      scan(true, false, 50);
+      if (st.bools.Pump_Run_Cmd) return { passed: false, hint: 'Pump started at 50% — it must wait until Tank_High_LS closes.' };
+      if (st.bools.Tank_High_Alarm) return { passed: false, hint: 'Tank_High_Alarm is ON at 50%! Use GRT Tank_Level_Pct > 85.' };
+      scan(true, true, 82);
+      if (!st.bools.Pump_Run_Cmd) return { passed: false, hint: 'Pump did not start when Tank_High_LS closed. Add XIC Tank_High_LS -> OTE Pump_Run_Cmd on Rung 0.' };
+      if (st.bools.Tank_High_Alarm) return { passed: false, hint: 'Alarm tripped at 82% — it should only trip above 85%.' };
+      scan(true, false, 55);
+      if (!st.bools.Pump_Run_Cmd) return { passed: false, hint: 'Pump dropped out when Tank_High_LS opened! Seal it in with a parallel XIC Pump_Run_Cmd branch.' };
+      scan(false, false, 15);
+      if (st.bools.Pump_Run_Cmd) return { passed: false, hint: 'Pump kept running below 20%! XIC Tank_Low_LS must be in series to break the seal-in.' };
+      scan(true, true, 90);
+      if (!st.bools.Tank_High_Alarm) return { passed: false, hint: 'Tank_High_Alarm did not turn ON at 90%. Add OTE Tank_High_Alarm after the GRT on Rung 1.' };
+      return { passed: true, hint: 'EXERCISE 10 PASSED! Pump-down hysteresis seal-in and high-level alarm verified.' };
+    },
+  },
+  {
+    id: 'm9_flasher',
+    num: '11',
+    title: 'Two-Timer 1 Hz Flashing Stacklight Beacon',
+    stage: 'TIMERS & LOGIC',
+    brief: 'Build a classic two-timer flasher! Switch to OFFLINE EDIT: Rung 0: XIC Alarm_Active -> XIO Flash_Off_Tmr.DN -> TON Flash_On_Tmr (500 ms). Rung 1: XIC Flash_On_Tmr.DN -> TON Flash_Off_Tmr (500 ms). Rung 2: XIC Flash_On_Tmr.DN -> OTE Beacon_Light (or XIC Flash_On_Tmr.TT). Switch to ONLINE RUN and Verify!',
+    setup(sim) {
+      resetCellClean(sim);
+      sim.ui.scene = 'tank';
+      sim.plc.bools.Alarm_Active = true;
+      sim.rungs = [
+        {
+          id: 'rung0',
+          comment: 'EXERCISE 11: ON-time timer (Flash_On_Tmr 500 ms)',
+          nodes: [{ type: 'XIC', tag: 'Alarm_Active' }],
+        },
+        {
+          id: 'rung1',
+          comment: 'EXERCISE 11: OFF-time timer (Flash_Off_Tmr 500 ms)',
+          nodes: [],
+        },
+        {
+          id: 'rung2',
+          comment: 'EXERCISE 11: Drive the stacklight beacon',
+          nodes: [{ type: 'OTE', tag: 'Beacon_Light' }],
+        },
+      ];
+    },
+    grade(sim) {
+      if (sim.mode !== 'RUN') return { passed: false, hint: 'Switch back to ONLINE / RUN mode before verifying!' };
+      const rungs = cloneRungs(sim.rungs);
+      const st = { bools: { Alarm_Active: false, Beacon_Light: false }, timers: {}, counters: {} };
+      prescanProgram(rungs, st);
+      for (let t = 0; t < 2000; t += 50) {
+        evalProgram(rungs, st, 50);
+        if (st.bools.Beacon_Light) return { passed: false, hint: 'Beacon_Light is ON with Alarm_Active = 0! Gate the flasher with XIC Alarm_Active.' };
+      }
+      st.bools.Alarm_Active = true;
+      let prev = false;
+      let onEdges = 0;
+      let offEdges = 0;
+      for (let t = 0; t < 2000; t += 50) {
+        evalProgram(rungs, st, 50);
+        const lit = Boolean(st.bools.Beacon_Light);
+        if (lit && !prev) onEdges += 1;
+        if (!lit && prev) offEdges += 1;
+        prev = lit;
+      }
+      if (onEdges < 2 || offEdges < 2) {
+        return { passed: false, hint: 'Beacon_Light is not blinking at 1 Hz. Check both 500 ms TONs, XIO Flash_Off_Tmr.DN on Rung 0, and the contact driving Beacon_Light.' };
+      }
+      return { passed: true, hint: 'EXERCISE 11 PASSED! Two-timer flasher is blinking the stacklight beacon.' };
     },
   },
 ];

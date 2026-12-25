@@ -45,7 +45,17 @@ export function initPlantView(sim, onStateChanged) {
     { id: 'pe1',    x: 356, y: 98,  w: 40,  h: 112 },
     { id: 'vfd2',   x: 505, y: 206, w: 145, h: 44 },
     { id: 'pe2',    x: 656, y: 98,  w: 40,  h: 112 },
-    { id: 'divert', x: 680, y: 14,  w: 190, h: 202 },
+    { id: 'divert', x: 696, y: 14,  w: 230, h: 202 },
+  ];
+
+  // Tank scene: valve / alarm toggles drawn on the canvas, plus device inspection
+  const TANK_HITBOXES = [
+    { id: 'safety', x: 18,  y: 14,  w: 176, h: 44 },
+    { id: 'tank',   x: 18,  y: 72,  w: 174, h: 38, action: () => { sim.tank.inflowOpen = !sim.tank.inflowOpen; } },
+    { id: 'tank',   x: 18,  y: 120, w: 174, h: 38, action: () => { sim.tank.drainOpen = !sim.tank.drainOpen; } },
+    { id: 'tank',   x: 18,  y: 168, w: 174, h: 38, action: () => { sim.plc.bools.Alarm_Active = !sim.plc.bools.Alarm_Active; } },
+    { id: 'tank',   x: 245, y: 34,  w: 210, h: 190 },
+    { id: 'tank',   x: 515, y: 150, w: 80,  h: 100 },
   ];
 
   function getTransform() {
@@ -69,6 +79,7 @@ export function initPlantView(sim, onStateChanged) {
   }
 
   function parcelAt(lx, ly) {
+    if (sim.ui.scene === 'tank') return null;
     for (let i = sim.conv.boxes.length - 1; i >= 0; i--) {
       const b = sim.conv.boxes[i];
       const cy = 160 - b.h * 0.5 + (b.y || 0);
@@ -78,7 +89,8 @@ export function initPlantView(sim, onStateChanged) {
   }
 
   function deviceAt(lx, ly) {
-    return HITBOXES.find(hb => lx >= hb.x && lx <= hb.x + hb.w && ly >= hb.y && ly <= hb.y + hb.h);
+    const list = sim.ui.scene === 'tank' ? TANK_HITBOXES : HITBOXES;
+    return list.find(hb => lx >= hb.x && lx <= hb.x + hb.w && ly >= hb.y && ly <= hb.y + hb.h);
   }
 
   function updateCursor() {
@@ -112,6 +124,7 @@ export function initPlantView(sim, onStateChanged) {
     } else {
       const hb = deviceAt(pointer.lx, pointer.ly);
       if (hb) {
+        if (hb.action) hb.action();
         sim.ui.selectedDevice = hb.id;
         onStateChanged();
       }
@@ -133,6 +146,31 @@ export function initPlantView(sim, onStateChanged) {
   canvas.addEventListener('pointerleave', () => { pointer = null; updateCursor(); });
 
   $('btnSpawnParcel').addEventListener('click', () => spawnParcel(sim));
+
+  // Plant scene toggle
+  function syncSceneUi() {
+    const tank = sim.ui.scene === 'tank';
+    $('btnSceneSorter').classList.toggle('btn-amber', !tank);
+    $('btnSceneTank').classList.toggle('btn-amber', tank);
+    $('cellTitleTxt').textContent = tank
+      ? 'CELL 01 — PUMP & TANK LEVEL PROCESS + 3-TIER STACKLIGHT'
+      : 'CELL 01 — TOP-DOWN SINGULATOR & LINEAR SORTER PLAN VIEW';
+    $('cellHintTxt').textContent = tank
+      ? '(Click valves & Alarm_Active to test • Click devices to inspect)'
+      : '(Click & hold any parcel to jam/drag • Click devices to inspect)';
+  }
+  function setScene(scene) {
+    sim.ui.scene = scene;
+    if (drag) { drag.box.held = false; drag = null; }
+    sim.ui.selectedDevice = scene === 'tank' ? 'tank' : 'vfd2';
+    syncSceneUi();
+    updateCursor();
+    onStateChanged();
+  }
+  $('btnSceneSorter').addEventListener('click', () => setScene('sorter'));
+  $('btnSceneTank').addEventListener('click', () => setScene('tank'));
+  // Initial highlight only: onStateChanged is not usable until the other views exist
+  syncSceneUi();
 
   // Virtual Test Instruments
   document.querySelectorAll('.tool-btn').forEach(btn => {
@@ -307,8 +345,11 @@ export function initPlantView(sim, onStateChanged) {
       title = 'Photoeye PE_02 (Divert)';
       detail = !e.sensors24VWired ? 'NO 24VDC POWER!' : (!ns.rioCommOk ? 'RIO OFFLINE!' : `PLC Tag PE_02_Blocked = ${sim.plc.bools.PE_02_Blocked ? '1 (BLOCKED)' : '0 (CLEAR)'}`);
     } else if (sel === 'divert') {
-      title = 'Pop-Up Belt Diverter';
-      detail = !e.divertSolenoidWired ? 'SOLENOID UNWIRED!' : (!ns.rioCommOk ? 'RIO OFFLINE!' : `Divert_Sol_Cmd = ${sim.plc.bools.Divert_Sol_Cmd ? '1 (POPPED UP -> CHUTE A)' : '0 (RECESSED -> LANE B)'}`);
+      title = 'Pop-Up Right-Angle Transfer';
+      detail = !e.divertSolenoidWired ? 'SOLENOID UNWIRED!' : (!ns.rioCommOk ? 'RIO OFFLINE!' : `Divert_Sol_Cmd = ${sim.plc.bools.Divert_Sol_Cmd ? '1 (POPPED UP -> SPUR A)' : '0 (RECESSED -> LANE B)'}`);
+    } else if (sel === 'tank') {
+      title = 'TANK_01 / PUMP_1';
+      detail = `Level ${sim.tank.levelPct.toFixed(1)}% • Low_LS=${sim.plc.bools.Tank_Low_LS ? 1 : 0} High_LS=${sim.plc.bools.Tank_High_LS ? 1 : 0} • Pump_Run_Cmd=${sim.plc.bools.Pump_Run_Cmd ? 1 : 0}`;
     } else if (sel === 'rio') {
       title = 'Remote I/O Block';
       detail = `${sim.net.devices.rio.ip} • ${ns.rioCommOk ? 'LINK OK' : 'OFFLINE'} • 24VDC Sensors: ${e.sensors24VWired ? 'OK' : 'OPEN'}`;
@@ -320,8 +361,13 @@ export function initPlantView(sim, onStateChanged) {
     $('inspectorDetail').textContent = detail;
   }
 
+  let lastSyncedScene = null;
   function renderPlant(stepInfo) {
     syncCanvasSize();
+    if (sim.ui.scene !== lastSyncedScene) {
+      lastSyncedScene = sim.ui.scene;
+      syncSceneUi();
+    }
     const e = sim.elec;
     const v = sim.vfd;
     const ma = stepInfo.ma;
@@ -406,6 +452,12 @@ export function initPlantView(sim, onStateChanged) {
     const sel = sim.ui.selectedDevice || 'vfd2';
     const ns = stepInfo.netStatus;
 
+    if (sim.ui.scene === 'tank') {
+      drawTankScene(ctx, sim, stepInfo, sel === 'safety');
+      ctx.restore();
+      return;
+    }
+
     // --- 1. TOP-LEFT FIELD MODULES: CAT-3 SAFETY RELAY & REMOTE I/O BLOCK ---
     drawModuleBox(ctx, 18, 14, 174, 44, 'CAT-3 SAFETY RELAY',
       `CH1:${stepInfo.ch1Ok ? '24V' : '0V'} CH2:${stepInfo.ch2Ok ? '24V' : '0V'} STO:${stepInfo.safetyOk ? 'OK' : 'OPEN'}`,
@@ -421,44 +473,35 @@ export function initPlantView(sim, onStateChanged) {
     ctx.lineWidth = 1.2;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
-    ctx.moveTo(298, 58); ctx.lineTo(298, 82); ctx.lineTo(725, 82);
+    ctx.moveTo(298, 58); ctx.lineTo(298, 82); ctx.lineTo(700, 82);
     ctx.moveTo(375, 82); ctx.lineTo(375, 114);
     ctx.moveTo(675, 82); ctx.lineTo(675, 114);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // --- 2. ANGLED TAKEAWAY CHUTE A (TOP-RIGHT, PLAN VIEW) ---
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(705, 126);
-    ctx.lineTo(785, 16);
-    ctx.lineTo(862, 16);
-    ctx.lineTo(782, 126);
-    ctx.closePath();
+    // --- 2. TAKEAWAY SPUR A (strictly 90° to the sorter) ---
     ctx.fillStyle = '#141820';
-    ctx.fill();
     ctx.strokeStyle = '#333b4a';
     ctx.lineWidth = 2;
+    ctx.fillRect(700, 14, 84, 114);
+    ctx.strokeRect(700, 14, 84, 114);
+
+    // Horizontal gravity rollers
+    ctx.strokeStyle = '#252c38';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let ry = 24; ry < 124; ry += 13) {
+      ctx.moveTo(705, ry);
+      ctx.lineTo(779, ry);
+    }
     ctx.stroke();
 
-    // Gravity rollers inside Takeaway Chute A
-    ctx.strokeStyle = '#252c38';
-    ctx.lineWidth = 1.5;
-    for (let t = 0.14; t < 0.92; t += 0.13) {
-      const lx1 = 705 + (785 - 705) * t;
-      const ly1 = 126 + (16 - 126) * t;
-      ctx.beginPath();
-      ctx.moveTo(lx1 + 4, ly1);
-      ctx.lineTo(lx1 + 73, ly1);
-      ctx.stroke();
-    }
     ctx.fillStyle = '#8b95a5';
     ctx.font = 'bold 10px Consolas, monospace';
-    ctx.fillText(`CHUTE A (DIVERT: ${sim.conv.divertedCount})`, 870, 32);
+    ctx.fillText(`SPUR A (90° TRANSFER: ${sim.conv.divertedCount})`, 794, 32);
     ctx.fillStyle = '#5c6472';
     ctx.font = '10px Consolas, monospace';
-    ctx.fillText('GRAVITY TAKEAWAY', 870, 46);
-    ctx.restore();
+    ctx.fillText('GRAVITY TAKEAWAY', 794, 46);
 
     // --- 3. ZONE 1: BULK INFEED CHUTE (x = 18..122, y = 124..196) ---
     ctx.fillStyle = '#141820';
@@ -497,8 +540,8 @@ export function initPlantView(sim, onStateChanged) {
     ctx.fillText('MAIN SORTER BELT (60 Hz)', 455, 118);
     ctx.fillText(`LANE B (STRAIGHT: ${sim.conv.straightCount}) →`, 828, 212);
 
-    // Pop-Up Skewed Belt/Roller Diverter embedded in the belt bed below Chute A
-    drawPopUpDivertBed(ctx, 696, 132, 86, 56, sim.conv.beltOffset2,
+    // Pop-up right-angle transfer embedded in the belt bed below Spur A
+    drawPopUpDivertBed(ctx, 700, 132, 84, 56, sim.ui.tickTime * 60,
       stepInfo.divertActive, e.divertSolenoidWired, sel === 'divert');
 
     // Main Sorter Drive Motor M2 / VFD_2 (bottom-mounted plan view)
@@ -533,11 +576,6 @@ export function initPlantView(sim, onStateChanged) {
       const jammed = e.boxJammedOnPe && i === 0;
 
       ctx.save();
-      if (b.diverting) {
-        ctx.translate(cx + b.w * 0.5, cy + b.h * 0.5);
-        ctx.rotate(-0.52);
-        ctx.translate(-(cx + b.w * 0.5), -(cy + b.h * 0.5));
-      }
       // Kraft cardboard top-down box
       ctx.fillStyle = jammed ? '#3b1818' : '#2c241b';
       ctx.strokeStyle = b.held ? '#eab308' : (jammed ? '#ef4444' : (b.diverting ? '#22c55e' : '#b48246'));
@@ -605,43 +643,43 @@ function drawTopDownBelt(ctx, x, y, w, h, offset, moving) {
   ctx.fillRect(x + w - 8, y + 4, 6, h - 8);
 }
 
-function drawPopUpDivertBed(ctx, x, y, w, h, offset, active, wired, selected) {
+function drawPopUpDivertBed(ctx, x, y, w, h, travel, active, wired, selected) {
   ctx.save();
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.clip();
 
-  // Recessed bed housing
+  // Bed housing
   ctx.fillStyle = '#080a0e';
   ctx.fillRect(x, y, w, h);
 
-  // Parallel narrow strips skewed -38 deg (up-and-right toward Chute A)
-  ctx.translate(x + w * 0.5, y + h * 0.5);
-  ctx.rotate((-38 * Math.PI) / 180);
-  for (let s = -2; s <= 2; s++) {
-    const sy = s * 18;
-    ctx.fillStyle = active ? '#22c55e' : '#242a36';
-    ctx.fillRect(-65, sy - 4.5, 130, 9);
+  // 4 narrow lift belts running 90° to the main belt
+  for (let s = 0; s < 4; s++) {
+    const bx = x + 12 + s * 20;
+    ctx.fillStyle = active ? '#22c55e' : '#232936';
+    ctx.fillRect(bx - 5, y + 3, 10, h - 6);
 
     if (active) {
-      // Chevrons travel with the sorter belt (13px pitch divides the 26px offset wrap)
+      // Upward-moving chevron treads
       ctx.strokeStyle = '#052e16';
       ctx.lineWidth = 1.8;
-      for (let cx = -65 + (offset % 13); cx < 65; cx += 13) {
+      for (let cy = y + h - (travel % 13); cy > y - 6; cy -= 13) {
         ctx.beginPath();
-        ctx.moveTo(cx - 3, sy - 3.5);
-        ctx.lineTo(cx + 1, sy);
-        ctx.lineTo(cx - 3, sy + 3.5);
+        ctx.moveTo(bx - 4, cy + 4);
+        ctx.lineTo(bx, cy);
+        ctx.lineTo(bx + 4, cy + 4);
         ctx.stroke();
       }
     }
   }
   ctx.restore();
 
-  // Housing frame: red when the solenoid wire is open
+  // Housing frame: red dashed when the solenoid wire is open
   ctx.strokeStyle = !wired ? '#ef4444' : '#363e4d';
   ctx.lineWidth = !wired ? 1.8 : 1.2;
+  if (!wired) ctx.setLineDash([5, 3]);
   ctx.strokeRect(x, y, w, h);
+  ctx.setLineDash([]);
 
   if (selected) {
     ctx.strokeStyle = '#60a5fa';
@@ -725,4 +763,186 @@ function drawModuleBox(ctx, x, y, w, h, title, sub, statusCol, selected) {
   ctx.fillStyle = statusCol;
   ctx.font = '9px Consolas, monospace';
   ctx.fillText(sub, x + 12, y + 34);
+}
+
+function drawTankScene(ctx, sim, stepInfo, safetySelected) {
+  const tank = sim.tank;
+  const bools = sim.plc.bools;
+  const pumping = !!(bools.Pump_Run_Cmd && stepInfo.safetyOk);
+  const level = Math.max(0, Math.min(100, tank.levelPct));
+  const travel = sim.ui.tickTime * 40;
+
+  const text = (str, x, y, color = '#8b95a5', size = 10, align = 'left') => {
+    ctx.fillStyle = color;
+    ctx.font = `bold ${size}px Consolas, monospace`;
+    ctx.textAlign = align;
+    ctx.fillText(str, x, y);
+    ctx.textAlign = 'left';
+  };
+  const circle = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); };
+  const pipe = (pts) => {
+    ctx.lineJoin = 'round';
+    for (const [color, width] of [['#363e4d', 10], ['#161a22', 6]]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.stroke();
+    }
+  };
+  // Green chevrons travelling along a straight run
+  const flow = (x1, y1, x2, y2) => {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    ctx.save();
+    ctx.translate(x1, y1);
+    ctx.rotate(Math.atan2(y2 - y1, x2 - x1));
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 1.8;
+    for (let d = travel % 24; d < len; d += 24) {
+      ctx.beginPath();
+      ctx.moveTo(d - 3, -3);
+      ctx.lineTo(d + 1, 0);
+      ctx.lineTo(d - 3, 3);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  // Left: safety module + clickable controls (same rects as TANK_HITBOXES)
+  drawModuleBox(ctx, 18, 14, 174, 44, 'CAT-3 SAFETY RELAY',
+    `CH1:${stepInfo.ch1Ok ? '24V' : '0V'} CH2:${stepInfo.ch2Ok ? '24V' : '0V'} STO:${stepInfo.safetyOk ? 'OK' : 'OPEN'}`,
+    stepInfo.safetyOk ? '#22c55e' : '#ef4444', safetySelected);
+
+  const button = (y, label, on, color) => {
+    ctx.fillStyle = '#151922';
+    ctx.strokeStyle = on ? color : '#2c3340';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(18, y, 174, 38, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = on ? color : '#475569';
+    circle(31, y + 19, 4);
+    ctx.fill();
+    text(label, 43, y + 23, on ? '#e5e7eb' : '#8b95a5');
+  };
+  button(72, `INFLOW VALVE: ${tank.inflowOpen ? 'OPEN' : 'CLOSED'}`, tank.inflowOpen, '#22c55e');
+  button(120, `DRAIN VALVE: ${tank.drainOpen ? 'OPEN' : 'CLOSED'}`, tank.drainOpen, '#22c55e');
+  button(168, `ALARM_ACTIVE: ${bools.Alarm_Active ? 'ON' : 'OFF'}`, bools.Alarm_Active, '#ef4444');
+
+  // Pipework (drawn first so the vessel and pump sit on top)
+  pipe([[215, 18], [330, 18], [330, 34]]);
+  if (tank.inflowOpen) flow(218, 18, 326, 18);
+  pipe([[330, 224], [330, 242], [500, 242], [500, 188], [530, 188]]);
+  pipe([[555, 165], [555, 116], [725, 116]]);
+  if (pumping) {
+    flow(336, 242, 494, 242);
+    flow(555, 158, 555, 120);
+    flow(562, 116, 722, 116);
+  }
+  text('DISCHARGE →', 640, 104);
+
+  // TANK_01
+  ctx.fillStyle = '#0f1217';
+  ctx.fillRect(245, 34, 170, 190);
+  const liquidH = 190 * level / 100;
+  const surface = 224 - liquidH;
+  if (liquidH > 0) {
+    ctx.fillStyle = '#3b82f6';
+    ctx.beginPath();
+    ctx.moveTo(245, 224);
+    for (let x = 245; x <= 415; x += 10) {
+      const wave = Math.sin(x * 0.09 + sim.ui.tickTime * 3) * Math.min(2, liquidH);
+      ctx.lineTo(x, Math.max(34, Math.min(224, surface + wave)));
+    }
+    ctx.lineTo(415, 224);
+    ctx.closePath();
+    ctx.fill();
+  }
+  if (tank.inflowOpen) {
+    ctx.fillStyle = 'rgba(59, 130, 246, 0.6)';
+    ctx.fillRect(327, 34, 6, Math.max(0, surface - 34));
+    flow(330, 36, 330, Math.max(36, surface));
+  }
+  ctx.strokeStyle = '#4b5563';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(245, 34, 170, 190);
+  for (const pct of [20, 80]) {
+    const y = 224 - 190 * pct / 100;
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(245, y);
+    ctx.lineTo(261, y);
+    ctx.stroke();
+    text(`${pct}%`, 265, y + 3, '#cbd5e1');
+  }
+  ctx.fillStyle = 'rgba(12, 14, 18, 0.75)';
+  ctx.fillRect(292, 114, 76, 30);
+  text(`${level.toFixed(0)}%`, 330, 137, '#f8fafc', 24, 'center');
+  text('TANK_01', 237, 46, '#d1d5db', 10, 'right');
+
+  // Side-mounted float switches
+  const floatSwitch = (y, name, pct, wet) => {
+    const color = wet ? '#eab308' : '#64748b';
+    ctx.fillStyle = color;
+    ctx.fillRect(415, y - 2, 6, 4);
+    circle(425, y, 5);
+    ctx.fill();
+    text(name, 434, y - 1, color, 9.5);
+    text(`(${pct}%) = ${wet ? 1 : 0}`, 434, y + 11, color, 9.5);
+  };
+  floatSwitch(72, 'Tank_High_LS', 80, bools.Tank_High_LS);
+  floatSwitch(186, 'Tank_Low_LS', 20, bools.Tank_Low_LS);
+
+  // PUMP_1
+  ctx.fillStyle = '#161a22';
+  ctx.strokeStyle = pumping ? '#22c55e' : '#4b5563';
+  ctx.lineWidth = 2.5;
+  circle(555, 188, 28);
+  ctx.fill();
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(555, 188);
+  ctx.rotate(tank.impellerAngle);
+  ctx.strokeStyle = pumping ? '#22c55e' : '#64748b';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 5; i++) {
+    ctx.rotate(Math.PI * 2 / 5);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(12, -3, 17, 11);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.fillStyle = '#d1d5db';
+  circle(555, 188, 4);
+  ctx.fill();
+  text(`PUMP_1 ${pumping ? 'RUNNING' : 'STOPPED'}`, 592, 192, pumping ? '#22c55e' : '#8b95a5');
+
+  // 3-tier stacklight tower
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(809, 196, 12, 22);
+  ctx.fillRect(787, 218, 56, 10);
+  ctx.fillRect(803, 28, 24, 10);
+  const lens = (y, on, color, dim, label, tag) => {
+    ctx.save();
+    if (on) {
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 18;
+    }
+    ctx.fillStyle = on ? color : dim;
+    ctx.beginPath();
+    ctx.roundRect(790, y, 50, 50, 6);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = '#363e4d';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    text(label, 854, y + 22, on ? color : '#8b95a5', 11);
+    text(tag, 854, y + 37, '#64748b', 9.5);
+  };
+  lens(38, bools.Tank_High_Alarm, '#ef4444', '#3a1618', 'HIGH ALARM', 'Tank_High_Alarm');
+  lens(92, bools.Beacon_Light, '#eab308', '#3a2f10', 'BEACON', 'Beacon_Light');
+  lens(146, bools.Pump_Run_Cmd, '#22c55e', '#10301c', 'PUMP RUN', 'Pump_Run_Cmd');
 }

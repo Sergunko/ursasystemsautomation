@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createSimulationStore, stepSimulation } from '../lab/js/core/store.js';
-import { buildCrossReference } from '../lab/js/core/ladder.js';
+import { buildCrossReference, evalProgram, prescanProgram, getNumericTag } from '../lab/js/core/ladder.js';
 import { evaluateNetwork, runPing, assignBootpIp } from '../lab/js/core/network.js';
 import { probeTestPoint } from '../lab/js/core/electrical.js';
 import { MISSIONS } from '../lab/js/missions/missions.js';
@@ -23,6 +23,46 @@ test('Ladder cross-reference detects duplicate OTE double-coil and mixed OTE+OTL
   assert.equal(xref.Motor_Out.hasMixedLatch, false);
   assert.equal(xref.Alarm_Bit.hasDoubleCoil, false);
   assert.equal(xref.Alarm_Bit.hasMixedLatch, true);
+});
+
+test('ONS passes power for exactly one scan per rising edge and prescan clears it', () => {
+  const rungs = [{ id: 'r0', nodes: [{ type: 'XIC', tag: 'In' }, { type: 'ONS', tag: 'ONS_1' }, { type: 'OTE', tag: 'Pulse' }] }];
+  const st = { bools: { In: true }, timers: {}, counters: {} };
+  evalProgram(rungs, st, 10);
+  assert.equal(st.bools.Pulse, true);
+  evalProgram(rungs, st, 10);
+  assert.equal(st.bools.Pulse, false);
+  st.bools.In = false;
+  evalProgram(rungs, st, 10);
+  st.bools.In = true;
+  evalProgram(rungs, st, 10);
+  assert.equal(st.bools.Pulse, true);
+  prescanProgram(rungs, st);
+  assert.deepEqual(st.onsBits, {});
+});
+
+test('Comparisons evaluate REAL tags, timer/counter members and literals, and are cross-referenced', () => {
+  const st = {
+    bools: {},
+    reals: { Tank_Level_Pct: 80 },
+    timers: { Jam_Timer: { preset: 4000, acc: 1500 } },
+    counters: { Box_Counter: { preset: 100, acc: 7 } },
+  };
+  assert.equal(getNumericTag(st, 'Jam_Timer.ACC'), 1500);
+  assert.equal(getNumericTag(st, 'Box_Counter.PRESET'), 100);
+  assert.equal(getNumericTag(st, '12.5'), 12.5);
+
+  const expected = { GRT: false, LES: false, EQU: true, GEQ: true, LEQ: true };
+  for (const [type, result] of Object.entries(expected)) {
+    const rungs = [{ id: 'r0', nodes: [{ type, tag: 'Tank_Level_Pct', sourceB: 80 }, { type: 'OTE', tag: 'Out' }] }];
+    evalProgram(rungs, st, 10);
+    assert.equal(st.bools.Out, result, type);
+  }
+
+  const xref = buildCrossReference([
+    { id: 'r0', nodes: [{ type: 'GRT', tag: 'Box_Counter.ACC', sourceB: 'Jam_Timer.ACC' }, { type: 'ONS', tag: 'ONS_1' }] },
+  ]);
+  assert.deepEqual(Object.keys(xref).sort(), ['Box_Counter', 'Jam_Timer', 'ONS_1']);
 });
 
 test('Exercise 01 (End-to-End Cell Commissioning: Hardware -> EtherNet/IP -> Run)', () => {
@@ -189,5 +229,44 @@ test('Exercise 09 (4-20mA Live-Zero Broken Loop): clamp 0mA -> repair wire passe
   sim.elec.analogWireBroken = false;
   stepSimulation(sim, 20);
   assert.equal(sim.plc.bools.AI_Underrange, false);
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Exercise 10 (Pump-Down Tank): fails initially, passes with seal-in + GRT > 85 alarm', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m8_pumptank');
+  m.setup(sim);
+  assert.equal(sim.ui.scene, 'tank');
+  assert.equal(m.grade(sim).passed, false);
+
+  sim.rungs[0].nodes = [
+    {
+      type: 'BRANCH',
+      legs: [
+        [{ type: 'XIC', tag: 'Tank_High_LS' }],
+        [{ type: 'XIC', tag: 'Pump_Run_Cmd' }],
+      ],
+    },
+    { type: 'XIC', tag: 'Tank_Low_LS' },
+    { type: 'OTE', tag: 'Pump_Run_Cmd' },
+  ];
+  sim.rungs[1].nodes.push({ type: 'OTE', tag: 'Tank_High_Alarm' });
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Exercise 11 (Two-Timer Flasher): fails initially, passes with 500 ms TON pair (DN or TT output)', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m9_flasher');
+  m.setup(sim);
+  assert.equal(m.grade(sim).passed, false);
+
+  sim.rungs[0].nodes.push({ type: 'XIO', tag: 'Flash_Off_Tmr.DN' });
+  sim.rungs[0].nodes.push({ type: 'TON', tag: 'Flash_On_Tmr', preset: 500 });
+  sim.rungs[1].nodes.push({ type: 'XIC', tag: 'Flash_On_Tmr.DN' });
+  sim.rungs[1].nodes.push({ type: 'TON', tag: 'Flash_Off_Tmr', preset: 500 });
+  sim.rungs[2].nodes.unshift({ type: 'XIC', tag: 'Flash_On_Tmr.DN' });
+  assert.equal(m.grade(sim).passed, true);
+
+  sim.rungs[2].nodes[0].tag = 'Flash_On_Tmr.TT';
   assert.equal(m.grade(sim).passed, true);
 });

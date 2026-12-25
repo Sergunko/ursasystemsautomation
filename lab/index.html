@@ -56,9 +56,10 @@
     <!-- TOP-DOWN LINEAR SORTER & SINGULATOR CELL (FULL WIDTH, ASPECT-LOCKED) -->
     <section class="cell-card">
       <div class="cell-header mono">
-        <div class="cell-title">
-          <span>CELL 01 — TOP-DOWN SINGULATOR &amp; LINEAR SORTER PLAN VIEW</span>
-          <span class="cell-hint">(Click &amp; hold any parcel to jam/drag • Click devices to inspect)</span>
+        <div class="cell-title" style="flex-wrap:wrap;">
+          <span id="cellTitleTxt">CELL 01 — TOP-DOWN SINGULATOR &amp; LINEAR SORTER PLAN VIEW</span>
+          <div class="scene-switch" style="display:inline-flex; gap:4px;"><button class="btn btn-sm" id="btnSceneSorter">Linear Sorter</button><button class="btn btn-sm" id="btnSceneTank">Pump &amp; Tank + Stacklight</button></div>
+          <span class="cell-hint" id="cellHintTxt">(Click &amp; hold any parcel to jam/drag • Click devices to inspect)</span>
         </div>
         <div class="cell-kpis">
           <span>VFD_1: <strong id="kpiVfd1">35.0 Hz</strong></span>
@@ -125,11 +126,16 @@
             <button class="pal-btn" data-add="OTL" title="Output Latch">(L) OTL</button>
             <button class="pal-btn" data-add="OTU" title="Output Unlatch">(U) OTU</button>
             <button class="pal-btn" data-add="BRANCH" title="Parallel OR Branch">⑂ Branch</button>
+            <button class="pal-btn" data-add="ONS" title="One-Shot Rising — passes power for one scan">[ONS]</button>
+            <button class="pal-btn" data-add="GRT" title="Greater Than (A &gt; B)">GRT &gt;</button>
+            <button class="pal-btn" data-add="LES" title="Less Than (A &lt; B)">LES &lt;</button>
+            <button class="pal-btn" data-add="EQU" title="Equal (A = B)">EQU =</button>
             <button class="pal-btn" data-add="TON" title="Timer On Delay">TON</button>
             <button class="pal-btn" data-add="TOF" title="Timer Off Delay">TOF</button>
             <button class="pal-btn" data-add="CTU" title="Count Up">CTU</button>
             <button class="pal-btn" data-add="RES" title="Reset Timer/Counter">RES</button>
             <button class="pal-btn" id="btnAddRung">+ Rung</button>
+            <button class="pal-btn" id="btnUndo" title="Undo last edit (Ctrl+Z)">↶ Undo</button>
           </div>
         </div>
 
@@ -302,7 +308,14 @@
 
       <!-- TAB 4: CONTROLLER TAGS & CROSS-REFERENCE -->
       <div class="wb-pane" id="paneTags" style="display:none;">
-        <div class="ladder-canvas mono" id="xrefView"></div>
+        <div class="ladder-canvas mono" id="xrefView">
+          <form class="xref-add" id="xrefAddForm" autocomplete="off">
+            <input id="xrefNewTag" class="net-input" maxlength="32" placeholder="New_Bit_Name" aria-label="New BOOL tag name" />
+            <button type="submit" class="btn btn-sm">+ Add BOOL Tag</button>
+            <span class="xref-add-msg" id="xrefAddMsg" role="status"></span>
+          </form>
+          <div id="xrefTable"></div>
+        </div>
       </div>
     </section>
   </main>

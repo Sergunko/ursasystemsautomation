@@ -106,7 +106,37 @@ export function getBoolTag(state, tag) {
     }
     return false;
   }
+  // A tag used as ONS storage reads as that storage bit
+  if (state.onsBits && state.onsBits[tag] !== undefined) return state.onsBits[tag];
   return Boolean(state.bools && state.bools[tag]);
+}
+
+export const COMPARE_TYPES = new Set(['EQU', 'GRT', 'LES', 'GEQ', 'LEQ']);
+
+export function isNumericLiteral(value) {
+  return String(value).trim() !== '' && Number.isFinite(Number(value));
+}
+
+// Numeric operand: REAL tag, timer/counter .ACC / .PRESET (.PRE), or a literal. Unknown tags read 0.
+export function getNumericTag(state, tag) {
+  if (typeof tag === 'number') return tag;
+  if (!tag) return 0;
+  if (state.reals && state.reals[tag] !== undefined) return Number(state.reals[tag]) || 0;
+  if (isNumericLiteral(tag)) return Number(tag);
+  const [base, rawProp] = String(tag).split('.');
+  const member = (rawProp || '').toLowerCase();
+  const prop = member === 'pre' ? 'preset' : member;
+  if (prop !== 'acc' && prop !== 'preset') return 0;
+  const src = (state.timers && state.timers[base]) || (state.counters && state.counters[base]);
+  return Number(src && src[prop]) || 0;
+}
+
+function compareValues(type, a, b) {
+  if (type === 'GRT') return a > b;
+  if (type === 'LES') return a < b;
+  if (type === 'GEQ') return a >= b;
+  if (type === 'LEQ') return a <= b;
+  return a === b;
 }
 
 export function setBoolTag(state, tag, value) {
@@ -150,6 +180,7 @@ export function prescanProgram(rungs, state) {
     }
   }
   for (const r of rungs) walk(r.nodes);
+  state.onsBits = {};
 }
 
 export function evalProgram(rungs, state, dtMs) {
@@ -172,6 +203,17 @@ export function evalProgram(rungs, state, dtMs) {
       } else if (node.type === 'XIO') {
         const val = getBoolTag(state, node.tag);
         const condTrue = !val;
+        power = powerBefore && condTrue;
+        powerMap[key] = { powerBefore, condTrue, powerAfter: power };
+      } else if (node.type === 'ONS') {
+        if (!state.onsBits) state.onsBits = {};
+        const prev = Boolean(state.onsBits[node.tag]);
+        power = powerBefore && !prev; // TRUE for exactly one scan on the rising rung-in edge
+        state.onsBits[node.tag] = powerBefore;
+        powerMap[key] = { powerBefore, condTrue: power, powerAfter: power };
+      } else if (COMPARE_TYPES.has(node.type)) {
+        const sourceB = typeof node.sourceB === 'number' ? node.sourceB : getNumericTag(state, String(node.sourceB));
+        const condTrue = compareValues(node.type, getNumericTag(state, node.tag), sourceB);
         power = powerBefore && condTrue;
         powerMap[key] = { powerBefore, condTrue, powerAfter: power };
       } else if (node.type === 'OTE') {
@@ -269,15 +311,16 @@ export function evalProgram(rungs, state, dtMs) {
   return powerMap;
 }
 
-const DESTRUCTIVE_TYPES = new Set(['OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES']);
+const DESTRUCTIVE_TYPES = new Set(['OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES', 'ONS']);
 
 export function buildCrossReference(rungs) {
   const map = {};
   function add(tag, rungIdx, type) {
-    if (!tag) return;
+    // Literal compare operands are constants, not tags
+    if (!tag || typeof tag !== 'string' || isNumericLiteral(tag)) return;
     const baseTag = tag.split('.')[0];
     if (!map[baseTag]) {
-      map[baseTag] = { tag: baseTag, refs: [], destructiveCount: 0, hasDoubleCoil: false, hasMixedLatch: false };
+      map[baseTag] = { tag: baseTag, refs: [], destructiveCount: 0, hasDoubleCoil: false, hasMixedLatch: false, hasDuplicateOns: false };
     }
     const destructive = DESTRUCTIVE_TYPES.has(type);
     map[baseTag].refs.push({ rungIdx, type, fullTag: tag, destructive });
@@ -289,6 +332,7 @@ export function buildCrossReference(rungs) {
         for (const leg of n.legs) walk(leg, rIdx);
       } else {
         add(n.tag, rIdx, n.type);
+        if (COMPARE_TYPES.has(n.type)) add(n.sourceB, rIdx, n.type);
       }
     }
   }
@@ -299,6 +343,7 @@ export function buildCrossReference(rungs) {
     const latch = entry.refs.filter(r => r.type === 'OTL' || r.type === 'OTU').length;
     entry.hasDoubleCoil = ote > 1;
     entry.hasMixedLatch = ote > 0 && latch > 0;
+    entry.hasDuplicateOns = entry.refs.filter(r => r.type === 'ONS').length > 1;
   }
   return map;
 }

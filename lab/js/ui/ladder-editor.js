@@ -1,6 +1,7 @@
 // PLC Ladder Logic Editor — Continuous Seamless SVG Schematic Wires + Drag-and-Drop (OFFLINE/EDIT only)
-import { buildCrossReference, getBoolTag } from '../core/ladder.js';
+import { buildCrossReference, cloneRungs, getBoolTag, getNumericTag, isNumericLiteral, COMPARE_TYPES } from '../core/ladder.js';
 import { setPlcMode } from '../core/store.js';
+import { getAnalogLoopMa } from '../core/electrical.js';
 
 const BOOL_TAGS = [
   'Safety_Relay_OK',
@@ -19,11 +20,39 @@ const BOOL_TAGS = [
   'AI_Underrange',
   'User_Bit_1',
   'User_Bit_2',
+  'Tank_Low_LS',
+  'Tank_High_LS',
+  'Pump_Run_Cmd',
+  'Tank_High_Alarm',
+  'Alarm_Active',
+  'Beacon_Light',
+  'Flash_On_Tmr.DN',
+  'Flash_Off_Tmr.DN',
+  'Start_PB_Alt',
+  'ONS_1',
+  'ONS_2',
 ];
-const TIMER_TAGS = ['Jam_Timer', 'Delay_Timer'];
+const TIMER_TAGS = ['Jam_Timer', 'Delay_Timer', 'Flash_On_Tmr', 'Flash_Off_Tmr'];
 const COUNTER_TAGS = ['Box_Counter', 'Part_Counter'];
-const OUTPUT_BOOL_TAGS = ['Permissives_OK', 'Conv_Run_Cmd', 'Divert_Sol_Cmd', 'User_Bit_1', 'User_Bit_2'];
+const OUTPUT_BOOL_TAGS = [
+  'Permissives_OK', 'Conv_Run_Cmd', 'Divert_Sol_Cmd', 'User_Bit_1', 'User_Bit_2',
+  'Pump_Run_Cmd', 'Tank_High_Alarm', 'Beacon_Light',
+];
+const NUMERIC_TAGS = [
+  'Tank_Level_Pct', 'VFD_2_Hz', 'Analog_mA',
+  'Box_Counter.ACC', 'Box_Counter.PRE', 'Part_Counter.ACC',
+  'Jam_Timer.ACC', 'Jam_Timer.PRE', 'Delay_Timer.ACC', 'Flash_On_Tmr.ACC', 'Flash_Off_Tmr.ACC',
+];
 const OUTPUT_TYPES = new Set(['OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES']);
+const TYPE_OPTIONS = ['XIC', 'XIO', 'ONS', 'EQU', 'GRT', 'LES', 'GEQ', 'LEQ', 'OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES'];
+const BIT_TYPES = new Set(['XIC', 'XIO', 'OTE', 'OTL', 'OTU']);
+// Rewritten by the I/O scan every cycle, so toggling them would do nothing
+const FIELD_INPUT_TAGS = new Set([
+  'Safety_Relay_OK', 'PB_Stop_NC', 'PB_Start_NO', 'PE_01_Blocked', 'PE_02_Blocked', 'VFD_Faulted', 'AI_Underrange',
+]);
+const CMP_SYMBOLS = { EQU: '=', GRT: '>', LES: '<', GEQ: '≥', LEQ: '≤' };
+const TAG_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]{0,31}$/;
+const UNDO_LIMIT = 25;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -37,6 +66,7 @@ function createNodeFromType(type, rungHintIdx = 0) {
       ],
     };
   }
+  if (COMPARE_TYPES.has(type)) return { type, tag: 'Tank_Level_Pct', sourceB: 80 };
   if (type === 'TON' || type === 'TOF') return { type, tag: 'Jam_Timer', preset: 4000 };
   if (type === 'CTU') return { type, tag: 'Box_Counter', preset: 100 };
   if (type === 'RES') return { type, tag: 'Jam_Timer' };
@@ -46,12 +76,122 @@ function createNodeFromType(type, rungHintIdx = 0) {
   return { type, tag: rungHintIdx === 3 ? 'PE_02_Blocked' : 'PE_01_Blocked' };
 }
 
+// Read-only live numeric sources. A later writer of plc.reals[name] overrides the mapping.
+function mapLiveReal(reals, name, read) {
+  if (Object.hasOwn(reals, name)) return;
+  let override;
+  Object.defineProperty(reals, name, {
+    enumerable: true,
+    configurable: true,
+    get: () => override ?? read(),
+    set: (v) => { override = v; },
+  });
+}
+
+function formatNum(v) {
+  return Number.isInteger(v) ? String(v) : v.toFixed(2);
+}
+
 export function initLadderEditor(sim, onStateChanged) {
   const $ = id => document.getElementById(id);
 
   let selectedRungIdx = 0;
   let selectedPath = null; // { rungIdx, branchIdx, legIdx, nodeIdx }
   let dragPayload = null;  // Fallback in-memory drag payload alongside dataTransfer
+  let undoStack = [];
+  let undoOwner = sim.rungs; // program the undo history belongs to
+  const customTags = [];
+
+  if (!sim.plc.reals) sim.plc.reals = {};
+  mapLiveReal(sim.plc.reals, 'VFD_2_Hz', () => Math.round(sim.vfd.actualHz * 10) / 10);
+  mapLiveReal(sim.plc.reals, 'Analog_mA', () => Math.round(getAnalogLoopMa(sim.elec) * 100) / 100);
+
+  // Loading an exercise replaces sim.rungs; its history must not carry over
+  function syncRungOwner() {
+    if (sim.rungs === undoOwner) return;
+    undoOwner = sim.rungs;
+    undoStack = [];
+    selectedPath = null;
+    selectedRungIdx = Math.min(selectedRungIdx, Math.max(0, sim.rungs.length - 1));
+  }
+
+  // Call immediately BEFORE mutating sim.rungs
+  function pushUndo() {
+    syncRungOwner();
+    undoStack.push(cloneRungs(sim.rungs));
+    if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+    updateUndoBtn();
+  }
+
+  function updateUndoBtn() {
+    $('btnUndo').disabled = sim.mode !== 'EDIT' || undoStack.length === 0;
+  }
+
+  function undo() {
+    syncRungOwner();
+    if (sim.mode !== 'EDIT' || undoStack.length === 0) return;
+    sim.rungs = undoStack.pop();
+    undoOwner = sim.rungs;
+    selectedPath = null;
+    selectedRungIdx = Math.min(selectedRungIdx, Math.max(0, sim.rungs.length - 1));
+    renderLadder(true);
+    onStateChanged();
+  }
+
+  $('btnUndo').addEventListener('click', undo);
+
+  document.addEventListener('keydown', (ev) => {
+    if (sim.mode !== 'EDIT' || !(ev.ctrlKey || ev.metaKey) || ev.shiftKey || ev.key.toLowerCase() !== 'z') return;
+    if ($('paneLadder').style.display === 'none') return;
+    if (ev.target.closest?.('input, textarea, [contenteditable="true"]')) return; // native text undo
+    ev.preventDefault();
+    undo();
+  });
+
+  // First ONS_n storage bit that no instruction references yet
+  function nextOnsTag() {
+    const used = buildCrossReference(sim.rungs);
+    let n = 1;
+    while (Object.hasOwn(used, `ONS_${n}`)) n += 1;
+    return `ONS_${n}`;
+  }
+
+  function newNodeFor(type, rungIdx) {
+    if (type === 'ONS') return { type, tag: nextOnsTag() };
+    return createNodeFromType(type, rungIdx);
+  }
+
+  function wrapInBranch(pathObj) {
+    const r = sim.rungs[pathObj.rungIdx];
+    pushUndo();
+    r.nodes[pathObj.nodeIdx] = {
+      type: 'BRANCH',
+      legs: [
+        [r.nodes[pathObj.nodeIdx]],
+        [{ type: 'XIC', tag: 'Conv_Run_Cmd' }],
+      ],
+    };
+  }
+
+  const canWrapType = type => type === 'XIC' || type === 'XIO' || COMPARE_TYPES.has(type);
+
+  // Change a node's instruction type, moving its operands to something that type can use
+  function retypeNode(node, type) {
+    const prev = node.type;
+    node.type = type;
+    if (type === 'TON' || type === 'TOF') { node.tag = 'Jam_Timer'; node.preset = node.preset || 4000; }
+    else if (type === 'CTU') { node.tag = 'Box_Counter'; node.preset = node.preset || 100; }
+    else if (COMPARE_TYPES.has(type)) {
+      if (!COMPARE_TYPES.has(prev)) { node.tag = 'Tank_Level_Pct'; node.sourceB = 80; }
+    } else if (type === 'ONS') {
+      node.tag = ''; // drop the old operand so it is not counted as an ONS bit
+      node.tag = nextOnsTag();
+    } else if (COMPARE_TYPES.has(prev) || prev === 'ONS') {
+      if (type === 'RES') node.tag = 'Jam_Timer';
+      else node.tag = OUTPUT_TYPES.has(type) ? 'Conv_Run_Cmd' : 'PE_01_Blocked';
+    }
+    if (!COMPARE_TYPES.has(type)) delete node.sourceB;
+  }
 
   // Mode Toggle: Strictly locked in ONLINE / RUN, editable + draggable in OFFLINE / EDIT
   $('btnPlcRun').addEventListener('click', () => {
@@ -74,12 +214,14 @@ export function initLadderEditor(sim, onStateChanged) {
     $('btnPlcRun').classList.toggle('active', !isEdit);
     $('btnPlcEdit').classList.toggle('active', isEdit);
     $('plcLockHint').textContent = isEdit
-      ? 'EDIT MODE: Drag instructions onto rungs (or click to edit Tag/Type).'
-      : 'Locked while Online — switch to OFFLINE / EDIT to drag, add, or edit instructions.';
+      ? 'EDIT MODE: Drag instructions onto rungs (or click to edit Tag/Type/Comment).'
+      : 'Locked while Online — switch to OFFLINE / EDIT to drag, add, or edit instructions. Right-click test bits to Toggle.';
     document.querySelectorAll('#idePalette .pal-btn').forEach(b => {
       b.disabled = !isEdit;
       if (b.dataset.add) b.draggable = isEdit;
     });
+    syncRungOwner();
+    updateUndoBtn();
     $('propBar').style.display = isEdit ? 'flex' : 'none';
   }
 
@@ -98,11 +240,12 @@ export function initLadderEditor(sim, onStateChanged) {
       const type = btn.dataset.add;
       const rung = sim.rungs[selectedRungIdx];
       if (!rung) return;
-      const newNode = createNodeFromType(type, selectedRungIdx);
+      const newNode = newNodeFor(type, selectedRungIdx);
 
       if (selectedPath && selectedPath.branchIdx !== null && type !== 'BRANCH') {
         const br = rung.nodes[selectedPath.branchIdx];
         if (br && br.type === 'BRANCH') {
+          pushUndo();
           br.legs[selectedPath.legIdx].push(newNode);
           renderLadder(true);
           onStateChanged();
@@ -112,6 +255,7 @@ export function initLadderEditor(sim, onStateChanged) {
 
       const isInput = !OUTPUT_TYPES.has(type);
       const last = rung.nodes[rung.nodes.length - 1];
+      pushUndo();
       if (isInput && last && OUTPUT_TYPES.has(last.type)) {
         rung.nodes.splice(rung.nodes.length - 1, 0, newNode);
       } else {
@@ -124,6 +268,7 @@ export function initLadderEditor(sim, onStateChanged) {
 
   $('btnAddRung').addEventListener('click', () => {
     if (sim.mode !== 'EDIT') return;
+    pushUndo();
     sim.rungs.push({
       id: 'rung_' + Date.now(),
       comment: 'Custom Rung — drag contacts & coils onto wire',
@@ -181,7 +326,8 @@ export function initLadderEditor(sim, onStateChanged) {
 
     if (payload.kind === 'palette') {
       if (target.branchIdx !== null && payload.type === 'BRANCH') return; // keep branches 1-level clean
-      const newNode = createNodeFromType(payload.type, target.rungIdx);
+      const newNode = newNodeFor(payload.type, target.rungIdx);
+      pushUndo();
       if (target.branchIdx !== null) {
         const br = rung.nodes[target.branchIdx];
         if (br && br.type === 'BRANCH') {
@@ -225,6 +371,7 @@ export function initLadderEditor(sim, onStateChanged) {
       const adjIdx = target.insertIdx - (srcList === destList && from.nodeIdx < target.insertIdx ? 1 : 0);
 
       // Insert before collapsing the source branch, so target indices stay valid
+      pushUndo();
       srcList.splice(from.nodeIdx, 1);
       destList.splice(adjIdx, 0, srcNode);
       if (srcBranch) collapseBranch(srcRung, srcBranch);
@@ -330,43 +477,65 @@ export function initLadderEditor(sim, onStateChanged) {
     lbl.textContent = `Instruction: ${node.type}`;
     bar.appendChild(lbl);
 
-    if (['XIC', 'XIO', 'OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES'].includes(node.type)) {
-      const selType = document.createElement('select');
-      ['XIC', 'XIO', 'OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES'].forEach(t => {
-        const o = document.createElement('option');
-        o.value = t;
-        o.textContent = t;
-        if (t === node.type) o.selected = true;
-        selType.appendChild(o);
-      });
-      selType.addEventListener('change', () => {
-        node.type = selType.value;
-        if (node.type === 'TON' || node.type === 'TOF') { node.tag = 'Jam_Timer'; node.preset = node.preset || 4000; }
-        else if (node.type === 'CTU') { node.tag = 'Box_Counter'; node.preset = node.preset || 100; }
-        renderLadder(true);
-        onStateChanged();
-      });
-      bar.appendChild(selType);
+    if (TYPE_OPTIONS.includes(node.type)) {
+      const makeSelect = (options, value, onPick) => {
+        const sel = document.createElement('select');
+        options.forEach(v => {
+          const o = document.createElement('option');
+          o.value = v;
+          o.textContent = v;
+          if (v === value) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener('change', () => {
+          pushUndo();
+          onPick(sel.value);
+          renderLadder(true);
+          onStateChanged();
+        });
+        return sel;
+      };
+      const makeLabel = (text) => {
+        const span = document.createElement('span');
+        span.textContent = text;
+        span.style.color = '#8b95a5';
+        return span;
+      };
 
-      const selTag = document.createElement('select');
-      const pool = (node.type === 'TON' || node.type === 'TOF') ? [...TIMER_TAGS]
-        : (node.type === 'CTU' ? [...COUNTER_TAGS]
-          : (node.type === 'RES' ? [...TIMER_TAGS, ...COUNTER_TAGS]
-            : (['OTE', 'OTL', 'OTU'].includes(node.type) ? [...OUTPUT_BOOL_TAGS] : [...BOOL_TAGS])));
+      bar.appendChild(makeSelect(TYPE_OPTIONS, node.type, v => retypeNode(node, v)));
+
+      const isCompare = COMPARE_TYPES.has(node.type);
+      let pool;
+      if (isCompare) pool = [...NUMERIC_TAGS, ...Object.keys(sim.plc.reals)];
+      else if (node.type === 'TON' || node.type === 'TOF') pool = [...TIMER_TAGS];
+      else if (node.type === 'CTU') pool = [...COUNTER_TAGS];
+      else if (node.type === 'RES') pool = [...TIMER_TAGS, ...COUNTER_TAGS];
+      else if (node.type === 'ONS') pool = ['ONS_1', 'ONS_2', ...customTags];
+      else if (['OTE', 'OTL', 'OTU'].includes(node.type)) pool = [...OUTPUT_BOOL_TAGS, ...customTags];
+      else pool = [...BOOL_TAGS, ...customTags];
+      pool = [...new Set(pool)];
       if (!pool.includes(node.tag)) pool.unshift(node.tag);
-      pool.forEach(tg => {
-        const o = document.createElement('option');
-        o.value = tg;
-        o.textContent = tg;
-        if (tg === node.tag) o.selected = true;
-        selTag.appendChild(o);
-      });
-      selTag.addEventListener('change', () => {
-        node.tag = selTag.value;
-        renderLadder(true);
-        onStateChanged();
-      });
-      bar.appendChild(selTag);
+
+      if (isCompare) bar.appendChild(makeLabel('Src A:'));
+      bar.appendChild(makeSelect(pool, node.tag, v => { node.tag = v; }));
+
+      if (isCompare) {
+        const bIn = document.createElement('input');
+        bIn.type = 'number';
+        bIn.step = 'any';
+        const isLiteral = isNumericLiteral(node.sourceB);
+        bIn.value = isLiteral ? node.sourceB : '';
+        if (!isLiteral) bIn.placeholder = String(node.sourceB);
+        bIn.style.width = '96px';
+        bIn.addEventListener('change', () => {
+          if (!isNumericLiteral(bIn.value)) { renderLadder(true); return; }
+          pushUndo();
+          node.sourceB = Number(bIn.value);
+          renderLadder(true);
+          onStateChanged();
+        });
+        bar.append(makeLabel('Src B:'), bIn);
+      }
 
       if (['TON', 'TOF', 'CTU'].includes(node.type)) {
         const pLbl = document.createElement('span');
@@ -377,6 +546,7 @@ export function initLadderEditor(sim, onStateChanged) {
         pIn.value = node.preset || 1000;
         pIn.style.width = '88px';
         pIn.addEventListener('change', () => {
+          pushUndo();
           node.preset = Math.max(50, Number(pIn.value) || 1000);
           renderLadder(true);
           onStateChanged();
@@ -384,20 +554,12 @@ export function initLadderEditor(sim, onStateChanged) {
         bar.append(pLbl, pIn);
       }
 
-      if (selectedPath.branchIdx === null && (node.type === 'XIC' || node.type === 'XIO')) {
+      if (selectedPath.branchIdx === null && canWrapType(node.type)) {
         const wrapBtn = document.createElement('button');
         wrapBtn.className = 'btn btn-sm btn-amber';
         wrapBtn.textContent = '⑂ Wrap in Parallel Seal-In Branch';
         wrapBtn.addEventListener('click', () => {
-          const r = sim.rungs[selectedPath.rungIdx];
-          const orig = r.nodes[selectedPath.nodeIdx];
-          r.nodes[selectedPath.nodeIdx] = {
-            type: 'BRANCH',
-            legs: [
-              [orig],
-              [{ type: 'XIC', tag: 'Conv_Run_Cmd' }],
-            ],
-          };
+          wrapInBranch(selectedPath);
           selectedPath = null;
           renderLadder(true);
           onStateChanged();
@@ -410,6 +572,7 @@ export function initLadderEditor(sim, onStateChanged) {
     delBtn.className = 'btn btn-sm btn-red';
     delBtn.textContent = '✕ Delete';
     delBtn.addEventListener('click', () => {
+      pushUndo();
       removeNodeAt(selectedPath);
       selectedPath = null;
       renderLadder(true);
@@ -469,6 +632,36 @@ export function initLadderEditor(sim, onStateChanged) {
       if (type === 'XIO') {
         line(40, 27, 56, 9, symCol, 2.2);
       }
+    } else if (type === 'ONS') {
+      // One-shot box: wires run flush into square brackets at y=18
+      if (condOn) {
+        const bg = document.createElementNS(SVG_NS, 'rect');
+        bg.setAttribute('x', '24');
+        bg.setAttribute('y', '7');
+        bg.setAttribute('width', '48');
+        bg.setAttribute('height', '22');
+        bg.setAttribute('fill', 'rgba(34, 197, 94, 0.18)');
+        svg.appendChild(bg);
+      }
+      line(0, 18, 24, 18, wireLeftOn ? cOn : cWireOff, 2);
+      line(72, 18, 96, 18, wireRightOn ? cOn : cWireOff, 2);
+
+      line(24, 7, 24, 29, symCol, 2.5);
+      line(24, 7, 30, 7, symCol, 2);
+      line(24, 29, 30, 29, symCol, 2);
+      line(72, 7, 72, 29, symCol, 2.5);
+      line(66, 7, 72, 7, symCol, 2);
+      line(66, 29, 72, 29, symCol, 2);
+
+      const txt = document.createElementNS(SVG_NS, 'text');
+      txt.setAttribute('x', '48');
+      txt.setAttribute('y', '22');
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('fill', symCol);
+      txt.setAttribute('font-size', '12');
+      txt.setAttribute('font-weight', 'bold');
+      txt.textContent = 'ONS';
+      svg.appendChild(txt);
     } else {
       // Output Coils: OTE ( ), OTL (L), OTU (U), RES (R)
       if (condOn) {
@@ -544,15 +737,7 @@ export function initLadderEditor(sim, onStateChanged) {
         if (p && p.kind === 'palette' && p.type === 'BRANCH') {
           ev.preventDefault();
           ev.stopPropagation();
-          const r = sim.rungs[pathObj.rungIdx];
-          const orig = r.nodes[pathObj.nodeIdx];
-          r.nodes[pathObj.nodeIdx] = {
-            type: 'BRANCH',
-            legs: [
-              [orig],
-              [{ type: 'XIC', tag: 'Conv_Run_Cmd' }],
-            ],
-          };
+          wrapInBranch(pathObj);
           dragPayload = null;
           renderLadder(true);
           onStateChanged();
@@ -628,6 +813,64 @@ export function initLadderEditor(sim, onStateChanged) {
       return wrap;
     }
 
+    // Comparison Box (wire stubs meet the box flush at Y=36px)
+    if (COMPARE_TYPES.has(node.type)) {
+      const wrap = document.createElement('div');
+      wrap.className = 'ld-fb-wrap ld-cmp-wrap ld-item';
+
+      const stubL = document.createElement('div');
+      stubL.className = 'ld-fb-stub' + (!isEdit && pState.powerBefore ? ' on' : '');
+
+      const box = document.createElement('div');
+      box.className = 'fb-box cmp-box' +
+        (isEdit ? ' editable' : '') +
+        (!isEdit && pState.condTrue ? ' on' : '') +
+        (isSel ? ' sel' : '');
+
+      const head = document.createElement('div');
+      head.className = 'fb-head';
+      for (const text of [node.type, `A ${CMP_SYMBOLS[node.type]} B`]) {
+        const span = document.createElement('span');
+        span.textContent = text;
+        head.appendChild(span);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'fb-body';
+      const addRow = (label, value) => {
+        const row = document.createElement('div');
+        row.className = 'fb-row';
+        const l = document.createElement('span');
+        l.textContent = label;
+        const v = document.createElement('strong');
+        v.textContent = value;
+        row.append(l, v);
+        body.appendChild(row);
+      };
+      const operand = tag => isNumericLiteral(tag)
+        ? String(tag)
+        : `${tag} (${formatNum(getNumericTag(sim.plc, String(tag)))})`;
+      addRow('Src A:', operand(node.tag));
+      addRow('Src B:', operand(node.sourceB));
+      box.append(head, body);
+
+      box.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        selectedRungIdx = pathObj.rungIdx;
+        if (isEdit) {
+          selectedPath = pathObj;
+          renderLadder(true);
+        }
+      });
+      attachEditDragHandlers(box, pathObj, pathObj.branchIdx === null);
+
+      const stubR = document.createElement('div');
+      stubR.className = 'ld-fb-stub' + (!isEdit && pState.powerAfter ? ' on' : '');
+
+      wrap.append(stubL, box, stubR);
+      return wrap;
+    }
+
     // Contact or Coil Cell (Tag outside on top, continuous SVG wire in middle, mnemonic below)
     const el = document.createElement('div');
     el.className = 'ld-node ld-item' + (isEdit ? ' editable' : '') + (isSel ? ' sel' : '');
@@ -641,7 +884,8 @@ export function initLadderEditor(sim, onStateChanged) {
     svgRow.appendChild(buildSchematicSvg(
       node.type,
       Boolean(!isEdit && pState.powerBefore),
-      Boolean(!isEdit && pState.condTrue),
+      // ONS lights with its storage bit (rung-in); the one-scan pulse shows on the right wire
+      Boolean(!isEdit && (node.type === 'ONS' ? pState.powerBefore : pState.condTrue)),
       Boolean(!isEdit && pState.powerAfter)
     ));
 
@@ -662,14 +906,69 @@ export function initLadderEditor(sim, onStateChanged) {
       }
     });
 
-    const canWrap = pathObj.branchIdx === null && (node.type === 'XIC' || node.type === 'XIO');
+    if (!isEdit && isToggleable(node)) {
+      el.classList.add('toggleable');
+      el.dataset.toggleTag = node.tag;
+    }
+
+    const canWrap = pathObj.branchIdx === null && canWrapType(node.type);
     attachEditDragHandlers(el, pathObj, canWrap);
 
     return el;
   }
 
+  function isToggleable(node) {
+    const tag = node.tag;
+    if (!BIT_TYPES.has(node.type) || !tag || tag.includes('.') || FIELD_INPUT_TAGS.has(tag)) return false;
+    // ONS storage bits belong to their instruction
+    return !(sim.plc.onsBits && Object.hasOwn(sim.plc.onsBits, tag));
+  }
+
+  // Right-click toggle in ONLINE / RUN. Delegated so it survives the periodic re-render.
+  $('ladderCanvas').addEventListener('contextmenu', (ev) => {
+    const el = ev.target.closest('[data-toggle-tag]');
+    if (sim.mode !== 'RUN' || !el) return;
+    ev.preventDefault();
+    const tag = el.dataset.toggleTag;
+    sim.plc.bools[tag] = !getBoolTag(sim.plc, tag);
+    renderLadder(true);
+  });
+
+  // Custom internal memory bits (Controller Tags tab)
+  $('xrefAddForm').addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const input = $('xrefNewTag');
+    const msg = $('xrefAddMsg');
+    const name = input.value.trim();
+    const lower = name.toLowerCase();
+    const taken = [
+      ...BOOL_TAGS, ...OUTPUT_BOOL_TAGS, ...TIMER_TAGS, ...COUNTER_TAGS, ...NUMERIC_TAGS,
+      ...Object.keys(sim.plc.bools), ...Object.keys(sim.plc.timers), ...Object.keys(sim.plc.counters),
+      ...Object.keys(sim.plc.reals), ...Object.keys(buildCrossReference(sim.rungs)),
+    ].some(t => t.toLowerCase() === lower);
+
+    let error = '';
+    if (!TAG_NAME_RE.test(name) || name in Object.prototype) {
+      error = 'Use letters, digits and _ (start with a letter or _, max 32).';
+    } else if (taken) {
+      error = `Tag "${name}" already exists.`;
+    }
+    msg.classList.toggle('err', Boolean(error));
+    if (error) {
+      msg.textContent = error;
+      return;
+    }
+
+    sim.plc.bools[name] = false;
+    customTags.push(name);
+    input.value = '';
+    msg.textContent = `Added BOOL ${name}`;
+    renderLadder(true);
+    onStateChanged();
+  });
+
   function renderXref() {
-    const view = $('xrefView');
+    const view = $('xrefTable');
     if (!view) return;
     view.innerHTML = '';
     const xref = buildCrossReference(sim.rungs);
@@ -685,10 +984,13 @@ export function initLadderEditor(sim, onStateChanged) {
       ...Object.keys(sim.plc.bools),
       ...Object.keys(sim.plc.timers),
       ...Object.keys(sim.plc.counters),
+      ...Object.keys(sim.plc.reals),
       ...Object.keys(xref),
     ]));
 
     for (const tag of allTags) {
+      const isNumeric = Object.hasOwn(sim.plc.reals, tag) ||
+        Boolean(xref[tag]?.refs.every(r => COMPARE_TYPES.has(r.type)));
       const tr = document.createElement('tr');
       const tdName = document.createElement('td');
       tdName.textContent = tag;
@@ -701,6 +1003,8 @@ export function initLadderEditor(sim, onStateChanged) {
       } else if (sim.plc.counters[tag]) {
         const c = sim.plc.counters[tag];
         tdVal.textContent = `ACC=${c.acc} / ${c.preset} (DN=${c.dn ? 1 : 0})`;
+      } else if (isNumeric) {
+        tdVal.textContent = formatNum(getNumericTag(sim.plc, tag));
       } else {
         const b = getBoolTag(sim.plc, tag);
         tdVal.textContent = b ? '1 (TRUE)' : '0 (FALSE)';
@@ -721,6 +1025,9 @@ export function initLadderEditor(sim, onStateChanged) {
       } else if (entry && entry.hasMixedLatch) {
         pill.className = 'warn-pill';
         pill.textContent = 'MIXED OTE + LATCH';
+      } else if (entry && entry.hasDuplicateOns) {
+        pill.className = 'warn-pill';
+        pill.textContent = 'DUPLICATE ONS BIT';
       } else {
         pill.className = 'ok-pill';
         pill.textContent = 'OK';
@@ -734,8 +1041,39 @@ export function initLadderEditor(sim, onStateChanged) {
     view.appendChild(tbl);
   }
 
+  // Swap the comment for an input; commits in place on blur/Enter (Escape cancels)
+  function editComment(cmt, rung, rIdx) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'ld-comment-input mono';
+    input.value = rung.comment || '';
+    input.placeholder = `Rung ${rIdx} comment`;
+    input.maxLength = 200;
+    input.addEventListener('click', ev => ev.stopPropagation());
+
+    let cancelled = false;
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') cancelled = true;
+      if (ev.key === 'Enter' || ev.key === 'Escape') input.blur();
+    });
+    input.addEventListener('blur', () => {
+      const text = input.value.trim();
+      if (!cancelled && text !== (rung.comment || '') && sim.rungs.includes(rung)) {
+        pushUndo();
+        rung.comment = text;
+      }
+      cmt.textContent = `// ${rung.comment || 'Rung ' + rIdx}`;
+      // No full re-render here: it would swallow the click that caused the blur
+      queueMicrotask(() => { if (input.isConnected) input.replaceWith(cmt); });
+    });
+
+    cmt.replaceWith(input);
+    input.focus();
+  }
+
   let lastDrawTs = 0;
   function renderLadder(force = false) {
+    syncRungOwner();
     const now = performance.now();
     if (!force && now - lastDrawTs < 110) return;
     lastDrawTs = now;
@@ -743,8 +1081,13 @@ export function initLadderEditor(sim, onStateChanged) {
     // Do not wipe active DOM drag!
     if (!force && dragPayload) return;
 
-    renderPropBar();
     renderXref();
+
+    // The program is static while offline; rebuilding it would close open dropdowns and text inputs
+    if (!force && sim.mode === 'EDIT') return;
+
+    renderPropBar();
+    updateUndoBtn();
 
     const wrap = $('ladderCanvas');
     wrap.innerHTML = '';
@@ -772,6 +1115,15 @@ export function initLadderEditor(sim, onStateChanged) {
       const cmt = document.createElement('div');
       cmt.className = 'ld-comment';
       cmt.textContent = `// ${rung.comment || 'Rung ' + rIdx}`;
+      if (isEdit) {
+        cmt.classList.add('editable');
+        cmt.title = 'Click to edit rung comment';
+        cmt.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          selectedRungIdx = rIdx;
+          editComment(cmt, rung, rIdx);
+        });
+      }
       hdr.appendChild(cmt);
 
       if (isEdit && sim.rungs.length > 1) {
@@ -780,6 +1132,7 @@ export function initLadderEditor(sim, onStateChanged) {
         rmBtn.textContent = 'Delete Rung';
         rmBtn.addEventListener('click', (ev) => {
           ev.stopPropagation();
+          pushUndo();
           sim.rungs.splice(rIdx, 1);
           selectedRungIdx = Math.max(0, selectedRungIdx - 1);
           selectedPath = null;
