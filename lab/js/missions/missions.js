@@ -1,11 +1,11 @@
-// 8 Progressive Interconnected Controls Exercises (Hardware -> Ethernet/IP -> PLC Ladder)
+// 14 Progressive Interconnected Controls Exercises (Hardware -> Ethernet/IP -> PLC Ladder)
 import {
   createStarterBrokenSealInProgram,
   cloneRungs,
   evalProgram,
   prescanProgram,
 } from '../core/ladder.js';
-import { createDefaultCellProgram, stepSimulation } from '../core/store.js';
+import { createDefaultCellProgram, createSimulationStore, stepSimulation } from '../core/store.js';
 import { createDefaultElectrical, getAnalogLoopMa } from '../core/electrical.js';
 import { createDefaultNetwork, evaluateNetwork } from '../core/network.js';
 
@@ -33,6 +33,13 @@ function resetCellClean(sim) {
   sim.plc.reals = { Tank_Level_Pct: 52.0 };
   sim.plc.timers.Flash_On_Tmr = { preset: 500, acc: 0, en: false, tt: false, dn: false };
   sim.plc.timers.Flash_Off_Tmr = { preset: 500, acc: 0, en: false, tt: false, dn: false };
+  const fresh = createSimulationStore();
+  sim.dumper = fresh.dumper;
+  sim.wiring = fresh.wiring;
+  sim.quest = fresh.quest;
+  for (const tag of ['Gate_Closed_OK', 'PullCord_OK', 'Cart_In_Place_PE', 'Raise_Dumper_PB', 'Dumper_Raise_Cmd']) {
+    sim.plc.bools[tag] = fresh.plc.bools[tag];
+  }
 }
 
 export const MISSIONS = [
@@ -46,7 +53,7 @@ export const MISSIONS = [
       resetCellClean(sim);
     },
     grade() {
-      return { passed: false, hint: 'Free Sandbox Mode — select Exercise 01–11 in the top bar to test a commissioning or troubleshooting scenario.' };
+      return { passed: false, hint: 'Free Sandbox Mode — select Exercise 01–14 in the top bar to test a commissioning or troubleshooting scenario.' };
     },
   },
   {
@@ -418,6 +425,110 @@ export const MISSIONS = [
         return { passed: false, hint: 'Beacon_Light is not blinking at 1 Hz. Check both 500 ms TONs, XIO Flash_Off_Tmr.DN on Rung 0, and the contact driving Beacon_Light.' };
       }
       return { passed: true, hint: 'EXERCISE 11 PASSED! Two-timer flasher is blinking the stacklight beacon.' };
+    },
+  },
+  {
+    id: 'm10_safety_dumper',
+    num: '12',
+    title: 'Bulk Cart Dumper Gate Interlock & Conveyor Pull-Cord',
+    stage: 'SAFETY + INTERLOCKS',
+    brief: 'Safety interlock fault! 1) Click the tripped Conveyor Pull-Cord to reset its blue latch, close the Safety Gate (magnetic switch), and press Safety Reset. 2) Switch to OFFLINE EDIT and complete Rung 0 so Dumper_Raise_Cmd ONLY energizes when Safety_Relay_OK, Gate_Closed_OK, Cart_In_Place_PE, and Raise_Dumper_PB are all true. Switch to ONLINE RUN and Verify!',
+    setup(sim) {
+      resetCellClean(sim);
+      sim.ui.scene = 'dumper';
+      sim.dumper.gateClosed = false;
+      sim.dumper.pullCordTripped = true;
+      sim.dumper.cartInPlace = true;
+      sim.elec.safetyRelayLatched = false;
+      sim.rungs = [
+        {
+          id: 'rung0',
+          comment: 'EXERCISE 12: Interlock Dumper_Raise_Cmd behind the safety relay, gate, cart photoeye and raise button',
+          nodes: [{ type: 'XIC', tag: 'Safety_Relay_OK' }, { type: 'OTE', tag: 'Dumper_Raise_Cmd' }],
+        },
+      ];
+    },
+    grade(sim) {
+      if (sim.mode !== 'RUN') return { passed: false, hint: 'Switch back to ONLINE / RUN mode before verifying!' };
+      if (sim.dumper.pullCordTripped) return { passed: false, hint: 'Click the tripped Conveyor Pull-Cord to reset its blue latch.' };
+      if (!sim.dumper.gateClosed) return { passed: false, hint: 'Close the Safety Gate so the magnetic switch makes.' };
+      if (!sim.elec.safetyRelayLatched) return { passed: false, hint: 'Guards are healthy — press Safety Reset to latch the safety relay.' };
+      const rungs = cloneRungs(sim.rungs);
+      const inputs = ['Safety_Relay_OK', 'Gate_Closed_OK', 'Cart_In_Place_PE', 'Raise_Dumper_PB'];
+      const st = { bools: { Dumper_Raise_Cmd: false }, timers: {}, counters: {} };
+      prescanProgram(rungs, st);
+      // Evaluate with one input open (or none), keeping state so a bad seal-in is caught
+      const scan = (openTag) => {
+        for (const tag of inputs) st.bools[tag] = tag !== openTag;
+        evalProgram(rungs, st, 20);
+        evalProgram(rungs, st, 20);
+        return Boolean(st.bools.Dumper_Raise_Cmd);
+      };
+      if (!scan(null)) return { passed: false, hint: 'Dumper_Raise_Cmd stays OFF with all four permissives true. Put XIC contacts in series ahead of OTE Dumper_Raise_Cmd.' };
+      for (const tag of ['Gate_Closed_OK', 'Safety_Relay_OK', 'Cart_In_Place_PE', 'Raise_Dumper_PB']) {
+        if (scan(tag)) return { passed: false, hint: `UNSAFE: Dumper_Raise_Cmd stays ON with ${tag} = 0! Add XIC ${tag} in series on Rung 0.` };
+        scan(null);
+      }
+      return { passed: true, hint: 'EXERCISE 12 PASSED! Pull-cord and gate reset, and the dumper only raises with every interlock made.' };
+    },
+  },
+  {
+    id: 'm11_motor_wiring',
+    num: '13',
+    title: '3-Phase VFD, Fail-Safe Brake Wiring & Phase Reversal',
+    stage: 'WIRING + LOTO',
+    brief: 'Commission a brake-motor safely! 1) Open 480V Knife Switch, apply LOTO Lock, and wait for DC Bus < 10V. 2) Land Motor Leads T1-T3 and wire the Fail-Safe Brake Coil (0V = Locked, Powered = Released). 3) Motor is wired reversed — click SWAP T1 <-> T2 while locked out! 4) Remove LOTO, close Knife Switch, press PB_START, and verify FORWARD (CW) rotation!',
+    setup(sim) {
+      resetCellClean(sim);
+      sim.ui.scene = 'wiring';
+      sim.wiring.knifeSwitchClosed = true;
+      sim.wiring.lotoLocked = false;
+      sim.wiring.lineWired = true;
+      sim.wiring.motorWired = false;
+      sim.wiring.brakeWired = false;
+      sim.wiring.baseReversed = true;
+      sim.wiring.phasesSwapped = false;
+      sim.wiring.rotationDir = -1;
+      sim.wiring.liveWorkViolation = false;
+      sim.plc.bools.Conv_Run_Cmd = false;
+      sim.vfd.actualHz = 0;
+    },
+    grade(sim) {
+      const w = sim.wiring;
+      if (w.liveWorkViolation) {
+        return { passed: false, hint: 'SAFETY VIOLATION: Never touch 480V motor/brake wires without Knife Switch OPEN + LOTO + DC Bus < 10V! Click Reset and try again.' };
+      }
+      if (!w.motorWired) return { passed: false, hint: 'Lock out first, then land Motor Leads T1-T3.' };
+      if (!w.brakeWired) return { passed: false, hint: 'Wire the Fail-Safe Brake Coil — unpowered, the spring brake stays locked.' };
+      if (!w.phasesSwapped || w.rotationDir !== 1) return { passed: false, hint: 'Motor runs REVERSE (CCW). Lock out and click SWAP T1 <-> T2.' };
+      if (!w.knifeSwitchClosed || w.lotoLocked) return { passed: false, hint: 'Remove your LOTO Lock and close the 480V Knife Switch.' };
+      if (!(sim.vfd.actualHz > 10)) return { passed: false, hint: 'Press PB_START and let the motor run FORWARD (CW) above 10 Hz.' };
+      return { passed: true, hint: 'EXERCISE 13 PASSED! Motor and brake leads landed, phase rotation corrected, and running FORWARD with the brake released.' };
+    },
+  },
+  {
+    id: 'm12_sorter_quest',
+    num: '14',
+    title: 'Mini Barcode Sorter Shift Quest (No-Read, Multi-Read, Fail-to-Divert)',
+    stage: 'SHIFT QUEST',
+    brief: 'Shift trouble! Parcels are pouring into JACKPOT / PROBLEM SOLVE! Read the live Sorter Event Log at the bottom of the canvas, then click each faulty subsystem on the drawing to diagnose and repair all 3 defects: 1) Lane 1 FAIL-TO-DIVERT, 2) Singulator MULTI-READ gap fault, and 3) Scanner Tunnel NO-READ dirty lens. Watch ATL & DAL sort cleanly, then Verify!',
+    setup(sim) {
+      resetCellClean(sim);
+      sim.ui.scene = 'quest';
+      sim.quest.lane1Fault = true;
+      sim.quest.singulatorFault = true;
+      sim.quest.scannerFault = true;
+      sim.quest.sortedL1 = 0;
+      sim.quest.sortedL2 = 0;
+      sim.quest.jackpotCount = 0;
+    },
+    grade(sim) {
+      const q = sim.quest;
+      if (q.lane1Fault) return { passed: false, hint: 'Log shows FAIL-TO-DIVERT at Lane 1: click the Lane 1 Pop-Up diverter and repair its mechanism.' };
+      if (q.singulatorFault) return { passed: false, hint: 'Log shows MULTI-READ (zero gap): click the Singulator and restore its speed ratio.' };
+      if (q.scannerFault) return { passed: false, hint: 'Log shows NO-READ: click the Scanner Tunnel and clean the dirty lens.' };
+      if (q.sortedL1 + q.sortedL2 < 2) return { passed: false, hint: 'All faults repaired! Watch at least 2 parcels sort into Lanes 1 & 2, then Verify.' };
+      return { passed: true, hint: 'EXERCISE 14 PASSED! All three defects repaired and parcels are sorting cleanly to ATL and DAL.' };
     },
   },
 ];

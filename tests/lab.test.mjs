@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createSimulationStore, stepSimulation } from '../lab/js/core/store.js';
+import { createSimulationStore, stepSimulation, wiringSafeToTouch } from '../lab/js/core/store.js';
 import { buildCrossReference, evalProgram, prescanProgram, getNumericTag } from '../lab/js/core/ladder.js';
 import { evaluateNetwork, runPing, assignBootpIp } from '../lab/js/core/network.js';
 import { probeTestPoint } from '../lab/js/core/electrical.js';
@@ -268,5 +268,78 @@ test('Exercise 11 (Two-Timer Flasher): fails initially, passes with 500 ms TON p
   assert.equal(m.grade(sim).passed, true);
 
   sim.rungs[2].nodes[0].tag = 'Flash_On_Tmr.TT';
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Exercise 12 (Dumper Interlock): requires reset guards and all four permissives in series', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m10_safety_dumper');
+  m.setup(sim);
+  stepSimulation(sim, 20);
+  assert.equal(m.grade(sim).passed, false);
+
+  sim.dumper.pullCordTripped = false;
+  sim.dumper.gateClosed = true;
+  sim.elec.safetyRelayLatched = true;
+  stepSimulation(sim, 20);
+  assert.equal(m.grade(sim).passed, false); // starter rung ignores gate, cart and button
+
+  sim.rungs[0].nodes = [
+    { type: 'XIC', tag: 'Safety_Relay_OK' },
+    { type: 'XIC', tag: 'Gate_Closed_OK' },
+    { type: 'XIC', tag: 'Cart_In_Place_PE' },
+    { type: 'XIC', tag: 'Raise_Dumper_PB' },
+    { type: 'OTE', tag: 'Dumper_Raise_Cmd' },
+  ];
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Exercise 13 (Brake-Motor Wiring): live work fails; LOTO + brake + phase swap passes', () => {
+  const m = getMission('m11_motor_wiring');
+  const simBad = createSimulationStore();
+  m.setup(simBad);
+  simBad.wiring.liveWorkViolation = true;
+  assert.equal(m.grade(simBad).passed, false);
+  assert.match(m.grade(simBad).hint, /SAFETY VIOLATION/);
+
+  const sim = createSimulationStore();
+  m.setup(sim);
+  assert.equal(m.grade(sim).passed, false);
+
+  sim.wiring.knifeSwitchClosed = false;
+  sim.wiring.lotoLocked = true;
+  for (let i = 0; i < 180; i++) stepSimulation(sim, 20);
+  assert.equal(wiringSafeToTouch(sim), true);
+
+  sim.wiring.motorWired = true;
+  sim.wiring.brakeWired = true;
+  sim.wiring.phasesSwapped = true;
+  sim.wiring.lotoLocked = false;
+  sim.wiring.knifeSwitchClosed = true;
+  stepSimulation(sim, 20);
+  assert.equal(m.grade(sim).passed, false); // not started yet
+
+  sim.ui.pbStartHoldMs = 300;
+  let out;
+  for (let i = 0; i < 100; i++) out = stepSimulation(sim, 20);
+  assert.equal(out.brakeReleased, true);
+  assert.equal(sim.wiring.rotationDir, 1);
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Exercise 14 (Sorter Shift Quest): all three faults repaired and two parcels sorted passes', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m12_sorter_quest');
+  m.setup(sim);
+  assert.equal(m.grade(sim).passed, false);
+
+  sim.quest.lane1Fault = false;
+  sim.quest.singulatorFault = false;
+  assert.match(m.grade(sim).hint, /NO-READ/);
+  sim.quest.scannerFault = false;
+  assert.equal(m.grade(sim).passed, false); // nothing sorted yet
+
+  for (let i = 0; i < 600; i++) stepSimulation(sim, 20);
+  assert.ok(sim.quest.sortedL1 + sim.quest.sortedL2 >= 2);
   assert.equal(m.grade(sim).passed, true);
 });

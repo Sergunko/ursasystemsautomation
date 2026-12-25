@@ -90,6 +90,11 @@ export function createSimulationStore() {
         Tank_High_Alarm: false,
         Alarm_Active: false,
         Beacon_Light: false,
+        Gate_Closed_OK: true,
+        PullCord_OK: true,
+        Cart_In_Place_PE: true,
+        Raise_Dumper_PB: false,
+        Dumper_Raise_Cmd: false,
       },
       reals: { Tank_Level_Pct: 52.0 },
       timers: {
@@ -136,8 +141,38 @@ export function createSimulationStore() {
     },
     // Pump & Tank level process (second plant scene)
     tank: { levelPct: 52.0, inflowOpen: true, drainOpen: false, impellerAngle: 0 },
+    // Bulk cart dumper with magnetic gate interlock + conveyor pull-cord
+    dumper: { gateClosed: true, pullCordTripped: false, cartInPlace: true, raiseBtnHoldMs: 0, tiltDeg: 0, dumpCount: 0, dumpedThisCycle: false },
+    // 3-phase VFD + knife switch LOTO + phase swap + fail-safe spring brake
+    wiring: {
+      knifeSwitchClosed: true,
+      lotoLocked: false,
+      lineWired: true,
+      motorWired: true,
+      brakeWired: true,
+      baseReversed: false,
+      phasesSwapped: false,
+      motorShaftAngle: 0,
+      rotationDir: 1, // 1 = FORWARD CW, -1 = REVERSE CCW
+      lastActionMsg: 'Ready. Open Knife Switch + apply LOTO before touching wires.',
+      lastActionStatus: 'info',
+      liveWorkViolation: false,
+    },
+    // Mini barcode sorter shift quest
+    quest: {
+      lane1Fault: false,
+      singulatorFault: false,
+      scannerFault: false,
+      sortedL1: 0,
+      sortedL2: 0,
+      jackpotCount: 0,
+      nextId: 101,
+      spawnCooldown: 0,
+      log: ['Sorter shift active. Click faulty modules on canvas to inspect & repair.'],
+      packages: [],
+    },
     ui: {
-      scene: 'sorter', // 'sorter' | 'tank'
+      scene: 'sorter', // 'sorter' | 'tank' | 'dumper' | 'wiring' | 'quest'
       pbStartHoldMs: 0,
       pbStopPressed: false,
       selectedDevice: 'vfd2',
@@ -162,8 +197,19 @@ export function stepSimulation(sim, dtMs) {
   if (e.sensors24VWired === undefined) e.sensors24VWired = true;
   if (e.divertSolenoidWired === undefined) e.divertSolenoidWired = true;
 
-  const ch1Ok = !e.estopPressed && !e.ch1WireBroken;
-  const ch2Ok = !e.estopPressed && !e.ch2WireBroken;
+  let ch1Ok = !e.estopPressed && !e.ch1WireBroken;
+  let ch2Ok = !e.estopPressed && !e.ch2WireBroken;
+  const dumper = sim.dumper;
+  if (sim.ui.scene === 'dumper') {
+    // Gate switch and pull-cord are wired into both safety channels
+    const guardsOk = dumper.gateClosed && !dumper.pullCordTripped;
+    ch1Ok = ch1Ok && guardsOk;
+    ch2Ok = ch2Ok && guardsOk;
+  }
+  if (sim.ui.scene === 'wiring') {
+    e.mainDisconnectClosed = sim.wiring.knifeSwitchClosed && sim.wiring.lineWired;
+    e.lotoApplied = sim.wiring.lotoLocked;
+  }
   if (!ch1Ok || !ch2Ok) {
     e.safetyRelayLatched = false;
     if (ch1Ok !== ch2Ok) e.discrepancyFault = true;
@@ -212,9 +258,30 @@ export function stepSimulation(sim, dtMs) {
   sim.plc.bools.VFD_Faulted = sim.vfd.faulted || !netStatus.vfd2CommOk || !netStatus.vfd1CommOk;
   sim.plc.bools.AI_Underrange = aiUnderrange;
 
+  if (sim.ui.scene === 'dumper') {
+    dumper.raiseBtnHoldMs = Math.max(0, dumper.raiseBtnHoldMs - dtMs);
+    sim.plc.bools.Gate_Closed_OK = dumper.gateClosed;
+    sim.plc.bools.PullCord_OK = !dumper.pullCordTripped;
+    sim.plc.bools.Cart_In_Place_PE = dumper.cartInPlace;
+    sim.plc.bools.Raise_Dumper_PB = dumper.raiseBtnHoldMs > 0;
+  }
+
   // 6. Execute PLC Scan (10ms)
   if (sim.mode === 'RUN') {
     sim.powerMap = evalProgram(sim.rungs, sim.plc, dtMs);
+  }
+
+  if (sim.ui.scene === 'dumper') {
+    const raising = safetyOk && dumper.gateClosed && sim.plc.bools.Dumper_Raise_Cmd;
+    dumper.tiltDeg = raising
+      ? Math.min(110, dumper.tiltDeg + 55 * dt)
+      : Math.max(0, dumper.tiltDeg - 70 * dt);
+    if (dumper.tiltDeg >= 105 && !dumper.dumpedThisCycle) {
+      dumper.dumpCount += 1;
+      dumper.dumpedThisCycle = true;
+    } else if (dumper.tiltDeg < 15) {
+      dumper.dumpedThisCycle = false;
+    }
   }
 
   // 7. VFD_1 (Singulator) & VFD_2 (Main Sorter) Physics
@@ -333,7 +400,117 @@ export function stepSimulation(sim, dtMs) {
     }
   }
 
-  return { netStatus, ch1Ok, ch2Ok, safetyOk, ma, motor1Turning, motorTurning, rioActive, divertActive };
+  // 10. Wiring bench: spring brake releases only when powered; phase order sets rotation
+  let brakeReleased = false;
+  let motorEnergized = false;
+  if (sim.ui.scene === 'wiring') {
+    const w = sim.wiring;
+    const driving = Boolean(w.knifeSwitchClosed && w.lineWired && safetyOk && v.actualHz > 0.5 && !v.faulted);
+    brakeReleased = Boolean(w.brakeWired && driving);
+    motorEnergized = Boolean(w.motorWired && driving);
+    w.rotationDir = (w.baseReversed !== w.phasesSwapped) ? -1 : 1;
+    if (motorEnergized && brakeReleased) {
+      w.motorShaftAngle += w.rotationDir * (v.actualHz / 60) * 8 * dt;
+    }
+  }
+
+  // 11. Shift quest parcel flow
+  if (sim.ui.scene === 'quest') stepQuest(sim.quest, dt);
+
+  return { netStatus, ch1Ok, ch2Ok, safetyOk, ma, motor1Turning, motorTurning, rioActive, divertActive, brakeReleased, motorEnergized };
+}
+
+export function wiringSafeToTouch(sim) {
+  return !sim.wiring.knifeSwitchClosed && sim.wiring.lotoLocked && sim.vfd.dcBusV < 10;
+}
+
+const QUEST_X = { infeed: 30, scan: 270, lane1: 488, lane2: 673, jackpot: 855 };
+const QUEST_SPEED = 135; // logical px per second
+const QUEST_SPUR_END_Y = -130;
+
+function questLog(q, line) {
+  q.log.push(line);
+  if (q.log.length > 8) q.log.splice(0, q.log.length - 8);
+}
+
+function spawnQuestParcel(q, x) {
+  const id = q.nextId++;
+  q.packages.push({
+    id,
+    x,
+    y: 0,
+    label: 'PKG-' + id,
+    dest: id % 2 === 1 ? 'ATL' : 'DAL',
+    paired: id % 3 === 0,      // arrives with zero gap when the singulator is faulty
+    scratched: id % 11 === 0,  // occasional damaged label
+    scanResult: null,
+    divertingLane: 0,
+    failedDivert: false,
+  });
+}
+
+function stepQuest(q, dt) {
+  if (q.packages.length === 0) {
+    for (const x of [240, 135, QUEST_X.infeed]) spawnQuestParcel(q, x);
+  }
+
+  for (const p of q.packages) {
+    if (p.divertingLane) {
+      p.y -= 175 * dt;
+      continue;
+    }
+
+    const prevX = p.x;
+    p.x += QUEST_SPEED * dt;
+
+    if (p.scanResult === null && p.x >= QUEST_X.scan) {
+      if (q.scannerFault || p.scratched) {
+        p.scanResult = 'NO-READ';
+        questLog(q, '[???] NO-READ (Dirty Scanner Lens / Scratched Label) -> JACKPOT');
+      } else if (q.singulatorFault && p.paired) {
+        p.scanResult = 'MULTI-READ';
+        questLog(q, '[ATL+DAL] MULTI-READ (Zero Gap / Singulator Ratio Fault) -> JACKPOT');
+      } else {
+        p.scanResult = p.dest;
+      }
+    }
+
+    if (p.scanResult === 'ATL' && prevX < QUEST_X.lane1 && p.x >= QUEST_X.lane1) {
+      if (q.lane1Fault) {
+        p.failedDivert = true;
+        questLog(q, `[${p.label}] FAIL-TO-DIVERT at Lane 1 (Pop-Up Mech Fault) -> JACKPOT`);
+      } else {
+        p.x = QUEST_X.lane1;
+        p.divertingLane = 1;
+        q.sortedL1 += 1;
+        questLog(q, `[${p.label}] SORTED -> LANE 1 (ATL)`);
+      }
+    } else if (p.scanResult === 'DAL' && prevX < QUEST_X.lane2 && p.x >= QUEST_X.lane2) {
+      p.x = QUEST_X.lane2;
+      p.divertingLane = 2;
+      q.sortedL2 += 1;
+      questLog(q, `[${p.label}] SORTED -> LANE 2 (DAL)`);
+    }
+  }
+
+  // Retire parcels that reached the jackpot chute or cleared a takeaway spur
+  q.packages = q.packages.filter(p => {
+    if (p.divertingLane) return p.y > QUEST_SPUR_END_Y;
+    if (p.x < QUEST_X.jackpot) return true;
+    q.jackpotCount += 1;
+    return false;
+  });
+
+  // Refill the infeed: 3-4 parcels, spaced out unless the singulator lets two bunch up
+  q.spawnCooldown = Math.max(0, q.spawnCooldown - dt);
+  const onBelt = q.packages.filter(p => !p.divertingLane);
+  const clear = Math.min(Infinity, ...onBelt.map(p => p.x)) - QUEST_X.infeed;
+  const bunched = q.singulatorFault && q.nextId % 3 === 0;
+  const needed = bunched ? 52 : (q.packages.length < 3 ? 80 : 170);
+  if (q.packages.length < 4 && q.spawnCooldown === 0 && clear >= needed) {
+    spawnQuestParcel(q, QUEST_X.infeed);
+    q.spawnCooldown = 0.35;
+  }
 }
 
 export const MAX_PARCELS = 8;

@@ -58,7 +58,13 @@
       <div class="cell-header mono">
         <div class="cell-title" style="flex-wrap:wrap;">
           <span id="cellTitleTxt">CELL 01 — TOP-DOWN SINGULATOR &amp; LINEAR SORTER PLAN VIEW</span>
-          <div class="scene-switch" style="display:inline-flex; gap:4px;"><button class="btn btn-sm" id="btnSceneSorter">Linear Sorter</button><button class="btn btn-sm" id="btnSceneTank">Pump &amp; Tank + Stacklight</button></div>
+          <select id="sceneSelect" class="ex-select mono" style="width:auto; min-width:210px; max-width:265px; padding:3px 8px; font-size:0.72rem;" title="Switch live equipment view">
+            <option value="sorter">Linear Sorter (90° Transfer)</option>
+            <option value="tank">Pump &amp; Tank + Stacklight</option>
+            <option value="dumper">Cart Dumper &amp; Pull-Cord Safety</option>
+            <option value="wiring">VFD, Motor &amp; Fail-Safe Brake Wiring</option>
+            <option value="quest">Barcode Sorter (Shift Quest)</option>
+          </select>
           <span class="cell-hint" id="cellHintTxt">(Click &amp; hold any parcel to jam/drag • Click devices to inspect)</span>
         </div>
         <div class="cell-kpis">
@@ -321,8 +327,8 @@
   </main>
 
   <footer class="lab-footer mono">
-    <div>URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a> • <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a></div>
-    <div>Independent educational simulator; not affiliated with or endorsed by any equipment manufacturer. Third-party trademarks belong to their respective owners. Not for engineering design, safety validation, or live-equipment work.</div>
+    <div>URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a> • <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Feedback">Send Feedback</a> • <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">Commercial &amp; Hiring License</a></div>
+    <div><strong>License:</strong> Free for individual personal learning &amp; self-study. Corporate training, technical interviewing, or commercial use requires a paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">sl@ursasystemsautomation.com</a>). Independent educational simulator; not affiliated with or endorsed by any manufacturer or employer. Not for engineering design, safety validation, or live-equipment work.</div>
   </footer>
 
   <script type="module" src="./js/main.js"></script>

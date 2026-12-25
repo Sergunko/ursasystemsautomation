@@ -1,10 +1,45 @@
 // Top-Down Singulator & Linear Sorter Plan View + Hardware & Virtual Meters UI
 import { probeTestPoint } from '../core/electrical.js';
 import { spawnParcel, MAX_PARCELS } from '../core/store.js';
+import {
+  drawDumperScene, getDumperHitboxes,
+  drawWiringScene, getWiringHitboxes,
+  drawSorterQuestScene, getQuestHitboxes,
+} from './scenes-extra.js';
 
 // Logical CAD Plan View space: 1000 x 260 (rendered with 1:1 uniform isotropic scale -> NEVER squishes!)
 const LOGICAL_W = 1000;
 const LOGICAL_H = 260;
+
+const SCENES = {
+  sorter: {
+    option: 'Linear Sorter', device: 'vfd2',
+    title: 'CELL 01 — TOP-DOWN SINGULATOR & LINEAR SORTER PLAN VIEW',
+    hint: '(Click & hold any parcel to jam/drag • Click devices to inspect)',
+  },
+  tank: {
+    option: 'Pump & Tank + Stacklight', device: 'tank',
+    title: 'CELL 01 — PUMP & TANK LEVEL PROCESS + 3-TIER STACKLIGHT',
+    hint: '(Click valves & Alarm_Active to test • Click devices to inspect)',
+  },
+  dumper: {
+    option: 'Cart Dumper + Guards', device: 'dmp_dumper',
+    title: 'CELL 01 — BULK CART DUMPER: GATE INTERLOCK + SAFETY PULL-CORD',
+    hint: '(Click gate, pull-cord, raise & cart controls • Safety Reset after a trip)',
+  },
+  wiring: {
+    option: 'VFD Wiring + LOTO', device: 'wir_vfd',
+    title: 'CELL 01 — 3-PHASE VFD, KNIFE SWITCH LOTO, MOTOR & SPRING BRAKE',
+    hint: '(Open knife switch → LOTO → DC bus < 10V, then click wiring)',
+  },
+  quest: {
+    option: 'Sorter Shift Quest', device: 'qst_scan',
+    title: 'CELL 01 — MINI BARCODE SORTER SHIFT QUEST',
+    hint: '(Watch the event log • Click a faulted module to repair it)',
+  },
+};
+const EXTRA_HITBOXES = { dumper: getDumperHitboxes, wiring: getWiringHitboxes, quest: getQuestHitboxes };
+const EXTRA_DRAW = { dumper: drawDumperScene, wiring: drawWiringScene, quest: drawSorterQuestScene };
 
 export function initPlantView(sim, onStateChanged) {
   const $ = id => document.getElementById(id);
@@ -79,7 +114,7 @@ export function initPlantView(sim, onStateChanged) {
   }
 
   function parcelAt(lx, ly) {
-    if (sim.ui.scene === 'tank') return null;
+    if (sim.ui.scene !== 'sorter') return null;
     for (let i = sim.conv.boxes.length - 1; i >= 0; i--) {
       const b = sim.conv.boxes[i];
       const cy = 160 - b.h * 0.5 + (b.y || 0);
@@ -89,7 +124,8 @@ export function initPlantView(sim, onStateChanged) {
   }
 
   function deviceAt(lx, ly) {
-    const list = sim.ui.scene === 'tank' ? TANK_HITBOXES : HITBOXES;
+    const extra = EXTRA_HITBOXES[sim.ui.scene];
+    const list = extra ? extra(sim) : (sim.ui.scene === 'tank' ? TANK_HITBOXES : HITBOXES);
     return list.find(hb => lx >= hb.x && lx <= hb.x + hb.w && ly >= hb.y && ly <= hb.y + hb.h);
   }
 
@@ -147,29 +183,32 @@ export function initPlantView(sim, onStateChanged) {
 
   $('btnSpawnParcel').addEventListener('click', () => spawnParcel(sim));
 
-  // Plant scene toggle
+  // Plant scene selector (built here if the page still ships the old two-button switch)
+  if (!$('sceneSelect')) {
+    const select = document.createElement('select');
+    select.id = 'sceneSelect';
+    select.className = 'btn btn-sm';
+    select.setAttribute('aria-label', 'Plant scene');
+    for (const [value, scene] of Object.entries(SCENES)) select.add(new Option(scene.option, value));
+    document.querySelector('.scene-switch').replaceChildren(select);
+  }
+
   function syncSceneUi() {
-    const tank = sim.ui.scene === 'tank';
-    $('btnSceneSorter').classList.toggle('btn-amber', !tank);
-    $('btnSceneTank').classList.toggle('btn-amber', tank);
-    $('cellTitleTxt').textContent = tank
-      ? 'CELL 01 — PUMP & TANK LEVEL PROCESS + 3-TIER STACKLIGHT'
-      : 'CELL 01 — TOP-DOWN SINGULATOR & LINEAR SORTER PLAN VIEW';
-    $('cellHintTxt').textContent = tank
-      ? '(Click valves & Alarm_Active to test • Click devices to inspect)'
-      : '(Click & hold any parcel to jam/drag • Click devices to inspect)';
+    const scene = SCENES[sim.ui.scene] || SCENES.sorter;
+    $('sceneSelect').value = sim.ui.scene;
+    $('cellTitleTxt').textContent = scene.title;
+    $('cellHintTxt').textContent = scene.hint;
   }
   function setScene(scene) {
     sim.ui.scene = scene;
     if (drag) { drag.box.held = false; drag = null; }
-    sim.ui.selectedDevice = scene === 'tank' ? 'tank' : 'vfd2';
+    sim.ui.selectedDevice = SCENES[scene].device;
     syncSceneUi();
     updateCursor();
     onStateChanged();
   }
-  $('btnSceneSorter').addEventListener('click', () => setScene('sorter'));
-  $('btnSceneTank').addEventListener('click', () => setScene('tank'));
-  // Initial highlight only: onStateChanged is not usable until the other views exist
+  $('sceneSelect').addEventListener('change', () => setScene($('sceneSelect').value));
+  // Initial sync only: onStateChanged is not usable until the other views exist
   syncSceneUi();
 
   // Virtual Test Instruments
@@ -454,6 +493,12 @@ export function initPlantView(sim, onStateChanged) {
 
     if (sim.ui.scene === 'tank') {
       drawTankScene(ctx, sim, stepInfo, sel === 'safety');
+      ctx.restore();
+      return;
+    }
+    const drawExtra = EXTRA_DRAW[sim.ui.scene];
+    if (drawExtra) {
+      drawExtra(ctx, sim, stepInfo);
       ctx.restore();
       return;
     }

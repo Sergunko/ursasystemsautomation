@@ -31,12 +31,17 @@ const BOOL_TAGS = [
   'Start_PB_Alt',
   'ONS_1',
   'ONS_2',
+  'Gate_Closed_OK',
+  'PullCord_OK',
+  'Cart_In_Place_PE',
+  'Raise_Dumper_PB',
+  'Dumper_Raise_Cmd',
 ];
 const TIMER_TAGS = ['Jam_Timer', 'Delay_Timer', 'Flash_On_Tmr', 'Flash_Off_Tmr'];
 const COUNTER_TAGS = ['Box_Counter', 'Part_Counter'];
 const OUTPUT_BOOL_TAGS = [
   'Permissives_OK', 'Conv_Run_Cmd', 'Divert_Sol_Cmd', 'User_Bit_1', 'User_Bit_2',
-  'Pump_Run_Cmd', 'Tank_High_Alarm', 'Beacon_Light',
+  'Pump_Run_Cmd', 'Tank_High_Alarm', 'Beacon_Light', 'Dumper_Raise_Cmd',
 ];
 const NUMERIC_TAGS = [
   'Tank_Level_Pct', 'VFD_2_Hz', 'Analog_mA',
