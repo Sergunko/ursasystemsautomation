@@ -32,7 +32,7 @@ export const MISSIONS = [
     num: '00',
     title: 'Sandbox — Top-Down Singulator & Sorter Cell',
     stage: 'SANDBOX',
-    brief: 'Full interconnected cell running: Bulk Infeed -> Singulator (VFD_1) -> PE_01 -> Main Sorter (VFD_2) -> PE_02 & Divert Arm. Click any device on the drawing or edit rungs below.',
+    brief: 'Full interconnected cell running: Bulk Infeed -> Singulator (VFD_1) -> PE_01 -> Main Sorter (VFD_2) -> PE_02 & Pop-Up Belt Diverter. Click any device on the drawing or edit rungs below.',
     setup(sim) {
       resetCellClean(sim);
     },
@@ -107,9 +107,9 @@ export const MISSIONS = [
   {
     id: 'm_divert',
     num: '03',
-    title: 'Program Sorter Divert Arm (PE_02 -> Divert_Sol_Cmd)',
+    title: 'Program Pop-Up Belt Diverter (PE_02 -> Divert_Sol_Cmd)',
     stage: 'LADDER LOGIC',
-    brief: 'Parcels are all going straight! Switch to OFFLINE EDIT and complete Rung 3 so when Conv_Run_Cmd AND PE_02_Blocked are true, OTE Divert_Sol_Cmd actuates the top-down pneumatic diverter into Takeaway Chute A. Switch to ONLINE RUN and divert 1 parcel!',
+    brief: 'Parcels are all going straight! Switch to OFFLINE EDIT and complete Rung 3 so when Conv_Run_Cmd AND PE_02_Blocked are true, OTE Divert_Sol_Cmd raises the Pop-Up Belt Diverter to send parcels into Takeaway Chute A. Switch to ONLINE RUN and divert 1 parcel!',
     setup(sim) {
       resetCellClean(sim);
       sim.rungs[3] = {

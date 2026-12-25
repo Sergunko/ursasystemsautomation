@@ -91,7 +91,7 @@ export function initLadderEditor(sim, onStateChanged) {
       ev.dataTransfer.effectAllowed = 'copy';
       ev.dataTransfer.setData('text/plain', JSON.stringify(dragPayload));
     });
-    btn.addEventListener('dragend', () => { dragPayload = null; });
+    btn.addEventListener('dragend', () => { dragPayload = null; clearDropIndicator(); });
 
     btn.addEventListener('click', () => {
       if (sim.mode !== 'EDIT') return;
@@ -145,19 +145,32 @@ export function initLadderEditor(sim, onStateChanged) {
     }
   }
 
-  function removeNodeAt(path) {
+  // The node array a path / drop target points into (rung top level or one branch leg)
+  function listAt(path) {
     const r = sim.rungs[path.rungIdx];
     if (!r) return null;
-    if (path.branchIdx !== null) {
-      const br = r.nodes[path.branchIdx];
-      if (!br || br.type !== 'BRANCH') return null;
-      const [removed] = br.legs[path.legIdx].splice(path.nodeIdx, 1);
-      if (br.legs[path.legIdx].length === 0) br.legs.splice(path.legIdx, 1);
-      if (br.legs.length === 1) r.nodes.splice(path.branchIdx, 1, ...br.legs[0]);
-      else if (br.legs.length === 0) r.nodes.splice(path.branchIdx, 1);
-      return removed;
+    if (path.branchIdx === null) return r.nodes;
+    const br = r.nodes[path.branchIdx];
+    return br && br.type === 'BRANCH' ? br.legs[path.legIdx] || null : null;
+  }
+
+  // Drop empty legs, and unwrap a branch that is left with a single leg
+  function collapseBranch(rung, br) {
+    for (let i = br.legs.length - 1; i >= 0; i--) {
+      if (br.legs[i].length === 0) br.legs.splice(i, 1);
     }
-    const [removed] = r.nodes.splice(path.nodeIdx, 1);
+    if (br.legs.length <= 1) {
+      rung.nodes.splice(rung.nodes.indexOf(br), 1, ...(br.legs[0] || []));
+    }
+  }
+
+  function removeNodeAt(path) {
+    const list = listAt(path);
+    if (!list) return null;
+    const rung = sim.rungs[path.rungIdx];
+    const br = path.branchIdx === null ? null : rung.nodes[path.branchIdx];
+    const [removed] = list.splice(path.nodeIdx, 1);
+    if (br) collapseBranch(rung, br);
     return removed;
   }
 
@@ -200,38 +213,21 @@ export function initLadderEditor(sim, onStateChanged) {
       ) {
         return;
       }
-      // Check if moving a BRANCH into a branch leg (disallow nesting)
-      const srcRung = sim.rungs[from.rungIdx];
-      const srcNode = from.branchIdx === null
-        ? srcRung?.nodes[from.nodeIdx]
-        : srcRung?.nodes[from.branchIdx]?.legs[from.legIdx]?.[from.nodeIdx];
-      if (!srcNode) return;
+      const srcList = listAt(from);
+      const destList = listAt(target);
+      const srcNode = srcList?.[from.nodeIdx];
+      if (!srcNode || !destList) return;
+      // Disallow moving a BRANCH into a branch leg (no nesting)
       if (srcNode.type === 'BRANCH' && target.branchIdx !== null) return;
 
-      let adjIdx = target.insertIdx;
-      if (
-        from.rungIdx === target.rungIdx &&
-        from.branchIdx === target.branchIdx &&
-        from.legIdx === target.legIdx &&
-        from.nodeIdx < adjIdx
-      ) {
-        adjIdx -= 1;
-      }
+      const srcRung = sim.rungs[from.rungIdx];
+      const srcBranch = from.branchIdx === null ? null : srcRung.nodes[from.branchIdx];
+      const adjIdx = target.insertIdx - (srcList === destList && from.nodeIdx < target.insertIdx ? 1 : 0);
 
-      const moved = removeNodeAt(from);
-      if (!moved) return;
-
-      const destRung = sim.rungs[target.rungIdx];
-      if (target.branchIdx !== null) {
-        const br = destRung.nodes[target.branchIdx];
-        if (br && br.type === 'BRANCH') {
-          br.legs[target.legIdx].splice(Math.min(adjIdx, br.legs[target.legIdx].length), 0, moved);
-        } else {
-          destRung.nodes.push(moved);
-        }
-      } else {
-        destRung.nodes.splice(Math.min(adjIdx, destRung.nodes.length), 0, moved);
-      }
+      // Insert before collapsing the source branch, so target indices stay valid
+      srcList.splice(from.nodeIdx, 1);
+      destList.splice(adjIdx, 0, srcNode);
+      if (srcBranch) collapseBranch(srcRung, srcBranch);
       selectedRungIdx = target.rungIdx;
       selectedPath = null;
       renderLadder(true);
@@ -239,24 +235,68 @@ export function initLadderEditor(sim, onStateChanged) {
     }
   }
 
-  function makeDropZone(target, energized) {
+  function makeDropZone(energized) {
     const dz = document.createElement('div');
     dz.className = 'ld-drop' + (energized ? ' on' : '');
-    if (sim.mode === 'EDIT') {
-      dz.addEventListener('dragover', (ev) => {
-        ev.preventDefault();
-        dz.classList.add('drag-over');
-      });
-      dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
-      dz.addEventListener('drop', (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        dz.classList.remove('drag-over');
-        handleDropAt(target, readDragPayload(ev));
-        dragPayload = null;
-      });
-    }
     return dz;
+  }
+
+  function clearDropIndicator() {
+    document.querySelectorAll('.ld-insert-marker').forEach(m => m.remove());
+    document.querySelectorAll('.ld-rung.drag-target').forEach(r => r.classList.remove('drag-target'));
+  }
+
+  // Insert index = number of child instructions whose horizontal midpoint is left of the pointer
+  function computeInsertIdx(container, clientX) {
+    const items = [...container.children].filter(c => c.classList.contains('ld-item'));
+    const idx = items.findIndex(item => {
+      const box = item.getBoundingClientRect();
+      return clientX < box.left + box.width / 2;
+    });
+    return idx === -1 ? items.length : idx;
+  }
+
+  // Make a whole rung track or branch leg an active drop target
+  function attachDropTarget(container, target) {
+    if (sim.mode !== 'EDIT') return;
+
+    // A BRANCH cannot nest: let it bubble from a leg up to the rung track
+    const refuses = (p) => {
+      if (target.branchIdx === null) return false;
+      if (p.kind === 'palette') return p.type === 'BRANCH';
+      return listAt(p.from)?.[p.from.nodeIdx]?.type === 'BRANCH';
+    };
+
+    container.addEventListener('dragover', (ev) => {
+      if (!dragPayload || refuses(dragPayload)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      ev.dataTransfer.dropEffect = dragPayload.kind === 'palette' ? 'copy' : 'move';
+
+      clearDropIndicator();
+      const idx = computeInsertIdx(container, ev.clientX);
+      const slot = [...container.children].filter(c => c.classList.contains('ld-drop'))[idx];
+      if (!slot) return;
+      const marker = document.createElement('div');
+      marker.className = 'ld-insert-marker';
+      marker.style.left = `${slot.offsetLeft + slot.offsetWidth / 2 - 1.5}px`;
+      container.appendChild(marker);
+      container.closest('.ld-rung')?.classList.add('drag-target');
+    });
+
+    container.addEventListener('dragleave', (ev) => {
+      if (!container.contains(ev.relatedTarget)) clearDropIndicator();
+    });
+
+    container.addEventListener('drop', (ev) => {
+      const payload = readDragPayload(ev);
+      if (!payload || refuses(payload)) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      clearDropIndicator();
+      dragPayload = null;
+      handleDropAt({ ...target, insertIdx: computeInsertIdx(container, ev.clientX) }, payload);
+    });
   }
 
   function getSelectedNodeObj() {
@@ -485,7 +525,7 @@ export function initLadderEditor(sim, onStateChanged) {
       ev.dataTransfer.effectAllowed = 'move';
       ev.dataTransfer.setData('text/plain', JSON.stringify(dragPayload));
     });
-    el.addEventListener('dragend', () => { dragPayload = null; });
+    el.addEventListener('dragend', () => { dragPayload = null; clearDropIndicator(); });
 
     if (allowBranchWrap) {
       el.addEventListener('dragover', (ev) => {
@@ -493,6 +533,7 @@ export function initLadderEditor(sim, onStateChanged) {
         if (p && p.kind === 'palette' && p.type === 'BRANCH') {
           ev.preventDefault();
           ev.stopPropagation();
+          clearDropIndicator();
           el.classList.add('drag-wrap');
         }
       });
@@ -532,7 +573,7 @@ export function initLadderEditor(sim, onStateChanged) {
     // Timer / Counter Function Block
     if (['TON', 'TOF', 'CTU'].includes(node.type)) {
       const wrap = document.createElement('div');
-      wrap.className = 'ld-fb-wrap';
+      wrap.className = 'ld-fb-wrap ld-item';
 
       const stubL = document.createElement('div');
       stubL.className = 'ld-fb-stub' + (!isEdit && pState.powerBefore ? ' on' : '');
@@ -589,7 +630,7 @@ export function initLadderEditor(sim, onStateChanged) {
 
     // Contact or Coil Cell (Tag outside on top, continuous SVG wire in middle, mnemonic below)
     const el = document.createElement('div');
-    el.className = 'ld-node' + (isEdit ? ' editable' : '') + (isSel ? ' sel' : '');
+    el.className = 'ld-node ld-item' + (isEdit ? ' editable' : '') + (isSel ? ' sel' : '');
 
     const tg = document.createElement('div');
     tg.className = 'ld-tag';
@@ -723,7 +764,8 @@ export function initLadderEditor(sim, onStateChanged) {
       });
 
       const body = document.createElement('div');
-      body.className = 'ld-rung-body';
+      const rungOutOn = Boolean(!isEdit && sim.powerMap[`R${rIdx}`]);
+      body.className = 'ld-rung-body' + (isEdit ? ' edit' : '') + (rungOutOn ? ' out-on' : '');
 
       const hdr = document.createElement('div');
       hdr.className = 'ld-rung-hdr';
@@ -747,12 +789,12 @@ export function initLadderEditor(sim, onStateChanged) {
         hdr.appendChild(rmBtn);
       }
 
-      const rungOutOn = Boolean(!isEdit && sim.powerMap[`R${rIdx}`]);
       const track = document.createElement('div');
-      track.className = 'ld-track' + (isEdit ? ' edit' : '') + (rungOutOn ? ' out-on' : '');
+      track.className = 'ld-track';
+      attachDropTarget(track, { rungIdx: rIdx, branchIdx: null, legIdx: null });
 
-      // Initial drop zone right off the left power rail
-      track.appendChild(makeDropZone({ rungIdx: rIdx, branchIdx: null, legIdx: null, insertIdx: 0 }, !isEdit));
+      // Initial wire spacer right off the left power rail
+      track.appendChild(makeDropZone(!isEdit));
 
       rung.nodes.forEach((node, nIdx) => {
         const pKey = `R${rIdx}.${nIdx}`;
@@ -769,26 +811,21 @@ export function initLadderEditor(sim, onStateChanged) {
 
         if (node.type === 'BRANCH') {
           const br = document.createElement('div');
-          br.className = 'ld-branch' +
+          br.className = 'ld-branch ld-item' +
             (!isEdit && pSt.powerBefore ? ' in-on' : '') +
             (!isEdit && pSt.powerAfter ? ' out-on' : '');
 
           node.legs.forEach((leg, lIdx) => {
             const legEl = document.createElement('div');
             legEl.className = 'ld-branch-leg';
-            legEl.appendChild(makeDropZone(
-              { rungIdx: rIdx, branchIdx: nIdx, legIdx: lIdx, insertIdx: 0 },
-              !isEdit && pSt.powerBefore
-            ));
+            attachDropTarget(legEl, { rungIdx: rIdx, branchIdx: nIdx, legIdx: lIdx });
+            legEl.appendChild(makeDropZone(!isEdit && pSt.powerBefore));
 
             leg.forEach((ln, lnIdx) => {
               const lk = `${pKey}.L${lIdx}.${lnIdx}`;
               const ls = sim.powerMap[lk] || {};
               legEl.appendChild(makeInstrEl(ln, lk, { rungIdx: rIdx, branchIdx: nIdx, legIdx: lIdx, nodeIdx: lnIdx }));
-              legEl.appendChild(makeDropZone(
-                { rungIdx: rIdx, branchIdx: nIdx, legIdx: lIdx, insertIdx: lnIdx + 1 },
-                !isEdit && ls.powerAfter
-              ));
+              legEl.appendChild(makeDropZone(!isEdit && ls.powerAfter));
             });
 
             const legFill = document.createElement('div');
@@ -804,10 +841,7 @@ export function initLadderEditor(sim, onStateChanged) {
           track.appendChild(makeInstrEl(node, pKey, { rungIdx: rIdx, branchIdx: null, legIdx: null, nodeIdx: nIdx }));
         }
 
-        track.appendChild(makeDropZone(
-          { rungIdx: rIdx, branchIdx: null, legIdx: null, insertIdx: nIdx + 1 },
-          !isEdit && pSt.powerAfter
-        ));
+        track.appendChild(makeDropZone(!isEdit && pSt.powerAfter));
 
         if (isLast && !isOut) {
           const endFill = document.createElement('div');

@@ -42,7 +42,7 @@ export function createDefaultCellProgram() {
     },
     {
       id: 'rung3',
-      comment: 'Divert Arm Trigger (PE_02_Blocked fires Divert_Sol_Cmd for Lane-A parcels) + Box Counter',
+      comment: 'Pop-Up Belt Diverter Trigger (PE_02_Blocked fires Divert_Sol_Cmd for Lane-A parcels) + Box Counter',
       nodes: [
         { type: 'XIC', tag: 'Conv_Run_Cmd' },
         { type: 'XIC', tag: 'PE_02_Blocked' },
@@ -113,9 +113,9 @@ export function createSimulationStore() {
       beltOffset1: 0,
       beltOffset2: 0,
       pe1X: 375,       // Gap / Infeed Photoeye between Singulator & Main Sorter
-      pe2X: 675,       // Divert Photoeye right before Pneumatic Pusher/Diverter
-      divertX: 725,    // Pneumatic Divert Arm pivot X
-      divertAngle: 0,  // 0 deg (retracted) .. 34 deg (extended across belt)
+      pe2X: 675,       // Divert Photoeye right before the Pop-Up Belt Diverter
+      divertX: 725,    // Pop-Up Belt Diverter center X
+      divertAngle: 0,  // Diverter actuation position: 0 (recessed) .. 34 (fully popped up)
       divertedCount: 0,
       straightCount: 0,
       boxes: [
@@ -245,7 +245,7 @@ export function stepSimulation(sim, dtMs) {
   if (motorTurning) v.motorRunningSec += dt;
   else v.motorRunningSec = 0;
 
-  // 8. Pneumatic Divert Arm (actuated when PLC Divert_Sol_Cmd=1 AND solenoid wired AND RIO online AND safetyOk)
+  // 8. Pop-Up Belt Diverter (actuated when PLC Divert_Sol_Cmd=1 AND solenoid wired AND RIO online AND safetyOk)
   const divertActive = Boolean(safetyOk && rioActive && e.divertSolenoidWired && sim.plc.bools.Divert_Sol_Cmd);
   const goalAng = divertActive ? 34 : 0;
   sim.conv.divertAngle += (goalAng - sim.conv.divertAngle) * Math.min(1, dt * 14);
@@ -257,9 +257,12 @@ export function stepSimulation(sim, dtMs) {
   sim.conv.beltOffset1 = (sim.conv.beltOffset1 + speed1 * dt) % 26;
   sim.conv.beltOffset2 = (sim.conv.beltOffset2 + speed2 * dt) % 26;
 
-  for (let i = 0; i < sim.conv.boxes.length; i++) {
-    const b = sim.conv.boxes[i];
-    if (e.boxJammedOnPe && i === 0) {
+  // Move the leading parcels first so followers queue against up-to-date positions
+  const leadersFirst = [...sim.conv.boxes].sort((p, q) => q.x - p.x);
+  for (const b of leadersFirst) {
+    if (b.held) continue; // operator is physically holding / dragging this parcel
+
+    if (e.boxJammedOnPe && b === sim.conv.boxes[0]) {
       b.x = sim.conv.pe1X - b.w * 0.5;
       b.y = 0;
       b.diverting = false;
@@ -278,9 +281,17 @@ export function stepSimulation(sim, dtMs) {
     }
 
     const spd = (b.x + b.w * 0.5 < 355) ? speed1 : speed2;
-    b.x += spd * dt;
+    let nextX = b.x + spd * dt;
 
-    // Trigger divert into Takeaway Chute if divert arm is extended as parcel reaches divert zone!
+    // Accumulation: hold an 8px gap behind any parcel ahead on the straight belt
+    for (const other of sim.conv.boxes) {
+      if (other !== b && !other.diverting && other.x > b.x) {
+        nextX = Math.min(nextX, other.x - b.w - 8);
+      }
+    }
+    b.x = Math.max(b.x, nextX); // an already-overlapping parcel waits, never jumps backward
+
+    // Trigger divert into Takeaway Chute if the diverter is up as parcel reaches divert zone!
     if (sim.conv.divertAngle > 16 && b.x + b.w >= sim.conv.divertX - 18 && b.x <= sim.conv.divertX + 35) {
       b.diverting = true;
     } else if (b.x > 985) {
@@ -290,6 +301,34 @@ export function stepSimulation(sim, dtMs) {
   }
 
   return { netStatus, ch1Ok, ch2Ok, safetyOk, ma, motor1Turning, motorTurning, rioActive, divertActive };
+}
+
+export const MAX_PARCELS = 8;
+
+export function spawnParcel(sim) {
+  const boxes = sim.conv.boxes;
+  if (boxes.length >= MAX_PARCELS) return null;
+
+  const w = 58 + Math.floor(Math.random() * 13);
+  const h = 40 + Math.floor(Math.random() * 7);
+  // Drop at the infeed, or just behind whatever is already occupying it
+  const minX = Math.min(...boxes.filter(o => !o.diverting).map(o => o.x));
+  const id = sim.conv.nextBoxId;
+  const laneA = id % 2 === 1;
+  const parcel = {
+    id,
+    x: Math.min(24, minX - w - 8),
+    y: 0,
+    w,
+    h,
+    held: false,
+    diverting: false,
+    laneA,
+    label: (laneA ? 'A-' : 'B-') + (100 + (id % 899)),
+  };
+  boxes.push(parcel);
+  sim.conv.nextBoxId += 1;
+  return parcel;
 }
 
 function respawnBox(sim, b) {

@@ -1,5 +1,6 @@
 // Top-Down Singulator & Linear Sorter Plan View + Hardware & Virtual Meters UI
 import { probeTestPoint } from '../core/electrical.js';
+import { spawnParcel, MAX_PARCELS } from '../core/store.js';
 
 // Logical CAD Plan View space: 1000 x 260 (rendered with 1:1 uniform isotropic scale -> NEVER squishes!)
 const LOGICAL_W = 1000;
@@ -54,19 +55,84 @@ export function initPlantView(sim, onStateChanged) {
     return { scale, ox, oy };
   }
 
-  canvas.addEventListener('click', (ev) => {
+  // Parcel click-and-hold / drag, plus device inspection
+  let drag = null;    // { box, pointerId, offsetX }
+  let pointer = null; // last hover position in logical space
+
+  function toLogical(ev) {
     const rect = canvas.getBoundingClientRect();
     const { scale, ox, oy } = getTransform();
-    const lx = (ev.clientX - rect.left - ox) / scale;
-    const ly = (ev.clientY - rect.top - oy) / scale;
-    for (const hb of HITBOXES) {
-      if (lx >= hb.x && lx <= hb.x + hb.w && ly >= hb.y && ly <= hb.y + hb.h) {
+    return {
+      lx: (ev.clientX - rect.left - ox) / scale,
+      ly: (ev.clientY - rect.top - oy) / scale,
+    };
+  }
+
+  function parcelAt(lx, ly) {
+    for (let i = sim.conv.boxes.length - 1; i >= 0; i--) {
+      const b = sim.conv.boxes[i];
+      const cy = 160 - b.h * 0.5 + (b.y || 0);
+      if (lx >= b.x && lx <= b.x + b.w && ly >= cy && ly <= cy + b.h) return b;
+    }
+    return null;
+  }
+
+  function deviceAt(lx, ly) {
+    return HITBOXES.find(hb => lx >= hb.x && lx <= hb.x + hb.w && ly >= hb.y && ly <= hb.y + hb.h);
+  }
+
+  function updateCursor() {
+    let cursor = 'default';
+    if (drag) cursor = 'grabbing';
+    else if (pointer && parcelAt(pointer.lx, pointer.ly)) cursor = 'grab';
+    else if (pointer && deviceAt(pointer.lx, pointer.ly)) cursor = 'pointer';
+    canvas.style.cursor = cursor;
+  }
+
+  function releaseParcel(ev) {
+    if (!drag || ev.pointerId !== drag.pointerId) return;
+    drag.box.held = false;
+    drag = null;
+    updateCursor();
+  }
+
+  canvas.style.touchAction = 'none'; // let touch drags move parcels instead of scrolling
+
+  canvas.addEventListener('pointerdown', (ev) => {
+    if (drag || ev.button !== 0) return;
+    pointer = toLogical(ev);
+    const box = parcelAt(pointer.lx, pointer.ly);
+    if (box) {
+      ev.preventDefault();
+      box.held = true;
+      box.diverting = false;
+      box.y = 0;
+      drag = { box, pointerId: ev.pointerId, offsetX: pointer.lx - box.x };
+      canvas.setPointerCapture(ev.pointerId);
+    } else {
+      const hb = deviceAt(pointer.lx, pointer.ly);
+      if (hb) {
         sim.ui.selectedDevice = hb.id;
         onStateChanged();
-        break;
       }
     }
+    updateCursor();
   });
+
+  canvas.addEventListener('pointermove', (ev) => {
+    pointer = toLogical(ev);
+    if (drag && ev.pointerId === drag.pointerId) {
+      drag.box.x = Math.max(18, Math.min(910, pointer.lx - drag.offsetX));
+    }
+    updateCursor();
+  });
+
+  canvas.addEventListener('pointerup', releaseParcel);
+  canvas.addEventListener('pointercancel', releaseParcel);
+  canvas.addEventListener('lostpointercapture', releaseParcel);
+  canvas.addEventListener('pointerleave', () => { pointer = null; updateCursor(); });
+
+  $('btnSpawnParcel').addEventListener('click', () => spawnParcel(sim));
 
   // Virtual Test Instruments
   document.querySelectorAll('.tool-btn').forEach(btn => {
@@ -241,8 +307,8 @@ export function initPlantView(sim, onStateChanged) {
       title = 'Photoeye PE_02 (Divert)';
       detail = !e.sensors24VWired ? 'NO 24VDC POWER!' : (!ns.rioCommOk ? 'RIO OFFLINE!' : `PLC Tag PE_02_Blocked = ${sim.plc.bools.PE_02_Blocked ? '1 (BLOCKED)' : '0 (CLEAR)'}`);
     } else if (sel === 'divert') {
-      title = 'Pneumatic Divert Arm';
-      detail = !e.divertSolenoidWired ? 'SOLENOID UNWIRED!' : (!ns.rioCommOk ? 'RIO OFFLINE!' : `Divert_Sol_Cmd = ${sim.plc.bools.Divert_Sol_Cmd ? '1 (DIVERTING -> CHUTE A)' : '0 (RETRACTED -> LANE B)'}`);
+      title = 'Pop-Up Belt Diverter';
+      detail = !e.divertSolenoidWired ? 'SOLENOID UNWIRED!' : (!ns.rioCommOk ? 'RIO OFFLINE!' : `Divert_Sol_Cmd = ${sim.plc.bools.Divert_Sol_Cmd ? '1 (POPPED UP -> CHUTE A)' : '0 (RECESSED -> LANE B)'}`);
     } else if (sel === 'rio') {
       title = 'Remote I/O Block';
       detail = `${sim.net.devices.rio.ip} • ${ns.rioCommOk ? 'LINK OK' : 'OFFLINE'} • 24VDC Sensors: ${e.sensors24VWired ? 'OK' : 'OPEN'}`;
@@ -272,6 +338,11 @@ export function initPlantView(sim, onStateChanged) {
     $('btnSafetyReset').classList.toggle('needs-reset', !stepInfo.safetyOk && stepInfo.ch1Ok && stepInfo.ch2Ok);
 
     updateInspector(stepInfo);
+
+    const beltFull = sim.conv.boxes.length >= MAX_PARCELS;
+    $('btnSpawnParcel').disabled = beltFull;
+    $('btnSpawnParcel').title = beltFull ? `Parcel limit reached (${MAX_PARCELS})` : 'Spawn a new parcel onto Bulk Infeed';
+    updateCursor(); // parcels move under a stationary pointer
 
     // Hardware Tab Telemetry & Switch States
     $('plantAnalogLbl').textContent = `${ma.toFixed(2)} mA` + (ma < 3.6 ? ' (FAULT)' : '');
@@ -426,6 +497,10 @@ export function initPlantView(sim, onStateChanged) {
     ctx.fillText('MAIN SORTER BELT (60 Hz)', 455, 118);
     ctx.fillText(`LANE B (STRAIGHT: ${sim.conv.straightCount}) →`, 828, 212);
 
+    // Pop-Up Skewed Belt/Roller Diverter embedded in the belt bed below Chute A
+    drawPopUpDivertBed(ctx, 696, 132, 86, 56, sim.conv.beltOffset2,
+      stepInfo.divertActive, e.divertSolenoidWired, sel === 'divert');
+
     // Main Sorter Drive Motor M2 / VFD_2 (bottom-mounted plan view)
     const m2Status = e.vfdIgbtFried ? 'IGBT FRIED!'
       : (!e.localDisconnectClosed ? 'DISC OPEN (0A)'
@@ -465,8 +540,8 @@ export function initPlantView(sim, onStateChanged) {
       }
       // Kraft cardboard top-down box
       ctx.fillStyle = jammed ? '#3b1818' : '#2c241b';
-      ctx.strokeStyle = jammed ? '#ef4444' : (b.diverting ? '#22c55e' : '#b48246');
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = b.held ? '#eab308' : (jammed ? '#ef4444' : (b.diverting ? '#22c55e' : '#b48246'));
+      ctx.lineWidth = b.held ? 2.8 : 1.8;
       ctx.beginPath();
       ctx.roundRect(cx, cy, b.w, b.h, 4);
       ctx.fill();
@@ -486,38 +561,15 @@ export function initPlantView(sim, onStateChanged) {
       ctx.fillStyle = '#0f172a';
       ctx.font = 'bold 9px Consolas, monospace';
       ctx.fillText(jammed ? 'JAM!' : b.label, cx + 11, cy + 16);
+
+      if (b.held) {
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(cx + b.w * 0.5 - 17, cy + b.h - 15, 34, 12);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText('HELD', cx + b.w * 0.5 - 10, cy + b.h - 6);
+      }
       ctx.restore();
     }
-
-    // --- 8. PNEUMATIC SORTER DIVERT ARM (PIVOTS FROM BOTTOM RAIL "/" UP INTO CHUTE A) ---
-    const pivX = 698;
-    const pivY = 190;
-    const rad = -((sim.conv.divertAngle / 34) * 41 * Math.PI) / 180;
-    ctx.save();
-    if (sel === 'divert') {
-      ctx.strokeStyle = '#60a5fa';
-      ctx.lineWidth = 1.2;
-      ctx.strokeRect(pivX - 16, 122, 108, 92);
-    }
-    // Pneumatic actuator cylinder block mounted on bottom rail
-    ctx.fillStyle = '#1f242e';
-    ctx.strokeStyle = stepInfo.divertActive ? '#22c55e' : (e.divertSolenoidWired ? '#64748b' : '#ef4444');
-    ctx.lineWidth = 1.8;
-    ctx.fillRect(pivX - 12, 194, 34, 16);
-    ctx.strokeRect(pivX - 12, 194, 34, 16);
-
-    // Pivoting sorter plow blade (swings "/" upward across belt to funnel parcels into Chute A!)
-    ctx.translate(pivX, pivY);
-    ctx.rotate(rad);
-    ctx.fillStyle = stepInfo.divertActive ? '#22c55e' : '#94a3b8';
-    ctx.beginPath();
-    ctx.roundRect(0, -5, 95, 7, 3);
-    ctx.fill();
-    ctx.fillStyle = '#e5e7eb';
-    ctx.beginPath();
-    ctx.arc(0, -1.5, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
 
     ctx.restore();
   }
@@ -551,6 +603,51 @@ function drawTopDownBelt(ctx, x, y, w, h, offset, moving) {
   ctx.fillStyle = '#252b36';
   ctx.fillRect(x + 2, y + 4, 6, h - 8);
   ctx.fillRect(x + w - 8, y + 4, 6, h - 8);
+}
+
+function drawPopUpDivertBed(ctx, x, y, w, h, offset, active, wired, selected) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+
+  // Recessed bed housing
+  ctx.fillStyle = '#080a0e';
+  ctx.fillRect(x, y, w, h);
+
+  // Parallel narrow strips skewed -38 deg (up-and-right toward Chute A)
+  ctx.translate(x + w * 0.5, y + h * 0.5);
+  ctx.rotate((-38 * Math.PI) / 180);
+  for (let s = -2; s <= 2; s++) {
+    const sy = s * 18;
+    ctx.fillStyle = active ? '#22c55e' : '#242a36';
+    ctx.fillRect(-65, sy - 4.5, 130, 9);
+
+    if (active) {
+      // Chevrons travel with the sorter belt (13px pitch divides the 26px offset wrap)
+      ctx.strokeStyle = '#052e16';
+      ctx.lineWidth = 1.8;
+      for (let cx = -65 + (offset % 13); cx < 65; cx += 13) {
+        ctx.beginPath();
+        ctx.moveTo(cx - 3, sy - 3.5);
+        ctx.lineTo(cx + 1, sy);
+        ctx.lineTo(cx - 3, sy + 3.5);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+
+  // Housing frame: red when the solenoid wire is open
+  ctx.strokeStyle = !wired ? '#ef4444' : '#363e4d';
+  ctx.lineWidth = !wired ? 1.8 : 1.2;
+  ctx.strokeRect(x, y, w, h);
+
+  if (selected) {
+    ctx.strokeStyle = '#60a5fa';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x - 4, y - 8, w + 8, h + 16);
+  }
 }
 
 function drawTopDownPhotoeye(ctx, px, label, blocked, powered, selected) {

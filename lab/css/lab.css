@@ -520,17 +520,24 @@ canvas#plantCanvas {
   border-radius: 6px;
   overflow-x: auto;
 }
+/* One shared column so every rung is as wide as the widest (right rail never jogs).
+   Scoped by id: the cross-reference view also uses .ladder-canvas */
+#ladderCanvas {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr);
+}
 
-/* Each Ladder Rung */
+/* Each Ladder Rung (no rung border or vertical spacing: it would break the power rails) */
 .ld-rung {
   display: grid;
   grid-template-columns: 38px 1fr;
-  border-bottom: 1px solid #1b2029;
   min-width: 780px;
 }
-.ld-rung:last-child { border-bottom: none; }
 .ld-rung.selected {
   background: rgba(234, 179, 8, 0.035);
+}
+.ld-rung.drag-target {
+  background: rgba(234, 179, 8, 0.075);
 }
 
 .ld-rung-num {
@@ -549,35 +556,45 @@ canvas#plantCanvas {
   color: #fde047;
 }
 
+.ld-rung + .ld-rung .ld-rung-num {
+  border-top: 1px solid #1b2029;
+}
+
+/* Continuous Power Rails: drawn on the full-height rung body so adjacent rungs join */
 .ld-rung-body {
-  padding: 8px 14px 10px 14px;
+  padding: 0;
+  border-left: 3px solid var(--green);
+  border-right: 3px solid #475569;
+}
+.ld-rung-body.edit {
+  border-left-color: #64748b;
+}
+.ld-rung-body.out-on {
+  border-right-color: var(--green);
 }
 .ld-rung-hdr {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 4px;
+  padding: 8px 14px 4px;
+}
+/* Rung separator sits between the rails, never across them */
+.ld-rung + .ld-rung .ld-rung-hdr {
+  border-top: 1px solid #1b2029;
 }
 .ld-comment {
   font-size: 0.71rem;
   color: #7c8aa0;
 }
 
-/* Continuous Power Rails & Zero-Gap Horizontal Wire Track */
+/* Zero-Gap Horizontal Wire Track (touches both rails) */
 .ld-track {
   display: flex;
   align-items: flex-start;
-  border-left: 3px solid var(--green);
-  border-right: 3px solid #475569;
   min-height: 70px;
+  padding-bottom: 10px;
   position: relative;
-}
-.ld-track.edit {
-  border-left-color: #64748b;
-}
-.ld-track.out-on {
-  border-right-color: var(--green);
 }
 
 /* Straight horizontal wire filler (centerline strictly at y = 36px from top of track!) */
@@ -604,13 +621,12 @@ canvas#plantCanvas {
   background: var(--green);
 }
 
-/* Drop Zone along the continuous wire (zero visual gap when idle, highlights amber on dragover) */
+/* Wire spacer at each insertion slot (the whole track / branch leg accepts drops) */
 .ld-drop {
   height: 70px;
   width: 14px;
   flex: 0 0 14px;
   position: relative;
-  transition: width 0.1s ease;
 }
 .ld-drop::after {
   content: "";
@@ -624,24 +640,17 @@ canvas#plantCanvas {
 .ld-drop.on::after {
   background: var(--green);
 }
-.ld-drop.drag-over {
-  width: 30px;
-  flex: 0 0 30px;
-  background: rgba(234, 179, 8, 0.14);
-  border-radius: 4px;
-}
-.ld-drop.drag-over::before {
-  content: "+";
+/* Insertion indicator: absolute, so it never shifts the nodes being measured */
+.ld-insert-marker {
   position: absolute;
-  left: 50%;
-  top: 12px;
-  transform: translateX(-50%);
-  color: var(--amber);
-  font-size: 0.8rem;
-  font-weight: 800;
-}
-.ld-drop.drag-over::after {
+  top: 4px;
+  height: 62px;
+  width: 3px;
+  border-radius: 2px;
   background: var(--amber);
+  box-shadow: 0 0 6px rgba(234, 179, 8, 0.7);
+  pointer-events: none;
+  z-index: 5;
 }
 
 /* Contact / Coil Cell: Tag OUTSIDE above, Seamless 92x36 SVG in middle (wire at y=18 -> 18+18=36px!), Type below */
