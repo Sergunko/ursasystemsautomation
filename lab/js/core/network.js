@@ -1,4 +1,4 @@
-// Industrial Networking Engine (IPv4 Subnet Math, Ping, IP Conflict, BootP/DHCP, Online Link)
+// Industrial Ethernet / IP Device Table, Subnet Math, Ping, IP Conflicts & BootP
 
 export function isValidIPv4(ip) {
   if (typeof ip !== 'string') return false;
@@ -16,7 +16,6 @@ export function isValidSubnetMask(mask) {
   if (!isValidIPv4(mask)) return false;
   const m = ipToInt(mask);
   if (m === 0 || m === 0xFFFFFFFF) return false;
-  // Valid mask has contiguous 1s followed by contiguous 0s
   const inv = (~m) >>> 0;
   return ((inv + 1) & inv) === 0;
 }
@@ -39,34 +38,51 @@ export function sameSubnet(ipA, ipB, mask) {
 export function createDefaultNetwork() {
   return {
     laptop: {
-      name: 'Engineer Laptop',
+      id: 'laptop',
+      name: 'Engineering Laptop',
+      role: 'Programming / Ping',
+      mac: 'E4:5F:01:88:22:10',
       ip: '192.168.1.99',
       mask: '255.255.255.0',
       gateway: '192.168.1.1',
       cableConnected: true,
+      bootpEnabled: false,
     },
     devices: {
       plc: {
         id: 'plc',
         name: 'UrsaPLC Controller',
+        role: 'Main Cell Controller',
         mac: '00:1D:9C:A4:10:01',
         ip: '192.168.1.10',
         mask: '255.255.255.0',
         cableConnected: true,
         bootpEnabled: false,
       },
-      hmi: {
-        id: 'hmi',
-        name: 'Operator HMI',
-        mac: '00:1D:9C:A4:10:02',
-        ip: '192.168.1.20',
+      rio: {
+        id: 'rio',
+        name: 'Remote I/O Block',
+        role: 'PE_01, PE_02 & Divert Valve',
+        mac: '00:1D:9C:A4:10:15',
+        ip: '192.168.1.15',
         mask: '255.255.255.0',
         cableConnected: true,
         bootpEnabled: false,
       },
-      vfd: {
-        id: 'vfd',
-        name: 'UrsaDrive 500 VFD',
+      vfd1: {
+        id: 'vfd1',
+        name: 'UrsaDrive VFD_1',
+        role: 'Singulator Belt (35 Hz)',
+        mac: '00:1D:9C:A4:10:31',
+        ip: '192.168.1.31',
+        mask: '255.255.255.0',
+        cableConnected: true,
+        bootpEnabled: false,
+      },
+      vfd2: {
+        id: 'vfd2',
+        name: 'UrsaDrive VFD_2',
+        role: 'Main Sorter Belt (60 Hz)',
         mac: '00:1D:9C:A4:10:30',
         ip: '192.168.1.30',
         mask: '255.255.255.0',
@@ -74,47 +90,62 @@ export function createDefaultNetwork() {
         bootpEnabled: false,
       },
     },
+    // Alias `.vfd` -> `.vfd2` kept via getter or helper if needed; evaluateNetwork checks all!
     onlineToPlc: true,
-    pingLog: ['Ready. Click a cable to unplug/plug, edit Laptop IPv4, or run Ping.'],
+    pingLog: ['Ready. All devices on 192.168.1.0/24 switch.'],
     lastPingSuccessIp: null,
   };
 }
 
 export function evaluateNetwork(net) {
+  // Backwards compatibility if any test accesses net.devices.vfd
+  if (!net.devices.vfd && net.devices.vfd2) {
+    Object.defineProperty(net.devices, 'vfd', {
+      get() { return net.devices.vfd2; },
+      enumerable: false,
+      configurable: true,
+    });
+  }
+
+  const allNodes = [net.laptop, ...Object.values(net.devices)];
+  const activeIps = {};
+  for (const n of allNodes) {
+    if (n.cableConnected && !n.bootpEnabled && isValidIPv4(n.ip)) {
+      const k = n.ip.trim();
+      activeIps[k] = (activeIps[k] || 0) + 1;
+    }
+  }
+
+  function validNode(n) {
+    return Boolean(
+      n &&
+      n.cableConnected &&
+      !n.bootpEnabled &&
+      isValidIPv4(n.ip) &&
+      isValidSubnetMask(n.mask) &&
+      isUsableHost(n.ip, n.mask) &&
+      activeIps[n.ip.trim()] === 1
+    );
+  }
+
   const lap = net.laptop;
   const plc = net.devices.plc;
-  const vfd = net.devices.vfd;
+  const rio = net.devices.rio;
+  const vfd1 = net.devices.vfd1;
+  const vfd2 = net.devices.vfd2;
 
   const lapValid = isValidIPv4(lap.ip) && isValidSubnetMask(lap.mask) && isUsableHost(lap.ip, lap.mask);
-  const allDevIps = Object.values(net.devices)
-    .filter(d => d.cableConnected && !d.bootpEnabled && isValidIPv4(d.ip))
-    .map(d => ({ id: d.id, ip: d.ip.trim() }));
+  let conflictWith = null;
+  if (lap.cableConnected && lapValid && activeIps[lap.ip.trim()] > 1) {
+    const dup = Object.values(net.devices).find(d => d.cableConnected && !d.bootpEnabled && d.ip.trim() === lap.ip.trim());
+    conflictWith = dup ? dup.id : 'duplicate';
+  }
 
-  // Check IP conflict with laptop or between devices
-  const conflictWith = lap.cableConnected && lapValid
-    ? allDevIps.find(d => d.ip === lap.ip.trim())
-    : null;
-
-  const plcReachable = Boolean(
-    lap.cableConnected &&
-    plc.cableConnected &&
-    !plc.bootpEnabled &&
-    lapValid &&
-    !conflictWith &&
-    sameSubnet(lap.ip, plc.ip, lap.mask) &&
-    sameSubnet(lap.ip, plc.ip, plc.mask)
-  );
-
-  // PLC <-> VFD EtherNet/IP link check
-  const vfdCommOk = Boolean(
-    plc.cableConnected &&
-    vfd.cableConnected &&
-    !plc.bootpEnabled &&
-    !vfd.bootpEnabled &&
-    isValidIPv4(vfd.ip) &&
-    vfd.ip.trim() !== plc.ip.trim() &&
-    sameSubnet(plc.ip, vfd.ip, plc.mask)
-  );
+  const plcOk = validNode(plc);
+  const plcReachable = Boolean(validNode(lap) && plcOk && sameSubnet(lap.ip, plc.ip, lap.mask) && sameSubnet(lap.ip, plc.ip, plc.mask));
+  const rioCommOk = !rio ? true : Boolean(plcOk && validNode(rio) && sameSubnet(plc.ip, rio.ip, plc.mask) && sameSubnet(plc.ip, rio.ip, rio.mask));
+  const vfd1CommOk = !vfd1 ? true : Boolean(plcOk && validNode(vfd1) && sameSubnet(plc.ip, vfd1.ip, plc.mask) && sameSubnet(plc.ip, vfd1.ip, vfd1.mask));
+  const vfd2CommOk = !vfd2 ? true : Boolean(plcOk && validNode(vfd2) && sameSubnet(plc.ip, vfd2.ip, plc.mask) && sameSubnet(plc.ip, vfd2.ip, vfd2.mask));
 
   if (!plcReachable) {
     net.onlineToPlc = false;
@@ -122,9 +153,13 @@ export function evaluateNetwork(net) {
 
   return {
     lapValid,
-    conflictWith: conflictWith ? conflictWith.id : null,
+    conflictWith,
     plcReachable,
-    vfdCommOk,
+    rioCommOk,
+    vfd1CommOk,
+    vfd2CommOk,
+    vfdCommOk: vfd2CommOk, // primary drive comm flag
+    activeIps,
   };
 }
 
@@ -139,51 +174,51 @@ export function runPing(net, targetIp) {
     return { ok: false, lines };
   }
   if (!net.laptop.cableConnected) {
-    lines.push('PING: transmit failed. Media disconnected (check Laptop Ethernet cable).');
+    lines.push('PING: transmit failed. Media disconnected (Laptop Ethernet unplugged).');
     net.pingLog = [...net.pingLog.slice(-10), ...lines];
     return { ok: false, lines };
   }
   if (!status.lapValid) {
-    lines.push('PING: invalid Laptop IPv4 address or Subnet Mask (check NIC settings).');
+    lines.push('PING: invalid Laptop IPv4 address or Subnet Mask.');
     net.pingLog = [...net.pingLog.slice(-10), ...lines];
     return { ok: false, lines };
   }
   if (status.conflictWith) {
-    lines.push(`ERROR: IP Address Conflict detected with ${status.conflictWith.toUpperCase()} (${net.laptop.ip})!`);
+    lines.push(`ERROR: IP Conflict detected with ${status.conflictWith.toUpperCase()} (${net.laptop.ip})!`);
     net.pingLog = [...net.pingLog.slice(-10), ...lines];
     return { ok: false, lines };
   }
 
   const dev = Object.values(net.devices).find(d => !d.bootpEnabled && d.ip.trim() === target);
   if (!sameSubnet(net.laptop.ip, target, net.laptop.mask)) {
-    lines.push(`Destination host unreachable (Laptop ${net.laptop.ip}/${net.laptop.mask} is on a different subnet from ${target}).`);
+    lines.push(`Destination host unreachable (Laptop ${net.laptop.ip}/${net.laptop.mask} cannot reach ${target} without matching subnet).`);
     net.pingLog = [...net.pingLog.slice(-10), ...lines];
     return { ok: false, lines };
   }
   if (!dev || !dev.cableConnected) {
-    lines.push('Request timed out. (Check device Ethernet cable or BootP status.)');
+    lines.push('Request timed out. (Device unplugged, offline, or waiting in BootP mode.)');
     net.pingLog = [...net.pingLog.slice(-10), ...lines];
     return { ok: false, lines };
   }
 
   lines.push(`Reply from ${target}: bytes=32 time=1ms TTL=128  [${dev.name}]`);
-  lines.push(`Reply from ${target}: bytes=32 time=1ms TTL=128  (0% loss)`);
   net.lastPingSuccessIp = target;
   net.pingLog = [...net.pingLog.slice(-10), ...lines];
   return { ok: true, device: dev.id, lines };
 }
 
 export function assignBootpIp(net, deviceId, newIp, disableBootp = true) {
-  const dev = net.devices[deviceId];
+  const realId = deviceId === 'vfd' && !net.devices.vfd ? 'vfd2' : deviceId;
+  const dev = net.devices[realId];
   if (!dev) return { ok: false, msg: 'Unknown device.' };
-  if (!isValidIPv4(newIp) || !isUsableHost(newIp, '255.255.255.0')) {
+  if (!isValidIPv4(newIp) || !isUsableHost(newIp, dev.mask || '255.255.255.0')) {
     return { ok: false, msg: 'Enter a valid host IPv4 address (e.g., 192.168.1.30).' };
   }
   dev.ip = newIp.trim();
   dev.bootpEnabled = !disableBootp;
   const note = disableBootp
-    ? `BootP assigned ${dev.ip} to ${dev.mac} and DISABLED BootP (Static IP saved!).`
-    : `BootP assigned ${dev.ip} to ${dev.mac} (Warning: BootP still enabled — will lose IP on power cycle!).`;
+    ? `BootP: ${dev.name} (${dev.mac}) -> ${dev.ip} [BootP Disabled / Static Saved]`
+    : `BootP: ${dev.name} (${dev.mac}) -> ${dev.ip} [Warning: BootP still enabled]`;
   net.pingLog = [...net.pingLog.slice(-10), note];
   return { ok: true, msg: note };
 }

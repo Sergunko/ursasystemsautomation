@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ursa Systems Automation (@UrsaSys) — Real Plant-Floor Controls. No Fluff.</title>
-  <meta name="description" content="Industrial automation, interactive 3-layer North-American Ladder Logic & VFD Conveyor Simulator (UrsaLadder Lab) with dual-channel safety relay, controls interview prep, and hands-on tool & MOPA laser reviews." />
+  <meta name="description" content="Industrial automation, interactive North-American Ladder Logic, EtherNet/IP & Top-Down Linear Sorter Simulator (UrsaLadder Workbench) with dual-channel safety relay, controls interview prep, and hands-on tool & MOPA laser reviews." />
   <style>
     :root {
       --bg: #0b0f16;
@@ -402,7 +402,7 @@
         </div>
       </a>
       <nav class="nav-links">
-        <a href="./lab/" style="color:var(--cyan); font-weight:700;">⚡ Full 3-Layer Lab</a>
+        <a href="./lab/" style="color:var(--cyan); font-weight:700;">⚡ UrsaLadder Workbench</a>
         <a href="#simulator">Quick Sim</a>
         <a href="#shorts">Shorts</a>
         <a href="#interview-prep">Interview Prep</a>
@@ -425,7 +425,7 @@
             Built by a working senior automation &amp; controls engineer for maintenance technicians, electricians, and aspiring controls engineers. Hands-on North-American ladder logic, dual-channel safety, VFD troubleshooting, drive-and-listen interview prep, and real shop-floor tool &amp; MOPA laser reviews.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="./lab/">⚡ Open Full 3-Layer UrsaLadder Lab (7 Missions)</a>
+            <a class="btn btn-primary" href="./lab/">⚡ Open UrsaLadder Workbench (9 Exercises)</a>
             <a class="btn btn-outline" href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">Watch @UrsaSys on YouTube</a>
           </div>
           <div class="hero-stats">
@@ -446,22 +446,22 @@
 
         <div class="card" style="background:linear-gradient(160deg,#151e2e,#0d131f); border-color:rgba(245,158,11,0.35);">
           <div>
-            <span class="badge badge-amber mono">LIVE ON YOUTUBE • @UrsaSys</span>
-            <h3 style="font-size:1.25rem;">NEW: Full 3-Layer UrsaLadder Lab</h3>
-            <p style="margin-bottom:14px;">Test a live <strong>Dual-Channel Cat-3 Safety Relay (CH1 + CH2 + Reset)</strong>, virtual <strong>Multimeter / Clamp / IR Tester + LOTO</strong>, an <strong>Industrial Ethernet Subnet/Ping/BootP Lab</strong>, and a fully <strong>Editable Ladder IDE</strong> with 7 graded missions!</p>
+            <span class="badge badge-amber mono">INTERACTIVE CONTROLS SIMULATOR</span>
+            <h3 style="font-size:1.25rem;">UrsaLadder Workbench</h3>
+            <p style="margin-bottom:14px;">Commission a top-down <strong>Singulator &amp; Linear Sorter Cell</strong> end-to-end across physical wiring, EtherNet/IP addressing, and drag-and-drop PLC ladder logic with 9 hands-on exercises:</p>
             <div style="display:grid; gap:8px; font-size:0.85rem;">
               <div style="padding:8px 11px; background:#0a0f18; border:1px solid var(--border); border-radius:9px;">
-                <strong style="color:var(--green);">Layer 1 — Physical + Meters:</strong> Probe 480VAC, DC Bus, Clamp Amps, LOTO &amp; Safe IR Testing!
+                <strong style="color:var(--green);">Hardware &amp; Wiring:</strong> Probe 480VAC, DC Bus, Clamp Amps, Cat-3 Safety, LOTO &amp; Safe IR Testing.
               </div>
               <div style="padding:8px 11px; background:#0a0f18; border:1px solid var(--border); border-radius:9px;">
-                <strong style="color:var(--amber);">Layer 2 — Industrial Network:</strong> Fix Laptop IP/Subnet, Ping UrsaPLC, BootP &amp; Go Online!
+                <strong style="color:var(--amber);">Network (EtherNet/IP):</strong> Configure device IPv4/Subnets, Ping UrsaPLC, BootP &amp; Go Online.
               </div>
               <div style="padding:8px 11px; background:#0a0f18; border:1px solid var(--border); border-radius:9px;">
-                <strong style="color:var(--cyan);">Layer 3 — Editable Ladder IDE:</strong> Build Seal-Ins, TON Jam Timers &amp; Spot Double Coils!
+                <strong style="color:var(--cyan);">PLC Ladder Logic:</strong> Drag-and-drop contacts, coils, seal-in branches, divert logic &amp; TON timers.
               </div>
             </div>
           </div>
-          <a class="card-link mono" href="./lab/">LAUNCH FULL 3-LAYER URSALADDER LAB →</a>
+          <a class="card-link mono" href="./lab/">OPEN URSALADDER WORKBENCH →</a>
         </div>
       </div>
     </section>
@@ -475,9 +475,9 @@
           <div>
             <div class="sec-kicker mono">Interactive Controls Quick Preview</div>
             <h2>Live Dual-Channel Safety, VFD &amp; Ladder Preview</h2>
-            <p class="sec-sub">Try the live preview right here, or launch the full <strong>3-Layer UrsaLadder Lab</strong> with editable rungs, virtual Multimeter/Clamp/IR Tester, LOTO, and Industrial Ethernet subnet missions.</p>
+            <p class="sec-sub">Try the single-belt fault simulator right here, or launch the full <strong>UrsaLadder Workbench</strong> for the top-down Singulator &amp; Linear Sorter Cell, drag-and-drop ladder editing, virtual meters, and EtherNet/IP commissioning.</p>
           </div>
-          <a class="btn btn-primary" href="./lab/">⚡ Open Full 3-Layer Lab →</a>
+          <a class="btn btn-primary" href="./lab/">⚡ Open UrsaLadder Workbench →</a>
         </div>
 
         <div class="lab-shell">
@@ -585,7 +585,7 @@
               </div>
 
               <div class="diag-banner" id="diagBanner">
-                <strong>SYSTEM READY:</strong> Dual-channel E-Stop (CH1 + CH2) healthy, Safety Relay K1/K2 energized (VFD STO closed), and Ladder Logic in <strong>ONLINE/RUN</strong>. Inject any fault above—or open the <a href="./lab/" style="color:var(--cyan); text-decoration:underline;"><strong>Full 3-Layer Lab</strong></a> to edit rungs and probe with meters!
+                <strong>SYSTEM READY:</strong> Dual-channel E-Stop (CH1 + CH2) healthy, Safety Relay K1/K2 energized (VFD STO closed), and Ladder Logic in <strong>ONLINE/RUN</strong>. Inject any fault above—or open the <a href="./lab/" style="color:var(--cyan); text-decoration:underline;"><strong>UrsaLadder Workbench</strong></a> to drag-and-drop rungs, configure EtherNet/IP, and probe with meters!
               </div>
             </div>
           </div>
@@ -1238,7 +1238,7 @@
             b.x = PE_X - b.w * 0.5;
           } else {
             b.x += beltSpeedPx * dt;
-            if (b.x > canvas.width + 20) b.x = -b.w - 30;
+            if (b.x > 820) b.x = -b.w - 30;
           }
           if (b.x <= PE_X && (b.x + b.w) >= PE_X) peHit = true;
         });
@@ -1403,9 +1403,28 @@
         requestAnimationFrame(tick);
       }
 
+      const LOG_W = 800, LOG_H = 265;
+      let cssW = 800, cssH = 265, dpr = window.devicePixelRatio || 1;
+      function syncHomeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 40 || rect.height < 40) return;
+        cssW = rect.width; cssH = rect.height; dpr = window.devicePixelRatio || 1;
+        const tw = Math.round(cssW * dpr), th = Math.round(cssH * dpr);
+        if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
+      }
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncHomeCanvas).observe(canvas);
+      window.addEventListener('resize', syncHomeCanvas);
+      syncHomeCanvas();
+
       function drawCanvas(ch1Ok, ch2Ok, safetyOk, motorMoving, amps) {
-        const w = canvas.width, h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
+        syncHomeCanvas();
+        const w = LOG_W, h = LOG_H;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, cssW, cssH);
+        const sc = Math.min(cssW / LOG_W, cssH / LOG_H);
+        ctx.translate((cssW - LOG_W * sc) * 0.5, (cssH - LOG_H * sc) * 0.5);
+        ctx.scale(sc, sc);
 
         // Engineering Grid
         ctx.strokeStyle = 'rgba(148,163,184,0.055)';
@@ -1544,6 +1563,7 @@
           ctx.fillStyle = '#94a3b8';
           ctx.fillText('CONVEYOR STOPPED  |  VFD READY (480VAC / 650VDC BUS)  |  PRESS PB_START TO RUN', 24, sy);
         }
+        ctx.restore();
       }
 
       requestAnimationFrame(tick);

@@ -1,4 +1,4 @@
-// Layer 3 UI: Editable North-American Ladder Logic IDE + Tags & Cross-Reference Inspector
+// PLC Ladder Logic Editor — Continuous Seamless SVG Schematic Wires + Drag-and-Drop (OFFLINE/EDIT only)
 import { buildCrossReference, getBoolTag } from '../core/ladder.js';
 import { setPlcMode } from '../core/store.js';
 
@@ -7,9 +7,11 @@ const BOOL_TAGS = [
   'PB_Stop_NC',
   'PB_Start_NO',
   'PE_01_Blocked',
+  'PE_02_Blocked',
   'VFD_Faulted',
   'Permissives_OK',
   'Conv_Run_Cmd',
+  'Divert_Sol_Cmd',
   'Jam_Timer.DN',
   'Jam_Timer.EN',
   'Jam_Timer.TT',
@@ -20,16 +22,38 @@ const BOOL_TAGS = [
 ];
 const TIMER_TAGS = ['Jam_Timer', 'Delay_Timer'];
 const COUNTER_TAGS = ['Box_Counter', 'Part_Counter'];
-const OUTPUT_BOOL_TAGS = ['Permissives_OK', 'Conv_Run_Cmd', 'User_Bit_1', 'User_Bit_2'];
+const OUTPUT_BOOL_TAGS = ['Permissives_OK', 'Conv_Run_Cmd', 'Divert_Sol_Cmd', 'User_Bit_1', 'User_Bit_2'];
+const OUTPUT_TYPES = new Set(['OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES']);
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function createNodeFromType(type, rungHintIdx = 0) {
+  if (type === 'BRANCH') {
+    return {
+      type: 'BRANCH',
+      legs: [
+        [{ type: 'XIC', tag: 'PB_Start_NO' }],
+        [{ type: 'XIC', tag: 'Conv_Run_Cmd' }],
+      ],
+    };
+  }
+  if (type === 'TON' || type === 'TOF') return { type, tag: 'Jam_Timer', preset: 4000 };
+  if (type === 'CTU') return { type, tag: 'Box_Counter', preset: 100 };
+  if (type === 'RES') return { type, tag: 'Jam_Timer' };
+  if (type === 'OTE' || type === 'OTL' || type === 'OTU') {
+    return { type, tag: rungHintIdx === 3 ? 'Divert_Sol_Cmd' : 'Conv_Run_Cmd' };
+  }
+  return { type, tag: rungHintIdx === 3 ? 'PE_02_Blocked' : 'PE_01_Blocked' };
+}
 
 export function initLadderEditor(sim, onStateChanged) {
   const $ = id => document.getElementById(id);
 
   let selectedRungIdx = 0;
-  let selectedPath = null; // { rungIdx, legIdx (null or 0/1), branchIdx (null or number), nodeIdx }
-  let activeIdeTab = 'rungs';
+  let selectedPath = null; // { rungIdx, branchIdx, legIdx, nodeIdx }
+  let dragPayload = null;  // Fallback in-memory drag payload alongside dataTransfer
 
-  // PLC Mode Toggle (RUN vs EDIT)
+  // Mode Toggle: Strictly locked in ONLINE / RUN, editable + draggable in OFFLINE / EDIT
   $('btnPlcRun').addEventListener('click', () => {
     setPlcMode(sim, 'RUN');
     selectedPath = null;
@@ -37,6 +61,7 @@ export function initLadderEditor(sim, onStateChanged) {
     renderLadder(true);
     onStateChanged();
   });
+
   $('btnPlcEdit').addEventListener('click', () => {
     setPlcMode(sim, 'EDIT');
     syncModeUi();
@@ -46,54 +71,35 @@ export function initLadderEditor(sim, onStateChanged) {
 
   function syncModeUi() {
     const isEdit = sim.mode === 'EDIT';
-    $('btnPlcRun').classList.toggle('btn-green', !isEdit);
-    $('btnPlcEdit').classList.toggle('btn-amber', isEdit);
-    document.querySelectorAll('#idePalette .pal-btn').forEach(b => { b.disabled = !isEdit; });
+    $('btnPlcRun').classList.toggle('active', !isEdit);
+    $('btnPlcEdit').classList.toggle('active', isEdit);
+    $('plcLockHint').textContent = isEdit
+      ? 'EDIT MODE: Drag instructions onto rungs (or click to edit Tag/Type).'
+      : 'Locked while Online — switch to OFFLINE / EDIT to drag, add, or edit instructions.';
+    document.querySelectorAll('#idePalette .pal-btn').forEach(b => {
+      b.disabled = !isEdit;
+      if (b.dataset.add) b.draggable = isEdit;
+    });
     $('propBar').style.display = isEdit ? 'flex' : 'none';
   }
 
-  // IDE Subtabs (Main Rungs vs Tags & Cross-Ref)
-  document.querySelectorAll('[data-idetab]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeIdeTab = btn.dataset.idetab;
-      $('ladderCanvas').style.display = activeIdeTab === 'rungs' ? 'block' : 'none';
-      $('xrefView').style.display = activeIdeTab === 'tags' ? 'block' : 'none';
-      $('tabBtnRungs').style.color = activeIdeTab === 'rungs' ? '#22d3ee' : '';
-      $('tabBtnTags').style.color = activeIdeTab === 'tags' ? '#22d3ee' : '';
-      renderLadder(true);
-    });
-  });
-
-  // Palette: Insert Instruction into Selected Rung (or Selected Branch Leg!)
+  // Palette Drag-Start + Click-to-Insert
   document.querySelectorAll('.pal-btn[data-add]').forEach(btn => {
+    btn.addEventListener('dragstart', (ev) => {
+      if (sim.mode !== 'EDIT') { ev.preventDefault(); return; }
+      dragPayload = { kind: 'palette', type: btn.dataset.add };
+      ev.dataTransfer.effectAllowed = 'copy';
+      ev.dataTransfer.setData('text/plain', JSON.stringify(dragPayload));
+    });
+    btn.addEventListener('dragend', () => { dragPayload = null; });
+
     btn.addEventListener('click', () => {
       if (sim.mode !== 'EDIT') return;
       const type = btn.dataset.add;
       const rung = sim.rungs[selectedRungIdx];
       if (!rung) return;
+      const newNode = createNodeFromType(type, selectedRungIdx);
 
-      let newNode;
-      if (type === 'BRANCH') {
-        newNode = {
-          type: 'BRANCH',
-          legs: [
-            [{ type: 'XIC', tag: 'PB_Start_NO' }],
-            [{ type: 'XIC', tag: 'Conv_Run_Cmd' }],
-          ],
-        };
-      } else if (type === 'TON' || type === 'TOF') {
-        newNode = { type, tag: 'Jam_Timer', preset: 4000 };
-      } else if (type === 'CTU') {
-        newNode = { type, tag: 'Box_Counter', preset: 100 };
-      } else if (type === 'RES') {
-        newNode = { type, tag: 'Jam_Timer' };
-      } else if (type === 'OTE' || type === 'OTL' || type === 'OTU') {
-        newNode = { type, tag: 'User_Bit_1' };
-      } else {
-        newNode = { type, tag: 'PE_01_Blocked' };
-      }
-
-      // If a branch leg node is selected and we're adding a non-branch instruction, append inside that leg
       if (selectedPath && selectedPath.branchIdx !== null && type !== 'BRANCH') {
         const br = rung.nodes[selectedPath.branchIdx];
         if (br && br.type === 'BRANCH') {
@@ -104,11 +110,9 @@ export function initLadderEditor(sim, onStateChanged) {
         }
       }
 
-      // Otherwise insert before trailing output coil if adding input contact/branch, or at end
-      const isInput = type === 'XIC' || type === 'XIO' || type === 'BRANCH';
+      const isInput = !OUTPUT_TYPES.has(type);
       const last = rung.nodes[rung.nodes.length - 1];
-      const lastIsOut = last && ['OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES'].includes(last.type);
-      if (isInput && lastIsOut) {
+      if (isInput && last && OUTPUT_TYPES.has(last.type)) {
         rung.nodes.splice(rung.nodes.length - 1, 0, newNode);
       } else {
         rung.nodes.push(newNode);
@@ -122,7 +126,7 @@ export function initLadderEditor(sim, onStateChanged) {
     if (sim.mode !== 'EDIT') return;
     sim.rungs.push({
       id: 'rung_' + Date.now(),
-      comment: 'User Rung',
+      comment: 'Custom Rung — drag contacts & coils onto wire',
       nodes: [{ type: 'XIC', tag: 'User_Bit_1' }, { type: 'OTE', tag: 'User_Bit_2' }],
     });
     selectedRungIdx = sim.rungs.length - 1;
@@ -130,6 +134,130 @@ export function initLadderEditor(sim, onStateChanged) {
     renderLadder(true);
     onStateChanged();
   });
+
+  function readDragPayload(ev) {
+    if (dragPayload) return dragPayload;
+    try {
+      const raw = ev.dataTransfer.getData('text/plain');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function removeNodeAt(path) {
+    const r = sim.rungs[path.rungIdx];
+    if (!r) return null;
+    if (path.branchIdx !== null) {
+      const br = r.nodes[path.branchIdx];
+      if (!br || br.type !== 'BRANCH') return null;
+      const [removed] = br.legs[path.legIdx].splice(path.nodeIdx, 1);
+      if (br.legs[path.legIdx].length === 0) br.legs.splice(path.legIdx, 1);
+      if (br.legs.length === 1) r.nodes.splice(path.branchIdx, 1, ...br.legs[0]);
+      else if (br.legs.length === 0) r.nodes.splice(path.branchIdx, 1);
+      return removed;
+    }
+    const [removed] = r.nodes.splice(path.nodeIdx, 1);
+    return removed;
+  }
+
+  function handleDropAt(target, payload) {
+    if (sim.mode !== 'EDIT' || !payload) return;
+    const rung = sim.rungs[target.rungIdx];
+    if (!rung) return;
+
+    if (payload.kind === 'palette') {
+      if (target.branchIdx !== null && payload.type === 'BRANCH') return; // keep branches 1-level clean
+      const newNode = createNodeFromType(payload.type, target.rungIdx);
+      if (target.branchIdx !== null) {
+        const br = rung.nodes[target.branchIdx];
+        if (br && br.type === 'BRANCH') {
+          br.legs[target.legIdx].splice(target.insertIdx, 0, newNode);
+        }
+      } else {
+        rung.nodes.splice(target.insertIdx, 0, newNode);
+      }
+      selectedRungIdx = target.rungIdx;
+      selectedPath = {
+        rungIdx: target.rungIdx,
+        branchIdx: target.branchIdx,
+        legIdx: target.legIdx,
+        nodeIdx: target.insertIdx,
+      };
+      renderLadder(true);
+      onStateChanged();
+      return;
+    }
+
+    if (payload.kind === 'move' && payload.from) {
+      const from = payload.from;
+      // Ignore no-op drop on same slot
+      if (
+        from.rungIdx === target.rungIdx &&
+        from.branchIdx === target.branchIdx &&
+        from.legIdx === target.legIdx &&
+        (target.insertIdx === from.nodeIdx || target.insertIdx === from.nodeIdx + 1)
+      ) {
+        return;
+      }
+      // Check if moving a BRANCH into a branch leg (disallow nesting)
+      const srcRung = sim.rungs[from.rungIdx];
+      const srcNode = from.branchIdx === null
+        ? srcRung?.nodes[from.nodeIdx]
+        : srcRung?.nodes[from.branchIdx]?.legs[from.legIdx]?.[from.nodeIdx];
+      if (!srcNode) return;
+      if (srcNode.type === 'BRANCH' && target.branchIdx !== null) return;
+
+      let adjIdx = target.insertIdx;
+      if (
+        from.rungIdx === target.rungIdx &&
+        from.branchIdx === target.branchIdx &&
+        from.legIdx === target.legIdx &&
+        from.nodeIdx < adjIdx
+      ) {
+        adjIdx -= 1;
+      }
+
+      const moved = removeNodeAt(from);
+      if (!moved) return;
+
+      const destRung = sim.rungs[target.rungIdx];
+      if (target.branchIdx !== null) {
+        const br = destRung.nodes[target.branchIdx];
+        if (br && br.type === 'BRANCH') {
+          br.legs[target.legIdx].splice(Math.min(adjIdx, br.legs[target.legIdx].length), 0, moved);
+        } else {
+          destRung.nodes.push(moved);
+        }
+      } else {
+        destRung.nodes.splice(Math.min(adjIdx, destRung.nodes.length), 0, moved);
+      }
+      selectedRungIdx = target.rungIdx;
+      selectedPath = null;
+      renderLadder(true);
+      onStateChanged();
+    }
+  }
+
+  function makeDropZone(target, energized) {
+    const dz = document.createElement('div');
+    dz.className = 'ld-drop' + (energized ? ' on' : '');
+    if (sim.mode === 'EDIT') {
+      dz.addEventListener('dragover', (ev) => {
+        ev.preventDefault();
+        dz.classList.add('drag-over');
+      });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+      dz.addEventListener('drop', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        dz.classList.remove('drag-over');
+        handleDropAt(target, readDragPayload(ev));
+        dragPayload = null;
+      });
+    }
+    return dz;
+  }
 
   function getSelectedNodeObj() {
     if (!selectedPath) return null;
@@ -151,23 +279,23 @@ export function initLadderEditor(sim, onStateChanged) {
     const node = getSelectedNodeObj();
     if (!node) {
       const span = document.createElement('span');
-      span.style.color = '#94a3b8';
-      span.textContent = `EDIT MODE (Rung ${selectedRungIdx} selected) — Click any instruction below to change its Type/Tag/Preset, wrap in a Seal-In Branch, or Delete.`;
+      span.style.color = '#9ca3af';
+      span.textContent = `Rung ${selectedRungIdx} active — Drag any instruction from the palette onto a rung wire, or click an existing contact/coil to change its Tag or Type.`;
       bar.appendChild(span);
       return;
     }
 
     const lbl = document.createElement('strong');
-    lbl.style.color = '#22d3ee';
-    lbl.textContent = `Selected: ${node.type}`;
+    lbl.style.color = '#fde047';
+    lbl.textContent = `Instruction: ${node.type}`;
     bar.appendChild(lbl);
 
-    // Type selector
     if (['XIC', 'XIO', 'OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES'].includes(node.type)) {
       const selType = document.createElement('select');
       ['XIC', 'XIO', 'OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES'].forEach(t => {
         const o = document.createElement('option');
-        o.value = t; o.textContent = t;
+        o.value = t;
+        o.textContent = t;
         if (t === node.type) o.selected = true;
         selType.appendChild(o);
       });
@@ -180,16 +308,16 @@ export function initLadderEditor(sim, onStateChanged) {
       });
       bar.appendChild(selType);
 
-      // Tag selector
       const selTag = document.createElement('select');
-      const pool = (node.type === 'TON' || node.type === 'TOF') ? TIMER_TAGS
-        : (node.type === 'CTU' ? COUNTER_TAGS
+      const pool = (node.type === 'TON' || node.type === 'TOF') ? [...TIMER_TAGS]
+        : (node.type === 'CTU' ? [...COUNTER_TAGS]
           : (node.type === 'RES' ? [...TIMER_TAGS, ...COUNTER_TAGS]
-            : (['OTE', 'OTL', 'OTU'].includes(node.type) ? OUTPUT_BOOL_TAGS : BOOL_TAGS)));
+            : (['OTE', 'OTL', 'OTU'].includes(node.type) ? [...OUTPUT_BOOL_TAGS] : [...BOOL_TAGS])));
       if (!pool.includes(node.tag)) pool.unshift(node.tag);
       pool.forEach(tg => {
         const o = document.createElement('option');
-        o.value = tg; o.textContent = tg;
+        o.value = tg;
+        o.textContent = tg;
         if (tg === node.tag) o.selected = true;
         selTag.appendChild(o);
       });
@@ -200,21 +328,22 @@ export function initLadderEditor(sim, onStateChanged) {
       });
       bar.appendChild(selTag);
 
-      // Preset input for TON/TOF/CTU
       if (['TON', 'TOF', 'CTU'].includes(node.type)) {
+        const pLbl = document.createElement('span');
+        pLbl.textContent = 'Preset:';
+        pLbl.style.color = '#8b95a5';
         const pIn = document.createElement('input');
         pIn.type = 'number';
         pIn.value = node.preset || 1000;
-        pIn.style.width = '90px';
+        pIn.style.width = '88px';
         pIn.addEventListener('change', () => {
-          node.preset = Math.max(100, Number(pIn.value) || 1000);
+          node.preset = Math.max(50, Number(pIn.value) || 1000);
           renderLadder(true);
           onStateChanged();
         });
-        bar.appendChild(pIn);
+        bar.append(pLbl, pIn);
       }
 
-      // Quick "Wrap in Parallel Seal-In Branch" button for top-level XIC/XIO!
       if (selectedPath.branchIdx === null && (node.type === 'XIC' || node.type === 'XIO')) {
         const wrapBtn = document.createElement('button');
         wrapBtn.className = 'btn btn-sm btn-amber';
@@ -237,21 +366,11 @@ export function initLadderEditor(sim, onStateChanged) {
       }
     }
 
-    // Delete instruction button
     const delBtn = document.createElement('button');
     delBtn.className = 'btn btn-sm btn-red';
     delBtn.textContent = '✕ Delete';
     delBtn.addEventListener('click', () => {
-      const r = sim.rungs[selectedPath.rungIdx];
-      if (selectedPath.branchIdx !== null) {
-        const br = r.nodes[selectedPath.branchIdx];
-        br.legs[selectedPath.legIdx].splice(selectedPath.nodeIdx, 1);
-        if (br.legs[selectedPath.legIdx].length === 0) br.legs.splice(selectedPath.legIdx, 1);
-        if (br.legs.length === 1) r.nodes.splice(selectedPath.branchIdx, 1, ...br.legs[0]);
-        else if (br.legs.length === 0) r.nodes.splice(selectedPath.branchIdx, 1);
-      } else {
-        r.nodes.splice(selectedPath.nodeIdx, 1);
-      }
+      removeNodeAt(selectedPath);
       selectedPath = null;
       renderLadder(true);
       onStateChanged();
@@ -259,129 +378,311 @@ export function initLadderEditor(sim, onStateChanged) {
     bar.appendChild(delBtn);
   }
 
-  function symFor(type) {
-    if (type === 'XIC') return '] [';
-    if (type === 'XIO') return ']/[';
-    if (type === 'OTE') return '( )';
-    if (type === 'OTL') return '(L)';
-    if (type === 'OTU') return '(U)';
-    if (type === 'RES') return '(RES)';
-    return type;
+  // Build seamless continuous-wire SVG symbol (96 x 36 viewBox, wire strictly at y=18!)
+  function buildSchematicSvg(type, wireLeftOn, condOn, wireRightOn) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 96 36');
+    svg.setAttribute('preserveAspectRatio', 'none');
+
+    const cWireOff = '#475569';
+    const cSymOff = '#94a3b8';
+    const cOn = '#22c55e';
+
+    const line = (x1, y1, x2, y2, stroke, width = 2) => {
+      const l = document.createElementNS(SVG_NS, 'line');
+      l.setAttribute('x1', x1); l.setAttribute('y1', y1);
+      l.setAttribute('x2', x2); l.setAttribute('y2', y2);
+      l.setAttribute('stroke', stroke);
+      l.setAttribute('stroke-width', width);
+      l.setAttribute('stroke-linecap', 'butt');
+      svg.appendChild(l);
+    };
+
+    const isContact = (type === 'XIC' || type === 'XIO');
+    const symCol = condOn ? cOn : cSymOff;
+
+    if (isContact) {
+      // Energized highlight fill strictly between the two vertical contact plates
+      if (condOn) {
+        const bg = document.createElementNS(SVG_NS, 'rect');
+        bg.setAttribute('x', '36');
+        bg.setAttribute('y', '6');
+        bg.setAttribute('width', '24');
+        bg.setAttribute('height', '24');
+        bg.setAttribute('rx', '2');
+        bg.setAttribute('fill', 'rgba(34, 197, 94, 0.18)');
+        svg.appendChild(bg);
+      }
+      // Continuous horizontal wires running FLUSH to x=36 and x=60!
+      line(0, 18, 36, 18, wireLeftOn ? cOn : cWireOff, 2);
+      line(60, 18, 96, 18, wireRightOn ? cOn : cWireOff, 2);
+
+      // Left & right contact plates + tiny horizontal serif feet
+      line(36, 6, 36, 30, symCol, 2.5);
+      line(32, 6, 36, 6, symCol, 2);
+      line(32, 30, 36, 30, symCol, 2);
+
+      line(60, 6, 60, 30, symCol, 2.5);
+      line(60, 6, 64, 6, symCol, 2);
+      line(60, 30, 64, 30, symCol, 2);
+
+      if (type === 'XIO') {
+        line(40, 27, 56, 9, symCol, 2.2);
+      }
+    } else {
+      // Output Coils: OTE ( ), OTL (L), OTU (U), RES (R)
+      if (condOn) {
+        const circ = document.createElementNS(SVG_NS, 'circle');
+        circ.setAttribute('cx', '48');
+        circ.setAttribute('cy', '18');
+        circ.setAttribute('r', '13');
+        circ.setAttribute('fill', 'rgba(34, 197, 94, 0.18)');
+        svg.appendChild(circ);
+      }
+      // Horizontal wires flush with coil arc midpoints (x=34 and x=62)!
+      line(0, 18, 34, 18, wireLeftOn ? cOn : cWireOff, 2);
+      line(62, 18, 96, 18, wireRightOn ? cOn : cWireOff, 2);
+
+      const leftArc = document.createElementNS(SVG_NS, 'path');
+      leftArc.setAttribute('d', 'M 40 6 A 14 14 0 0 0 40 30');
+      leftArc.setAttribute('fill', 'none');
+      leftArc.setAttribute('stroke', symCol);
+      leftArc.setAttribute('stroke-width', '2.4');
+      leftArc.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(leftArc);
+
+      const rightArc = document.createElementNS(SVG_NS, 'path');
+      rightArc.setAttribute('d', 'M 56 6 A 14 14 0 0 1 56 30');
+      rightArc.setAttribute('fill', 'none');
+      rightArc.setAttribute('stroke', symCol);
+      rightArc.setAttribute('stroke-width', '2.4');
+      rightArc.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(rightArc);
+
+      const letter = type === 'OTL' ? 'L' : (type === 'OTU' ? 'U' : (type === 'RES' ? 'R' : ''));
+      if (letter) {
+        const txt = document.createElementNS(SVG_NS, 'text');
+        txt.setAttribute('x', '48');
+        txt.setAttribute('y', '22');
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('fill', symCol);
+        txt.setAttribute('font-size', '12');
+        txt.setAttribute('font-weight', 'bold');
+        txt.textContent = letter;
+        svg.appendChild(txt);
+      }
+    }
+
+    return svg;
+  }
+
+  function attachEditDragHandlers(el, pathObj, allowBranchWrap) {
+    if (sim.mode !== 'EDIT') return;
+    el.draggable = true;
+    el.addEventListener('dragstart', (ev) => {
+      ev.stopPropagation();
+      dragPayload = { kind: 'move', from: pathObj };
+      ev.dataTransfer.effectAllowed = 'move';
+      ev.dataTransfer.setData('text/plain', JSON.stringify(dragPayload));
+    });
+    el.addEventListener('dragend', () => { dragPayload = null; });
+
+    if (allowBranchWrap) {
+      el.addEventListener('dragover', (ev) => {
+        const p = dragPayload;
+        if (p && p.kind === 'palette' && p.type === 'BRANCH') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          el.classList.add('drag-wrap');
+        }
+      });
+      el.addEventListener('dragleave', () => el.classList.remove('drag-wrap'));
+      el.addEventListener('drop', (ev) => {
+        const p = readDragPayload(ev);
+        el.classList.remove('drag-wrap');
+        if (p && p.kind === 'palette' && p.type === 'BRANCH') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const r = sim.rungs[pathObj.rungIdx];
+          const orig = r.nodes[pathObj.nodeIdx];
+          r.nodes[pathObj.nodeIdx] = {
+            type: 'BRANCH',
+            legs: [
+              [orig],
+              [{ type: 'XIC', tag: 'Conv_Run_Cmd' }],
+            ],
+          };
+          dragPayload = null;
+          renderLadder(true);
+          onStateChanged();
+        }
+      });
+    }
   }
 
   function makeInstrEl(node, pKey, pathObj) {
-    const pState = sim.powerMap[pKey] || {};
-    const isSel = selectedPath &&
+    const isEdit = sim.mode === 'EDIT';
+    const pState = (!isEdit && sim.powerMap[pKey]) ? sim.powerMap[pKey] : {};
+    const isSel = isEdit && selectedPath &&
       selectedPath.rungIdx === pathObj.rungIdx &&
       selectedPath.branchIdx === pathObj.branchIdx &&
       selectedPath.legIdx === pathObj.legIdx &&
       selectedPath.nodeIdx === pathObj.nodeIdx;
 
+    // Timer / Counter Function Block
     if (['TON', 'TOF', 'CTU'].includes(node.type)) {
+      const wrap = document.createElement('div');
+      wrap.className = 'ld-fb-wrap';
+
+      const stubL = document.createElement('div');
+      stubL.className = 'ld-fb-stub' + (!isEdit && pState.powerBefore ? ' on' : '');
+
       const box = document.createElement('div');
       const data = node.type === 'CTU'
         ? (sim.plc.counters[node.tag] || { preset: node.preset, acc: 0, cu: false, dn: false })
         : (sim.plc.timers[node.tag] || { preset: node.preset, acc: 0, en: false, tt: false, dn: false });
-      box.className = 'fb-box' + (data.dn ? ' done' : (pState.condTrue ? ' on' : '')) + (isSel ? ' sel' : '');
+      box.className = 'fb-box' +
+        (isEdit ? ' editable' : '') +
+        (!isEdit && data.dn ? ' done' : (!isEdit && pState.condTrue ? ' on' : '')) +
+        (isSel ? ' sel' : '');
+
       const head = document.createElement('div');
       head.className = 'fb-head';
-      head.textContent = `${node.type}  •  ${node.tag}`;
+      head.innerHTML = `<span>${node.type}</span><span>${node.tag}</span>`;
+
       const body = document.createElement('div');
       body.className = 'fb-body';
-      const r1 = document.createElement('div'); r1.className = 'fb-row';
-      r1.innerHTML = '<span>Preset</span>';
-      const s1 = document.createElement('span'); s1.textContent = node.type === 'CTU' ? String(node.preset) : `${node.preset} ms`;
-      r1.appendChild(s1);
-      const r2 = document.createElement('div'); r2.className = 'fb-row';
-      r2.innerHTML = '<span>Accum</span>';
-      const s2 = document.createElement('span'); s2.textContent = node.type === 'CTU' ? String(data.acc) : `${Math.round(data.acc)} ms`;
-      r2.appendChild(s2);
-      const bits = document.createElement('div'); bits.className = 'fb-bits';
+      const r1 = document.createElement('div');
+      r1.className = 'fb-row';
+      r1.innerHTML = `<span>Preset</span><strong>${node.type === 'CTU' ? node.preset : node.preset + ' ms'}</strong>`;
+      const r2 = document.createElement('div');
+      r2.className = 'fb-row';
+      r2.innerHTML = `<span>Accum</span><strong>${node.type === 'CTU' ? data.acc : Math.round(data.acc) + ' ms'}</strong>`;
+
+      const bits = document.createElement('div');
+      bits.className = 'fb-bits';
       if (node.type === 'CTU') {
-        const b1 = document.createElement('span'); b1.className = 'fb-bit' + (data.cu ? ' on' : ''); b1.textContent = '.CU';
-        const b2 = document.createElement('span'); b2.className = 'fb-bit' + (data.dn ? ' on' : ''); b2.textContent = '.DN';
-        bits.append(b1, b2);
+        bits.innerHTML = `<span class="fb-bit${data.cu ? ' on' : ''}">.CU</span><span class="fb-bit${data.dn ? ' on' : ''}">.DN</span>`;
       } else {
-        const b1 = document.createElement('span'); b1.className = 'fb-bit' + (data.en ? ' on' : ''); b1.textContent = '.EN';
-        const b2 = document.createElement('span'); b2.className = 'fb-bit' + (data.tt ? ' on' : ''); b2.textContent = '.TT';
-        const b3 = document.createElement('span'); b3.className = 'fb-bit' + (data.dn ? ' red' : ''); b3.textContent = '.DN';
-        bits.append(b1, b2, b3);
+        bits.innerHTML = `<span class="fb-bit${data.en ? ' on' : ''}">.EN</span><span class="fb-bit${data.tt ? ' on' : ''}">.TT</span><span class="fb-bit${data.dn ? ' red' : ''}">.DN</span>`;
       }
+
       body.append(r1, r2, bits);
       box.append(head, body);
+
       box.addEventListener('click', (ev) => {
         ev.stopPropagation();
         selectedRungIdx = pathObj.rungIdx;
-        if (sim.mode === 'EDIT') { selectedPath = pathObj; renderLadder(true); }
+        if (isEdit) {
+          selectedPath = pathObj;
+          renderLadder(true);
+        }
       });
-      return box;
+      attachEditDragHandlers(box, pathObj, false);
+
+      const stubR = document.createElement('div');
+      stubR.className = 'ld-fb-stub' + (!isEdit && pState.powerAfter ? ' on' : '');
+
+      wrap.append(stubL, box, stubR);
+      return wrap;
     }
 
+    // Contact or Coil Cell (Tag outside on top, continuous SVG wire in middle, mnemonic below)
     const el = document.createElement('div');
-    el.className = 'instr' + (isSel ? ' sel' : '');
-    const tg = document.createElement('div'); tg.className = 'i-tag'; tg.textContent = node.tag;
-    const sy = document.createElement('div'); sy.className = 'i-sym' + (pState.condTrue ? ' on' : ''); sy.textContent = symFor(node.type);
-    const sb = document.createElement('div'); sb.className = 'i-sub'; sb.textContent = node.type;
-    el.append(tg, sy, sb);
+    el.className = 'ld-node' + (isEdit ? ' editable' : '') + (isSel ? ' sel' : '');
+
+    const tg = document.createElement('div');
+    tg.className = 'ld-tag';
+    tg.textContent = node.tag;
+
+    const svgRow = document.createElement('div');
+    svgRow.className = 'ld-svg-row';
+    svgRow.appendChild(buildSchematicSvg(
+      node.type,
+      Boolean(!isEdit && pState.powerBefore),
+      Boolean(!isEdit && pState.condTrue),
+      Boolean(!isEdit && pState.powerAfter)
+    ));
+
+    const tp = document.createElement('div');
+    tp.className = 'ld-type';
+    tp.textContent = node.type;
+
+    el.append(tg, svgRow, tp);
+
     el.addEventListener('click', (ev) => {
       ev.stopPropagation();
       selectedRungIdx = pathObj.rungIdx;
-      if (sim.mode === 'EDIT') {
+      if (isEdit) {
         selectedPath = pathObj;
         renderLadder(true);
       } else if (['User_Bit_1', 'User_Bit_2'].includes(node.tag)) {
-        // Allow toggling user test bits live in RUN mode!
         sim.plc.bools[node.tag] = !sim.plc.bools[node.tag];
       }
     });
+
+    const canWrap = pathObj.branchIdx === null && (node.type === 'XIC' || node.type === 'XIO');
+    attachEditDragHandlers(el, pathObj, canWrap);
+
     return el;
   }
 
   function renderXref() {
     const view = $('xrefView');
+    if (!view) return;
     view.innerHTML = '';
     const xref = buildCrossReference(sim.rungs);
 
     const tbl = document.createElement('table');
     tbl.className = 'xref-table';
     const thead = document.createElement('thead');
-    thead.innerHTML = '<tr><th>Tag Name</th><th>Live Value</th><th>References (Rung / Type / Destructive)</th><th>Audit Status</th></tr>';
+    thead.innerHTML = '<tr><th>Controller Tag</th><th>Live Value</th><th>Rung Cross-Reference</th><th>Code Audit</th></tr>';
     tbl.appendChild(thead);
 
     const tbody = document.createElement('tbody');
-    const allTags = Array.from(new Set([...Object.keys(sim.plc.bools), ...Object.keys(sim.plc.timers), ...Object.keys(sim.plc.counters), ...Object.keys(xref)]));
+    const allTags = Array.from(new Set([
+      ...Object.keys(sim.plc.bools),
+      ...Object.keys(sim.plc.timers),
+      ...Object.keys(sim.plc.counters),
+      ...Object.keys(xref),
+    ]));
 
     for (const tag of allTags) {
       const tr = document.createElement('tr');
-      const tdName = document.createElement('td'); tdName.textContent = tag; tdName.style.fontWeight = '700';
+      const tdName = document.createElement('td');
+      tdName.textContent = tag;
+      tdName.style.fontWeight = '700';
 
       const tdVal = document.createElement('td');
       if (sim.plc.timers[tag]) {
         const t = sim.plc.timers[tag];
-        tdVal.textContent = `ACC=${Math.round(t.acc)}/${t.preset}ms DN=${t.dn ? 1 : 0}`;
+        tdVal.textContent = `ACC=${Math.round(t.acc)} / ${t.preset} ms (DN=${t.dn ? 1 : 0})`;
       } else if (sim.plc.counters[tag]) {
         const c = sim.plc.counters[tag];
-        tdVal.textContent = `ACC=${c.acc}/${c.preset} DN=${c.dn ? 1 : 0}`;
+        tdVal.textContent = `ACC=${c.acc} / ${c.preset} (DN=${c.dn ? 1 : 0})`;
       } else {
         const b = getBoolTag(sim.plc, tag);
         tdVal.textContent = b ? '1 (TRUE)' : '0 (FALSE)';
-        tdVal.style.color = b ? '#22c55e' : '#94a3b8';
+        tdVal.style.color = b ? '#22c55e' : '#8b95a5';
       }
 
       const entry = xref[tag];
       const tdRefs = document.createElement('td');
       tdRefs.textContent = entry
-        ? entry.refs.map(r => `R${r.rungIdx}:${r.type}(${r.destructive ? 'D' : 'R'})`).join(', ')
-        : '—';
+        ? entry.refs.map(r => `Rung ${r.rungIdx}: ${r.type}${r.destructive ? ' [Write]' : ''}`).join('  •  ')
+        : 'Unreferenced';
 
       const tdStatus = document.createElement('td');
       const pill = document.createElement('span');
       if (entry && entry.hasDoubleCoil) {
-        pill.className = 'warn-pill'; pill.textContent = 'DOUBLE OTE COIL!';
+        pill.className = 'warn-pill';
+        pill.textContent = 'DOUBLE OTE COIL';
       } else if (entry && entry.hasMixedLatch) {
-        pill.className = 'warn-pill'; pill.textContent = 'MIXED OTE + LATCH!';
+        pill.className = 'warn-pill';
+        pill.textContent = 'MIXED OTE + LATCH';
       } else {
-        pill.className = 'ok-pill'; pill.textContent = 'CLEAN';
+        pill.className = 'ok-pill';
+        pill.textContent = 'OK';
       }
       tdStatus.appendChild(pill);
 
@@ -395,102 +696,139 @@ export function initLadderEditor(sim, onStateChanged) {
   let lastDrawTs = 0;
   function renderLadder(force = false) {
     const now = performance.now();
-    if (!force && now - lastDrawTs < 120) return; // Smooth ~8 Hz DOM update for live rungs!
+    if (!force && now - lastDrawTs < 110) return;
     lastDrawTs = now;
 
-    if (activeIdeTab === 'tags') {
-      renderXref();
-      return;
-    }
+    // Do not wipe active DOM drag!
+    if (!force && dragPayload) return;
 
     renderPropBar();
+    renderXref();
+
     const wrap = $('ladderCanvas');
     wrap.innerHTML = '';
     const isEdit = sim.mode === 'EDIT';
 
     sim.rungs.forEach((rung, rIdx) => {
       const row = document.createElement('div');
-      row.className = 'rung' + (rIdx === selectedRungIdx && isEdit ? ' selected' : '');
+      row.className = 'ld-rung' + (isEdit && rIdx === selectedRungIdx ? ' selected' : '');
 
       const rNum = document.createElement('div');
-      rNum.className = 'rung-num' + (isEdit ? ' edit' : '');
+      rNum.className = 'ld-rung-num';
       rNum.textContent = String(rIdx);
-      rNum.addEventListener('click', () => { selectedRungIdx = rIdx; selectedPath = null; renderLadder(true); });
+      rNum.addEventListener('click', () => {
+        selectedRungIdx = rIdx;
+        selectedPath = null;
+        renderLadder(true);
+      });
 
-      const right = document.createElement('div');
-      const top = document.createElement('div');
-      top.className = 'rung-top';
+      const body = document.createElement('div');
+      body.className = 'ld-rung-body';
+
+      const hdr = document.createElement('div');
+      hdr.className = 'ld-rung-hdr';
       const cmt = document.createElement('div');
-      cmt.className = 'rung-comment';
+      cmt.className = 'ld-comment';
       cmt.textContent = `// ${rung.comment || 'Rung ' + rIdx}`;
-      top.appendChild(cmt);
+      hdr.appendChild(cmt);
 
       if (isEdit && sim.rungs.length > 1) {
         const rmBtn = document.createElement('button');
         rmBtn.className = 'btn btn-sm btn-red';
         rmBtn.textContent = 'Delete Rung';
-        rmBtn.addEventListener('click', () => {
+        rmBtn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
           sim.rungs.splice(rIdx, 1);
           selectedRungIdx = Math.max(0, selectedRungIdx - 1);
           selectedPath = null;
           renderLadder(true);
           onStateChanged();
         });
-        top.appendChild(rmBtn);
+        hdr.appendChild(rmBtn);
       }
 
-      const wire = document.createElement('div');
-      wire.className = 'rung-wire' + (isEdit ? ' edit' : '');
+      const rungOutOn = Boolean(!isEdit && sim.powerMap[`R${rIdx}`]);
+      const track = document.createElement('div');
+      track.className = 'ld-track' + (isEdit ? ' edit' : '') + (rungOutOn ? ' out-on' : '');
 
-      const wLead = document.createElement('div');
-      wLead.className = 'w-seg' + (!isEdit ? ' on' : '');
-      wire.appendChild(wLead);
+      // Initial drop zone right off the left power rail
+      track.appendChild(makeDropZone({ rungIdx: rIdx, branchIdx: null, legIdx: null, insertIdx: 0 }, !isEdit));
 
       rung.nodes.forEach((node, nIdx) => {
         const pKey = `R${rIdx}.${nIdx}`;
         const pSt = sim.powerMap[pKey] || {};
         const isLast = nIdx === rung.nodes.length - 1;
-        const isOut = ['OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES'].includes(node.type);
+        const isOut = OUTPUT_TYPES.has(node.type);
 
+        // Right-justify trailing output instruction cleanly along continuous wire
         if (isLast && isOut) {
-          const sp = document.createElement('div');
-          sp.className = 'w-seg grow' + (!isEdit && pSt.powerBefore ? ' on' : '');
-          wire.appendChild(sp);
+          const growWire = document.createElement('div');
+          growWire.className = 'ld-wire grow' + (!isEdit && pSt.powerBefore ? ' on' : '');
+          track.appendChild(growWire);
         }
 
         if (node.type === 'BRANCH') {
           const br = document.createElement('div');
-          br.className = 'branch' + (!isEdit && pSt.powerAfter ? ' on' : '');
+          br.className = 'ld-branch' +
+            (!isEdit && pSt.powerBefore ? ' in-on' : '') +
+            (!isEdit && pSt.powerAfter ? ' out-on' : '');
+
           node.legs.forEach((leg, lIdx) => {
             const legEl = document.createElement('div');
-            legEl.className = 'branch-leg';
-            const wl = document.createElement('div');
-            wl.className = 'w-seg' + (!isEdit && pSt.powerBefore ? ' on' : '');
-            legEl.appendChild(wl);
+            legEl.className = 'ld-branch-leg';
+            legEl.appendChild(makeDropZone(
+              { rungIdx: rIdx, branchIdx: nIdx, legIdx: lIdx, insertIdx: 0 },
+              !isEdit && pSt.powerBefore
+            ));
+
             leg.forEach((ln, lnIdx) => {
               const lk = `${pKey}.L${lIdx}.${lnIdx}`;
               const ls = sim.powerMap[lk] || {};
               legEl.appendChild(makeInstrEl(ln, lk, { rungIdx: rIdx, branchIdx: nIdx, legIdx: lIdx, nodeIdx: lnIdx }));
-              const wa = document.createElement('div');
-              wa.className = 'w-seg grow' + (!isEdit && ls.powerAfter ? ' on' : '');
-              legEl.appendChild(wa);
+              legEl.appendChild(makeDropZone(
+                { rungIdx: rIdx, branchIdx: nIdx, legIdx: lIdx, insertIdx: lnIdx + 1 },
+                !isEdit && ls.powerAfter
+              ));
             });
+
+            const legFill = document.createElement('div');
+            const lastLegKey = `${pKey}.L${lIdx}.${leg.length - 1}`;
+            const lastLegOn = leg.length > 0 ? Boolean(sim.powerMap[lastLegKey]?.powerAfter) : Boolean(pSt.powerBefore);
+            legFill.className = 'ld-wire grow' + (!isEdit && lastLegOn ? ' on' : '');
+            legEl.appendChild(legFill);
+
             br.appendChild(legEl);
           });
-          wire.appendChild(br);
+          track.appendChild(br);
         } else {
-          wire.appendChild(makeInstrEl(node, pKey, { rungIdx: rIdx, branchIdx: null, legIdx: null, nodeIdx: nIdx }));
+          track.appendChild(makeInstrEl(node, pKey, { rungIdx: rIdx, branchIdx: null, legIdx: null, nodeIdx: nIdx }));
         }
 
-        const wAfter = document.createElement('div');
-        wAfter.className = 'w-seg' + (isLast && !isOut ? ' grow' : '') + (!isEdit && pSt.powerAfter ? ' on' : '');
-        wire.appendChild(wAfter);
+        track.appendChild(makeDropZone(
+          { rungIdx: rIdx, branchIdx: null, legIdx: null, insertIdx: nIdx + 1 },
+          !isEdit && pSt.powerAfter
+        ));
+
+        if (isLast && !isOut) {
+          const endFill = document.createElement('div');
+          endFill.className = 'ld-wire grow' + (!isEdit && pSt.powerAfter ? ' on' : '');
+          track.appendChild(endFill);
+        }
       });
 
-      right.append(top, wire);
-      row.append(rNum, right);
+      if (rung.nodes.length === 0) {
+        const emptyFill = document.createElement('div');
+        emptyFill.className = 'ld-wire grow' + (!isEdit ? ' on' : '');
+        track.appendChild(emptyFill);
+      }
+
+      body.append(hdr, track);
+      row.append(rNum, body);
       row.addEventListener('click', () => {
-        if (isEdit) { selectedRungIdx = rIdx; renderLadder(true); }
+        if (isEdit) {
+          selectedRungIdx = rIdx;
+          renderLadder(true);
+        }
       });
       wrap.appendChild(row);
     });

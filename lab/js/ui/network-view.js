@@ -1,27 +1,8 @@
-// Layer 2 UI: Industrial Ethernet Topology, NIC Adapter Settings, Ping & BootP Tool
+// Network (EtherNet/IP) Commissioning Table, Subnet Validator, Ping & BootP Tool
 import { evaluateNetwork, runPing, assignBootpIp } from '../core/network.js';
 
 export function initNetworkView(sim, onStateChanged) {
   const $ = id => document.getElementById(id);
-
-  function syncNicInputs() {
-    $('nicIp').value = sim.net.laptop.ip;
-    $('nicMask').value = sim.net.laptop.mask;
-    $('nicGw').value = sim.net.laptop.gateway;
-  }
-
-  $('btnApplyNic').addEventListener('click', () => {
-    sim.net.laptop.ip = $('nicIp').value.trim();
-    sim.net.laptop.mask = $('nicMask').value.trim();
-    sim.net.laptop.gateway = $('nicGw').value.trim();
-    const st = evaluateNetwork(sim.net);
-    const msg = st.conflictWith
-      ? `NIC Updated: ${sim.net.laptop.ip} — WARNING: IP Conflict with ${st.conflictWith.toUpperCase()}!`
-      : `NIC Updated: ${sim.net.laptop.ip} / ${sim.net.laptop.mask}`;
-    sim.net.pingLog = [...sim.net.pingLog.slice(-10), msg];
-    renderNetwork();
-    onStateChanged();
-  });
 
   $('btnPing').addEventListener('click', () => {
     runPing(sim.net, $('pingTarget').value.trim());
@@ -33,101 +14,150 @@ export function initNetworkView(sim, onStateChanged) {
     const st = evaluateNetwork(sim.net);
     if (st.plcReachable) {
       sim.net.onlineToPlc = true;
-      sim.net.pingLog = [...sim.net.pingLog.slice(-10), 'ONLINE: Connected to UrsaPLC (192.168.1.10) over EtherNet/IP!'];
+      sim.net.pingLog = [...sim.net.pingLog.slice(-10), `ONLINE: Session established with UrsaPLC (${sim.net.devices.plc.ip}) over EtherNet/IP.`];
     } else {
       sim.net.onlineToPlc = false;
-      sim.net.pingLog = [...sim.net.pingLog.slice(-10), 'FAILED TO GO ONLINE: Check Laptop cable, IPv4 subnet (192.168.1.x), and IP conflicts.'];
+      sim.net.pingLog = [...sim.net.pingLog.slice(-10), 'FAILED TO GO ONLINE: Verify Laptop Ethernet port, 192.168.1.x subnet, and no duplicate IP conflicts.'];
     }
     renderNetwork();
     onStateChanged();
   });
 
   $('btnTriggerBootp').addEventListener('click', () => {
-    sim.net.devices.vfd.bootpEnabled = true;
-    sim.net.devices.vfd.ip = '0.0.0.0 (BootP)';
-    sim.net.pingLog = [...sim.net.pingLog.slice(-10), `BootP Request received from MAC ${sim.net.devices.vfd.mac} (UrsaDrive 500 — no IP assigned!)`];
+    const devId = $('bootpDeviceSelect').value;
+    const dev = sim.net.devices[devId];
+    if (!dev) return;
+    dev.bootpEnabled = true;
+    dev.ip = '0.0.0.0';
+    sim.net.pingLog = [...sim.net.pingLog.slice(-10), `BootP Broadcast from MAC ${dev.mac} (${dev.name} awaiting IP assignment...)`];
     renderNetwork();
     onStateChanged();
   });
 
   $('btnAssignBootp').addEventListener('click', () => {
-    assignBootpIp(sim.net, 'vfd', $('bootpIpInput').value.trim(), true);
+    const devId = $('bootpDeviceSelect').value;
+    assignBootpIp(sim.net, devId, $('bootpIpInput').value.trim(), true);
     renderNetwork();
     onStateChanged();
   });
 
-  function renderNetwork() {
-    const st = evaluateNetwork(sim.net);
-    const nodesEl = $('netNodes');
-    nodesEl.innerHTML = '';
+  function getNodeStatus(node, st) {
+    if (!node.cableConnected) return { ok: false, text: 'PORT UNPLUGGED' };
+    if (node.bootpEnabled) return { ok: false, text: 'BOOTP (0.0.0.0)' };
+    const ipCount = st.activeIps[(node.ip || '').trim()] || 0;
+    if (ipCount > 1) return { ok: false, text: 'IP CONFLICT!' };
 
-    const items = [
-      {
-        id: 'laptop',
-        name: sim.net.laptop.name,
-        ip: `${sim.net.laptop.ip} / ${sim.net.laptop.mask}`,
-        mac: 'MAC: E4:5F:01:88:22:10',
-        connected: sim.net.laptop.cableConnected,
-        healthy: sim.net.laptop.cableConnected && st.plcReachable,
-        badge: st.conflictWith ? 'IP CONFLICT!' : (sim.net.onlineToPlc ? 'ONLINE TO PLC' : (st.plcReachable ? 'SUBNET OK' : 'OFFLINE / SUBNET')),
-        toggle: () => { sim.net.laptop.cableConnected = !sim.net.laptop.cableConnected; renderNetwork(); onStateChanged(); },
-      },
-      ...Object.values(sim.net.devices).map(d => ({
-        id: d.id,
-        name: d.name,
-        ip: d.bootpEnabled ? 'AWAITING BOOTP' : `${d.ip} / ${d.mask}`,
-        mac: `MAC: ${d.mac}`,
-        connected: d.cableConnected,
-        healthy: d.cableConnected && !d.bootpEnabled && (d.id !== 'vfd' || st.vfdCommOk),
-        badge: d.bootpEnabled ? 'BOOTP MODE' : (d.cableConnected ? 'LINK UP' : 'UNPLUGGED'),
-        toggle: () => { d.cableConnected = !d.cableConnected; renderNetwork(); onStateChanged(); },
-      })),
-    ];
-
-    for (const item of items) {
-      const card = document.createElement('div');
-      card.className = 'net-node ' + (item.healthy ? 'ok' : 'err');
-
-      const top = document.createElement('div');
-      top.style.display = 'flex';
-      top.style.justifyContent = 'space-between';
-      top.style.alignItems = 'center';
-
-      const nm = document.createElement('strong');
-      nm.textContent = item.name;
-      const bd = document.createElement('span');
-      bd.textContent = item.badge;
-      bd.style.color = item.healthy ? '#22c55e' : '#ef4444';
-      bd.style.fontWeight = '800';
-      bd.style.fontSize = '0.68rem';
-      top.append(nm, bd);
-
-      const ipEl = document.createElement('div');
-      ipEl.textContent = `IP: ${item.ip}`;
-      ipEl.style.color = '#22d3ee';
-
-      const macEl = document.createElement('div');
-      macEl.textContent = item.mac;
-      macEl.style.color = '#64748b';
-      macEl.style.fontSize = '0.68rem';
-
-      const cabBtn = document.createElement('button');
-      cabBtn.className = 'cable-btn' + (item.connected ? '' : ' unplugged');
-      cabBtn.textContent = item.connected ? '🔌 Ethernet Cable: PLUGGED (Click to Unplug)' : '❌ Ethernet Cable: UNPLUGGED (Click to Plug In)';
-      cabBtn.addEventListener('click', item.toggle);
-
-      card.append(top, ipEl, macEl, cabBtn);
-      nodesEl.appendChild(card);
+    if (node.id === 'laptop') {
+      if (!st.lapValid) return { ok: false, text: 'INVALID IP/MASK' };
+      if (!st.plcReachable) return { ok: false, text: 'SUBNET MISMATCH' };
+      return sim.net.onlineToPlc ? { ok: true, text: 'ONLINE TO PLC' } : { ok: true, text: 'SUBNET READY' };
     }
+    if (node.id === 'plc') {
+      return (st.activeIps[(node.ip || '').trim()] === 1) ? { ok: true, text: 'RUN / ENET OK' } : { ok: false, text: 'CHECK IP' };
+    }
+    if (node.id === 'rio') return st.rioCommOk ? { ok: true, text: 'I/O LINK OK' } : { ok: false, text: 'SUBNET / COMM LOSS' };
+    if (node.id === 'vfd1') return st.vfd1CommOk ? { ok: true, text: 'CIP DRIVE OK' } : { ok: false, text: 'SUBNET / COMM LOSS' };
+    if (node.id === 'vfd2') return st.vfd2CommOk ? { ok: true, text: 'CIP DRIVE OK' } : { ok: false, text: 'SUBNET / COMM LOSS' };
+    return { ok: true, text: 'OK' };
+  }
 
-    $('netSummaryLbl').textContent = (st.plcReachable && st.vfdCommOk && sim.net.onlineToPlc)
-      ? 'PLC & VFD LINKS HEALTHY'
-      : (!st.vfdCommOk ? 'VFD COMM LOSS!' : (!sim.net.onlineToPlc ? 'LAPTOP OFFLINE' : 'CHECK SUBNET'));
-    $('netSummaryLbl').style.color = (st.plcReachable && st.vfdCommOk && sim.net.onlineToPlc) ? '#22c55e' : '#f59e0b';
+  function renderNetwork() {
+    // Skip re-rendering table while user is actively typing in an IP/Mask input
+    const activeTag = document.activeElement && document.activeElement.tagName;
+    const editingTable = activeTag === 'INPUT' && $('netTableBody').contains(document.activeElement);
+    const st = evaluateNetwork(sim.net);
+
+    const allHealthy = st.plcReachable && st.rioCommOk && st.vfd1CommOk && st.vfd2CommOk && sim.net.onlineToPlc;
+    $('netSummaryLbl').textContent = allHealthy
+      ? 'ALL 5 ETHERNET/IP NODES ONLINE'
+      : 'CHECK SUBNET / UNPLUGGED PORTS';
+    $('netSummaryLbl').style.color = allHealthy ? '#22c55e' : '#eab308';
 
     $('pingTerm').textContent = sim.net.pingLog.join('\n');
     $('pingTerm').scrollTop = $('pingTerm').scrollHeight;
+
+    if (editingTable) return;
+
+    const tbody = $('netTableBody');
+    tbody.innerHTML = '';
+
+    const nodes = [
+      sim.net.laptop,
+      sim.net.devices.plc,
+      sim.net.devices.rio,
+      sim.net.devices.vfd1,
+      sim.net.devices.vfd2,
+    ].filter(Boolean);
+
+    for (const node of nodes) {
+      const tr = document.createElement('tr');
+
+      const tdName = document.createElement('td');
+      tdName.innerHTML = `<strong>${node.name}</strong>`;
+
+      const tdRole = document.createElement('td');
+      tdRole.style.color = '#8b95a5';
+      tdRole.textContent = node.role || '';
+
+      const tdMac = document.createElement('td');
+      tdMac.style.color = '#8b95a5';
+      tdMac.textContent = node.mac || '';
+
+      // Editable IPv4 Input
+      const tdIp = document.createElement('td');
+      const ipIn = document.createElement('input');
+      ipIn.className = 'net-input net-ip-in';
+      ipIn.value = node.bootpEnabled ? '0.0.0.0 (BootP)' : node.ip;
+      ipIn.disabled = Boolean(node.bootpEnabled);
+      const commitIp = () => {
+        if (node.bootpEnabled) return;
+        node.ip = ipIn.value.trim();
+        renderNetwork();
+        onStateChanged();
+      };
+      ipIn.addEventListener('change', commitIp);
+      ipIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { ipIn.blur(); commitIp(); } });
+      tdIp.appendChild(ipIn);
+
+      // Editable Subnet Mask Input
+      const tdMask = document.createElement('td');
+      const maskIn = document.createElement('input');
+      maskIn.className = 'net-input net-mask-in';
+      maskIn.value = node.mask;
+      maskIn.disabled = Boolean(node.bootpEnabled);
+      const commitMask = () => {
+        node.mask = maskIn.value.trim();
+        renderNetwork();
+        onStateChanged();
+      };
+      maskIn.addEventListener('change', commitMask);
+      maskIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') { maskIn.blur(); commitMask(); } });
+      tdMask.appendChild(maskIn);
+
+      // Ethernet Cable Plug / Unplug Toggle
+      const tdPort = document.createElement('td');
+      const portBtn = document.createElement('button');
+      portBtn.className = 'btn btn-sm ' + (node.cableConnected ? '' : 'btn-red');
+      portBtn.textContent = node.cableConnected ? 'Plugged In' : 'Unplugged';
+      portBtn.addEventListener('click', () => {
+        node.cableConnected = !node.cableConnected;
+        renderNetwork();
+        onStateChanged();
+      });
+      tdPort.appendChild(portBtn);
+
+      // Live Comm Status Pill
+      const tdSt = document.createElement('td');
+      const info = getNodeStatus(node, st);
+      const pill = document.createElement('span');
+      pill.className = info.ok ? 'ok-pill' : 'warn-pill';
+      pill.textContent = info.text;
+      tdSt.appendChild(pill);
+
+      tr.append(tdName, tdRole, tdMac, tdIp, tdMask, tdPort, tdSt);
+      tbody.appendChild(tr);
+    }
   }
 
-  return { renderNetwork, syncNicInputs };
+  return { renderNetwork };
 }

@@ -1,4 +1,4 @@
-// UrsaLadder Lab — Main Bootstrapping, 10ms PLC/Plant Loop & Mission Runner
+// UrsaLadder Workbench — Main Coordinator, 10 ms PLC Scan Loop & Exercise Runner
 import { createSimulationStore, stepSimulation } from './core/store.js';
 import { MISSIONS } from './missions/missions.js';
 import { initPlantView } from './ui/plant-view.js';
@@ -8,63 +8,69 @@ import { initLadderEditor } from './ui/ladder-editor.js';
 const $ = id => document.getElementById(id);
 const sim = createSimulationStore();
 
-let currentView = 'split'; // 'split' | 'plant' | 'network' | 'ladder'
+let activeTab = 'ladder'; // 'ladder' | 'hardware' | 'network' | 'tags'
 let currentMission = MISSIONS[0];
 
 const plantUI = initPlantView(sim, handleUserChange);
 const netUI = initNetworkView(sim, handleUserChange);
 const ladderUI = initLadderEditor(sim, handleUserChange);
 
-// View Switcher (Split / Physical / Network / Ladder)
-function applyView(v) {
-  currentView = v;
-  document.querySelectorAll('.l-tab').forEach(t => t.classList.toggle('active', t.dataset.view === v));
-  const ws = $('workspace');
-  ws.classList.toggle('split', v === 'split');
-  $('panelPlant').style.display = (v === 'split' || v === 'plant') ? 'block' : 'none';
-  $('panelNetwork').style.display = (v === 'network') ? 'block' : 'none';
-  $('panelLadder').style.display = (v === 'split' || v === 'ladder') ? 'block' : 'none';
-  if (v === 'network') { netUI.syncNicInputs(); netUI.renderNetwork(); }
-  if (v === 'split' || v === 'ladder') ladderUI.renderLadder(true);
+// Switch Bottom Engineering Workbench Tab (Top-Down Cell stays visible above at all times!)
+function switchTab(tabId) {
+  activeTab = tabId;
+  document.querySelectorAll('.wb-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.wbtab === tabId);
+  });
+  $('paneLadder').style.display = tabId === 'ladder' ? 'block' : 'none';
+  $('paneHardware').style.display = tabId === 'hardware' ? 'block' : 'none';
+  $('paneNetwork').style.display = tabId === 'network' ? 'block' : 'none';
+  $('paneTags').style.display = tabId === 'tags' ? 'block' : 'none';
+
+  if (tabId === 'network') netUI.renderNetwork();
+  if (tabId === 'ladder' || tabId === 'tags') ladderUI.renderLadder(true);
 }
 
-document.querySelectorAll('.l-tab').forEach(btn => {
-  btn.addEventListener('click', () => applyView(btn.dataset.view));
+document.querySelectorAll('.wb-tab').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.wbtab));
 });
 
-// Mission Chips & Auto-Grader
-function renderMissionBar() {
-  const chips = $('missionChips');
-  chips.innerHTML = '';
+// Exercise Dropdown & Grader
+function renderMissionSelect() {
+  const sel = $('missionSelect');
+  sel.innerHTML = '';
   for (const m of MISSIONS) {
-    const b = document.createElement('button');
-    const isPass = Boolean(sim.mission.completed[m.id]);
-    b.className = 'm-chip' + (m.id === currentMission.id ? ' active' : '') + (isPass ? ' passed' : '');
-    b.textContent = (isPass ? '✓ ' : '') + `M${m.num}: ${m.title}`;
-    b.addEventListener('click', () => loadMission(m.id));
-    chips.appendChild(b);
+    const opt = document.createElement('option');
+    opt.value = m.id;
+    const check = sim.mission.completed[m.id] ? '✓ ' : '';
+    opt.textContent = `${check}${m.num}: ${m.title}`;
+    if (m.id === currentMission.id) opt.selected = true;
+    sel.appendChild(opt);
   }
 }
+
+$('missionSelect').addEventListener('change', (ev) => {
+  loadMission(ev.target.value);
+});
 
 function loadMission(id) {
   const m = MISSIONS.find(x => x.id === id) || MISSIONS[0];
   currentMission = m;
   sim.mission.activeId = m.id;
   m.setup(sim);
-  $('missionBrief').className = 'mission-brief';
-  $('missionText').textContent = `[M${m.num} • ${m.layer}] ${m.brief}`;
 
-  // Automatically jump to the best layer for that mission!
-  if (m.id === 'm2_network') applyView('network');
-  else if (m.id === 'm1_sealin' || m.id === 'm5_jamtimer') applyView('split');
-  else if (m.id === 'free') applyView('split');
-  else applyView('plant');
+  $('missionBrief').className = 'ex-brief';
+  $('missionStageBadge').textContent = m.stage || 'EXERCISE';
+  $('missionText').textContent = m.brief;
 
-  netUI.syncNicInputs();
+  // Open the most relevant workbench tab for the selected exercise
+  if (m.id === 'm2_network') switchTab('network');
+  else if (['m0_commission', 'm3_vfd60hz', 'm4_discrepancy', 'm6_irtest', 'm7_analog420'].includes(m.id)) switchTab('hardware');
+  else switchTab('ladder');
+
   netUI.renderNetwork();
   ladderUI.syncModeUi();
   ladderUI.renderLadder(true);
-  renderMissionBar();
+  renderMissionSelect();
 }
 
 function verifyMission() {
@@ -72,11 +78,11 @@ function verifyMission() {
   $('missionText').textContent = res.hint;
   if (res.passed) {
     sim.mission.completed[currentMission.id] = true;
-    $('missionBrief').className = 'mission-brief pass';
+    $('missionBrief').className = 'ex-brief pass';
   } else {
-    $('missionBrief').className = 'mission-brief' + (currentMission.id === 'free' ? '' : ' fail');
+    $('missionBrief').className = 'ex-brief' + (currentMission.id === 'free' ? '' : ' fail');
   }
-  renderMissionBar();
+  renderMissionSelect();
 }
 
 $('btnRestartMission').addEventListener('click', () => loadMission(currentMission.id));
@@ -84,27 +90,35 @@ $('btnVerifyMission').addEventListener('click', verifyMission);
 
 function handleUserChange() {
   ladderUI.renderLadder(true);
-  if (currentView === 'network') netUI.renderNetwork();
+  if (activeTab === 'network') netUI.renderNetwork();
 }
 
-// Live Topbar Status Strip
 function updateTopStatus(stepInfo) {
   $('stPlc').className = 'dot ' + (sim.mode === 'RUN' ? 'g' : 'a');
-  $('stPlcTxt').textContent = sim.mode === 'RUN' ? 'PLC: ONLINE/RUN' : 'PLC: EDIT MODE';
+  $('stPlcTxt').textContent = sim.mode === 'RUN' ? 'PLC: ONLINE / RUN' : 'PLC: OFFLINE / EDIT';
 
   $('stSafety').className = 'dot ' + (stepInfo.safetyOk ? 'g' : 'r');
-  $('stSafetyTxt').textContent = stepInfo.safetyOk ? 'SAFETY: OK (STO)' : 'SAFETY: TRIPPED';
+  $('stSafetyTxt').textContent = stepInfo.safetyOk ? 'SAFETY: K1/K2 OK' : 'SAFETY: STO OPEN';
 
   const vFault = sim.vfd.faulted || sim.elec.vfdIgbtFried;
   $('stDrive').className = 'dot ' + (vFault ? 'r' : (sim.vfd.actualHz > 1 ? 'g' : 'a'));
-  $('stDriveTxt').textContent = vFault ? `DRIVE: ${sim.elec.vfdIgbtFried ? 'IGBT FRIED' : sim.vfd.faultCode}` : `DRIVE: ${sim.vfd.actualHz.toFixed(1)} Hz`;
+  $('stDriveTxt').textContent = vFault
+    ? `SORTER: ${sim.elec.vfdIgbtFried ? 'IGBT FRIED' : sim.vfd.faultCode}`
+    : `SORTER: ${sim.vfd.actualHz.toFixed(1)} Hz`;
 
-  const netOk = stepInfo.netStatus.plcReachable && sim.net.onlineToPlc && stepInfo.netStatus.vfdCommOk;
-  $('stNet').className = 'dot ' + (netOk ? 'g' : 'r');
-  $('stNetTxt').textContent = netOk ? 'LINK: ONLINE' : 'LINK: CHECK NET';
+  const ns = stepInfo.netStatus;
+  const okCount = [
+    ns.plcReachable && sim.net.onlineToPlc,
+    sim.net.devices.plc.cableConnected,
+    ns.rioCommOk,
+    ns.vfd1CommOk,
+    ns.vfd2CommOk,
+  ].filter(Boolean).length;
+  $('stNet').className = 'dot ' + (okCount === 5 ? 'g' : 'a');
+  $('stNetTxt').textContent = `ENET/IP: ${okCount}/5 OK`;
 }
 
-// Fixed 10ms PLC scan accumulation loop
+// Fixed 10 ms PLC Scan Loop
 let lastFrame = performance.now();
 let accumMs = 0;
 
@@ -121,10 +135,8 @@ function loop(now) {
 
   if (lastInfo) {
     updateTopStatus(lastInfo);
-    if (currentView === 'split' || currentView === 'plant') {
-      plantUI.renderPlant(lastInfo);
-    }
-    if (currentView === 'split' || currentView === 'ladder') {
+    plantUI.renderPlant(lastInfo);
+    if (activeTab === 'ladder' || activeTab === 'tags') {
       ladderUI.renderLadder(false);
     }
   }

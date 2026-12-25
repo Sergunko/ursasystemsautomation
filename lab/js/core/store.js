@@ -1,12 +1,74 @@
-// Unified 3-Layer Plant + Network + PLC Simulation Store (10ms Scan Cycle)
+// Unified Sorter & Singulator Cell Store: Hardware Wiring <-> Ethernet/IP <-> PLC Ladder Scan
 import { createDefaultProgram, evalProgram, prescanProgram } from './ladder.js';
 import { createDefaultNetwork, evaluateNetwork } from './network.js';
 import { createDefaultElectrical, getAnalogLoopMa } from './electrical.js';
 
+export function createDefaultCellProgram() {
+  return [
+    {
+      id: 'rung0',
+      comment: 'Safety Relay Aux + Physical NC Stop (XIC) + Drives Healthy -> Permissives_OK',
+      nodes: [
+        { type: 'XIC', tag: 'Safety_Relay_OK' },
+        { type: 'XIC', tag: 'PB_Stop_NC' },
+        { type: 'XIO', tag: 'VFD_Faulted' },
+        { type: 'OTE', tag: 'Permissives_OK' }
+      ]
+    },
+    {
+      id: 'rung1',
+      comment: 'Start/Stop Seal-In -> Runs Singulator (VFD_1) and Main Sorter (VFD_2)',
+      nodes: [
+        { type: 'XIC', tag: 'Permissives_OK' },
+        {
+          type: 'BRANCH',
+          legs: [
+            [{ type: 'XIC', tag: 'PB_Start_NO' }],
+            [{ type: 'XIC', tag: 'Conv_Run_Cmd' }]
+          ]
+        },
+        { type: 'XIO', tag: 'Jam_Timer.DN' },
+        { type: 'OTE', tag: 'Conv_Run_Cmd' }
+      ]
+    },
+    {
+      id: 'rung2',
+      comment: 'Photoeye PE_01 Jam Detection (4000 ms TON) -> Trips Jam_Timer.DN',
+      nodes: [
+        { type: 'XIC', tag: 'Conv_Run_Cmd' },
+        { type: 'XIC', tag: 'PE_01_Blocked' },
+        { type: 'TON', tag: 'Jam_Timer', preset: 4000 }
+      ]
+    },
+    {
+      id: 'rung3',
+      comment: 'Divert Arm Trigger (PE_02_Blocked fires Divert_Sol_Cmd for Lane-A parcels) + Box Counter',
+      nodes: [
+        { type: 'XIC', tag: 'Conv_Run_Cmd' },
+        { type: 'XIC', tag: 'PE_02_Blocked' },
+        { type: 'OTE', tag: 'Divert_Sol_Cmd' }
+      ]
+    },
+    {
+      id: 'rung4',
+      comment: 'Parcel Counter at PE_01 (CTU)',
+      nodes: [
+        { type: 'XIC', tag: 'PE_01_Blocked' },
+        { type: 'CTU', tag: 'Box_Counter', preset: 100 }
+      ]
+    }
+  ];
+}
+
 export function createSimulationStore() {
+  const elec = createDefaultElectrical();
+  // Additional physical wiring flags for end-to-end cell commissioning!
+  elec.sensors24VWired = true;
+  elec.divertSolenoidWired = true;
+
   return {
     mode: 'RUN', // 'RUN' | 'EDIT'
-    rungs: createDefaultProgram(),
+    rungs: createDefaultCellProgram(),
     powerMap: {},
     plc: {
       bools: {
@@ -14,9 +76,11 @@ export function createSimulationStore() {
         PB_Stop_NC: true,
         PB_Start_NO: false,
         PE_01_Blocked: false,
+        PE_02_Blocked: false,
         VFD_Faulted: false,
         Permissives_OK: true,
         Conv_Run_Cmd: true,
+        Divert_Sol_Cmd: false,
         AI_Underrange: false,
         User_Bit_1: false,
         User_Bit_2: false,
@@ -28,41 +92,48 @@ export function createSimulationStore() {
         Box_Counter: { preset: 100, acc: 0, cu: false, dn: false, prevIn: false },
       },
     },
-    elec: createDefaultElectrical(),
+    elec,
     net: createDefaultNetwork(),
     vfd: {
+      singulatorHz: 35.0,
+      singulatorActualHz: 35.0,
       targetHz: 60.0,
-      actualHz: 45.0,
+      actualHz: 60.0,
       dcBusV: 652.0,
-      outputVolts: 360,
-      outputAmps: 4.0,
-      motorRpm: 1310,
+      outputVolts: 480,
+      outputAmps: 4.5,
+      motorRpm: 1750,
       faulted: false,
       faultCode: 'NONE',
       overloadAccumMs: 0,
       motorRunningSec: 0,
     },
+    // Top-Down Linear Sorter & Singulator Cell (normalized 0..1000 logical X coordinates so it NEVER squishes!)
     conv: {
-      beltOffset: 0,
-      rollerAngle: 0,
-      peX: 520,
-      width: 780,
+      beltOffset1: 0,
+      beltOffset2: 0,
+      pe1X: 375,       // Gap / Infeed Photoeye between Singulator & Main Sorter
+      pe2X: 675,       // Divert Photoeye right before Pneumatic Pusher/Diverter
+      divertX: 725,    // Pneumatic Divert Arm pivot X
+      divertAngle: 0,  // 0 deg (retracted) .. 34 deg (extended across belt)
+      divertedCount: 0,
+      straightCount: 0,
       boxes: [
-        { x: 90, w: 72, h: 46, label: 'USA-01' },
-        { x: 325, w: 64, h: 40, label: 'URSA-2' },
-        { x: 565, w: 78, h: 48, label: 'CTRL-9' },
+        { id: 1, x: 70,  y: 0, w: 66, h: 44, laneA: true,  diverting: false, label: 'A-101' },
+        { id: 2, x: 245, y: 0, w: 58, h: 40, laneA: false, diverting: false, label: 'B-204' },
+        { id: 3, x: 520, y: 0, w: 70, h: 46, laneA: true,  diverting: false, label: 'A-309' },
       ],
+      nextBoxId: 4,
     },
     ui: {
       pbStartHoldMs: 0,
       pbStopPressed: false,
+      selectedDevice: 'vfd2',
       tickTime: 0,
     },
     mission: {
       activeId: 'free',
       completed: {},
-      statusText: 'Free Sandbox Mode — Explore Physical, Network, and Editable Ladder Logic layers.',
-      statusType: 'info',
     },
   };
 }
@@ -71,11 +142,14 @@ export function stepSimulation(sim, dtMs) {
   const dt = Math.min(0.05, dtMs / 1000);
   sim.ui.tickTime += dt;
 
-  // 1. Evaluate Networking Layer
+  // 1. Network Comm Status
   const netStatus = evaluateNetwork(sim.net);
 
-  // 2. Evaluate Dual-Channel Cat-3 Safety Relay
+  // 2. Cat-3 Dual-Channel Safety Relay
   const e = sim.elec;
+  if (e.sensors24VWired === undefined) e.sensors24VWired = true;
+  if (e.divertSolenoidWired === undefined) e.divertSolenoidWired = true;
+
   const ch1Ok = !e.estopPressed && !e.ch1WireBroken;
   const ch2Ok = !e.estopPressed && !e.ch2WireBroken;
   if (!ch1Ok || !ch2Ok) {
@@ -84,64 +158,75 @@ export function stepSimulation(sim, dtMs) {
   }
   const safetyOk = e.safetyRelayLatched && ch1Ok && ch2Ok;
 
-  // 3. Analog 4-20mA Loop
+  // 3. 4-20mA Loop
   const ma = getAnalogLoopMa(e);
   const aiUnderrange = ma < 3.6;
 
-  // 4. Update PLC Input Image Table from Physical World
+  // 4. Physical Photoeye Detection (only reaches PLC if 24VDC wired AND Remote I/O communicating!)
+  let rawPe1 = false;
+  let rawPe2 = false;
+  for (const b of sim.conv.boxes) {
+    if (!b.diverting) {
+      if (b.x <= sim.conv.pe1X && (b.x + b.w) >= sim.conv.pe1X) rawPe1 = true;
+      if (b.x <= sim.conv.pe2X && (b.x + b.w) >= sim.conv.pe2X) rawPe2 = true;
+    }
+  }
+  const rioActive = Boolean(e.sensors24VWired && netStatus.rioCommOk);
+
+  // 5. Update PLC Input Table
   if (sim.ui.pbStartHoldMs > 0) {
     sim.ui.pbStartHoldMs = Math.max(0, sim.ui.pbStartHoldMs - dtMs);
   }
   sim.plc.bools.Safety_Relay_OK = safetyOk;
   sim.plc.bools.PB_Start_NO = sim.ui.pbStartHoldMs > 0;
   sim.plc.bools.PB_Stop_NC = !sim.ui.pbStopPressed;
-  sim.plc.bools.VFD_Faulted = sim.vfd.faulted || !netStatus.vfdCommOk;
+  sim.plc.bools.PE_01_Blocked = rioActive ? rawPe1 : false;
+  sim.plc.bools.PE_02_Blocked = rioActive ? rawPe2 : false;
+  sim.plc.bools.VFD_Faulted = sim.vfd.faulted || !netStatus.vfd2CommOk || !netStatus.vfd1CommOk;
   sim.plc.bools.AI_Underrange = aiUnderrange;
 
-  // 5. Execute PLC Ladder Logic Scan (when in RUN mode)
+  // 6. Execute PLC Scan (10ms)
   if (sim.mode === 'RUN') {
     sim.powerMap = evalProgram(sim.rungs, sim.plc, dtMs);
   }
 
-  // 6. VFD Electrical & Mechanical Physics
+  // 7. VFD_1 (Singulator) & VFD_2 (Main Sorter) Physics
   const v = sim.vfd;
   const prevHz = v.actualHz;
 
-  // Main 480VAC feeds DC Bus (decays slowly over ~2.5s when locked out so user sees capacitors discharging!)
   if (e.mainDisconnectClosed && !e.vfdIgbtFried) {
     const deceling = (prevHz - v.actualHz) > 0.25 && safetyOk;
-    const goalBus = deceling ? 736 : 652 + Math.sin(sim.ui.tickTime * 5) * 2.5;
+    const goalBus = deceling ? 736 : 652 + Math.sin(sim.ui.tickTime * 5) * 2.0;
     v.dcBusV += (goalBus - v.dcBusV) * Math.min(1, dt * 6);
   } else {
-    // Capacitors discharge smoothly to 0V when main 480V is opened
     v.dcBusV = Math.max(0, v.dcBusV - 290 * dt);
   }
 
-  const vfdCmdRun = Boolean(
-    e.mainDisconnectClosed &&
-    !e.vfdIgbtFried &&
-    safetyOk &&
-    netStatus.vfdCommOk &&
-    !v.faulted &&
-    sim.plc.bools.Conv_Run_Cmd
-  );
+  const baseDriveReady = e.mainDisconnectClosed && !e.vfdIgbtFried && safetyOk && !v.faulted && sim.plc.bools.Conv_Run_Cmd;
+  const vfd1Run = Boolean(baseDriveReady && netStatus.vfd1CommOk);
+  const vfd2Run = Boolean(baseDriveReady && netStatus.vfd2CommOk);
 
-  const goalHz = vfdCmdRun ? v.targetHz : 0;
-  const rampRate = safetyOk ? 42 : 105;
-  if (v.actualHz < goalHz) v.actualHz = Math.min(goalHz, v.actualHz + rampRate * dt);
-  else if (v.actualHz > goalHz) v.actualHz = Math.max(goalHz, v.actualHz - rampRate * dt);
+  const ramp = safetyOk ? 44 : 110;
+  const g1 = vfd1Run ? v.singulatorHz : 0;
+  if (v.singulatorActualHz < g1) v.singulatorActualHz = Math.min(g1, v.singulatorActualHz + ramp * dt);
+  else if (v.singulatorActualHz > g1) v.singulatorActualHz = Math.max(g1, v.singulatorActualHz - ramp * dt);
+
+  const g2 = vfd2Run ? v.targetHz : 0;
+  if (v.actualHz < g2) v.actualHz = Math.min(g2, v.actualHz + ramp * dt);
+  else if (v.actualHz > g2) v.actualHz = Math.max(g2, v.actualHz - ramp * dt);
 
   v.outputVolts = (e.mainDisconnectClosed && !e.vfdIgbtFried) ? Math.round((v.actualHz / 60) * 480) : 0;
 
-  const hasMotorPath = e.localDisconnectClosed && e.motorLeadsConnectedToVfd && e.mainDisconnectClosed && !e.vfdIgbtFried;
-  const motorTurning = v.actualHz > 0.5 && hasMotorPath && !e.brakeLocked;
+  const hasMotor2Path = e.localDisconnectClosed && e.motorLeadsConnectedToVfd && e.mainDisconnectClosed && !e.vfdIgbtFried;
+  const motor1Turning = v.singulatorActualHz > 0.5 && e.mainDisconnectClosed;
+  const motorTurning = v.actualHz > 0.5 && hasMotor2Path && !e.brakeLocked;
 
   if (v.actualHz > 0.3 && e.mainDisconnectClosed && !e.vfdIgbtFried) {
-    if (!hasMotorPath) {
+    if (!hasMotor2Path) {
       v.outputAmps = 0.0;
       v.motorRpm = 0;
     } else if (e.brakeLocked) {
-      v.outputAmps = 19.2 + Math.sin(sim.ui.tickTime * 25) * 0.4;
+      v.outputAmps = 19.2 + Math.sin(sim.ui.tickTime * 24) * 0.4;
       v.motorRpm = 0;
       v.overloadAccumMs += dtMs;
       if (v.overloadAccumMs >= 4500 && !v.faulted) {
@@ -149,7 +234,7 @@ export function stepSimulation(sim, dtMs) {
         v.faultCode = 'OL-07';
       }
     } else {
-      v.outputAmps = 1.5 + (v.actualHz / 60) * 3.1 + Math.sin(sim.ui.tickTime * 7) * 0.06;
+      v.outputAmps = 1.5 + (v.actualHz / 60) * 3.1 + Math.sin(sim.ui.tickTime * 7) * 0.05;
       v.motorRpm = Math.round((v.actualHz / 60) * 1750);
     }
   } else {
@@ -160,24 +245,62 @@ export function stepSimulation(sim, dtMs) {
   if (motorTurning) v.motorRunningSec += dt;
   else v.motorRunningSec = 0;
 
-  // 7. Conveyor Belt & Photoeye
-  const beltSpeed = (motorTurning && !e.boxJammedOnPe) ? (v.actualHz / 60) * 170 : 0;
-  sim.conv.beltOffset = (sim.conv.beltOffset + beltSpeed * dt) % 28;
-  if (motorTurning) sim.conv.rollerAngle += ((v.actualHz / 60) * 170 / 18) * dt;
+  // 8. Pneumatic Divert Arm (actuated when PLC Divert_Sol_Cmd=1 AND solenoid wired AND RIO online AND safetyOk)
+  const divertActive = Boolean(safetyOk && rioActive && e.divertSolenoidWired && sim.plc.bools.Divert_Sol_Cmd);
+  const goalAng = divertActive ? 34 : 0;
+  sim.conv.divertAngle += (goalAng - sim.conv.divertAngle) * Math.min(1, dt * 14);
 
-  let peHit = false;
-  sim.conv.boxes.forEach((b, idx) => {
-    if (e.boxJammedOnPe && idx === 0) {
-      b.x = sim.conv.peX - b.w * 0.5;
-    } else {
-      b.x += beltSpeed * dt;
-      if (b.x > sim.conv.width + 20) b.x = -b.w - 30;
+  // 9. Top-Down Singulator (x < 355) & Main Sorter (x >= 355) Parcel Kinematics (in 0..1000 logical space)
+  const speed1 = (motor1Turning && !e.boxJammedOnPe) ? (v.singulatorActualHz / 60) * 125 : 0; // slower singulating belt!
+  const speed2 = (motorTurning && !e.boxJammedOnPe) ? (v.actualHz / 60) * 205 : 0;          // faster main sorter pulls gap!
+
+  sim.conv.beltOffset1 = (sim.conv.beltOffset1 + speed1 * dt) % 26;
+  sim.conv.beltOffset2 = (sim.conv.beltOffset2 + speed2 * dt) % 26;
+
+  for (let i = 0; i < sim.conv.boxes.length; i++) {
+    const b = sim.conv.boxes[i];
+    if (e.boxJammedOnPe && i === 0) {
+      b.x = sim.conv.pe1X - b.w * 0.5;
+      b.y = 0;
+      b.diverting = false;
+      continue;
     }
-    if (b.x <= sim.conv.peX && (b.x + b.w) >= sim.conv.peX) peHit = true;
-  });
-  sim.plc.bools.PE_01_Blocked = peHit;
 
-  return { netStatus, ch1Ok, ch2Ok, safetyOk, ma, motorTurning };
+    if (b.diverting) {
+      // Gliding up into Top Takeaway Chute (Lane A)!
+      b.x += 120 * dt;
+      b.y -= 175 * dt;
+      if (b.y < -95) {
+        sim.conv.divertedCount += 1;
+        respawnBox(sim, b);
+      }
+      continue;
+    }
+
+    const spd = (b.x + b.w * 0.5 < 355) ? speed1 : speed2;
+    b.x += spd * dt;
+
+    // Trigger divert into Takeaway Chute if divert arm is extended as parcel reaches divert zone!
+    if (sim.conv.divertAngle > 16 && b.x + b.w >= sim.conv.divertX - 18 && b.x <= sim.conv.divertX + 35) {
+      b.diverting = true;
+    } else if (b.x > 985) {
+      sim.conv.straightCount += 1;
+      respawnBox(sim, b);
+    }
+  }
+
+  return { netStatus, ch1Ok, ch2Ok, safetyOk, ma, motor1Turning, motorTurning, rioActive, divertActive };
+}
+
+function respawnBox(sim, b) {
+  // Spawn cleanly behind leftmost parcel on bulk infeed so parcels don't overlap
+  const minX = Math.min(40, ...sim.conv.boxes.filter(x => x !== b && !x.diverting).map(x => x.x));
+  b.x = Math.min(-75, minX - 115);
+  b.y = 0;
+  b.diverting = false;
+  b.laneA = (sim.conv.nextBoxId % 2 === 1);
+  b.label = (b.laneA ? 'A-' : 'B-') + (100 + (sim.conv.nextBoxId % 899));
+  sim.conv.nextBoxId += 1;
 }
 
 export function setPlcMode(sim, newMode) {

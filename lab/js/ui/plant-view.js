@@ -1,48 +1,109 @@
-// Layer 1 UI: Physical Workbench Canvas, VFD, Cat-3 Safety Relay, LOTO & Virtual Instruments
-import { getAnalogLoopMa, probeTestPoint } from '../core/electrical.js';
+// Top-Down Singulator & Linear Sorter Plan View + Hardware & Virtual Meters UI
+import { probeTestPoint } from '../core/electrical.js';
+
+// Logical CAD Plan View space: 1000 x 260 (rendered with 1:1 uniform isotropic scale -> NEVER squishes!)
+const LOGICAL_W = 1000;
+const LOGICAL_H = 260;
 
 export function initPlantView(sim, onStateChanged) {
   const $ = id => document.getElementById(id);
+  const viewport = $('plantViewport');
   const canvas = $('plantCanvas');
   const ctx = canvas.getContext('2d');
 
-  // Tool Dock
+  let cssW = 960;
+  let cssH = 256;
+  let dpr = window.devicePixelRatio || 1;
+
+  function syncCanvasSize() {
+    const rect = viewport.getBoundingClientRect();
+    if (rect.width < 40 || rect.height < 40) return;
+    cssW = rect.width;
+    cssH = rect.height;
+    dpr = window.devicePixelRatio || 1;
+    const targetW = Math.round(cssW * dpr);
+    const targetH = Math.round(cssH * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => syncCanvasSize());
+    ro.observe(viewport);
+  }
+  window.addEventListener('resize', syncCanvasSize);
+  syncCanvasSize();
+
+  // Hitboxes in 1000x260 logical space so clicking any device on the top-down drawing inspects it!
+  const HITBOXES = [
+    { id: 'safety', x: 18,  y: 12,  w: 175, h: 48 },
+    { id: 'rio',    x: 208, y: 12,  w: 175, h: 48 },
+    { id: 'vfd1',   x: 195, y: 206, w: 130, h: 44 },
+    { id: 'pe1',    x: 356, y: 98,  w: 40,  h: 112 },
+    { id: 'vfd2',   x: 505, y: 206, w: 145, h: 44 },
+    { id: 'pe2',    x: 656, y: 98,  w: 40,  h: 112 },
+    { id: 'divert', x: 680, y: 14,  w: 190, h: 202 },
+  ];
+
+  function getTransform() {
+    const scale = Math.min(cssW / LOGICAL_W, cssH / LOGICAL_H);
+    const ox = (cssW - LOGICAL_W * scale) * 0.5;
+    const oy = (cssH - LOGICAL_H * scale) * 0.5;
+    return { scale, ox, oy };
+  }
+
+  canvas.addEventListener('click', (ev) => {
+    const rect = canvas.getBoundingClientRect();
+    const { scale, ox, oy } = getTransform();
+    const lx = (ev.clientX - rect.left - ox) / scale;
+    const ly = (ev.clientY - rect.top - oy) / scale;
+    for (const hb of HITBOXES) {
+      if (lx >= hb.x && lx <= hb.x + hb.w && ly >= hb.y && ly <= hb.y + hb.h) {
+        sim.ui.selectedDevice = hb.id;
+        onStateChanged();
+        break;
+      }
+    }
+  });
+
+  // Virtual Test Instruments
   document.querySelectorAll('.tool-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       sim.elec.activeTool = btn.dataset.tool;
       document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b === btn));
       $('irVoltRow').style.display = sim.elec.activeTool === 'IR_TESTER' ? 'flex' : 'none';
-      $('mrPoint').textContent = `TOOL: ${sim.elec.activeTool.replace('_', ' ')}`;
+      $('mrPoint').textContent = `INSTRUMENT: ${sim.elec.activeTool.replace('_', ' ')}`;
       $('mrVal').textContent = sim.elec.activeTool === 'HAND'
-        ? 'Use Physical Switches & Repairs below, or pick a meter to probe.'
-        : 'Click any Electrical Test Point below to measure.';
-      $('meterReadout').className = 'meter-readout';
+        ? 'Use Power & Wiring switches on the left, or pick a meter to probe terminals.'
+        : 'Click any Panel Terminal Test Point on the right to measure.';
+      $('meterReadout').className = 'meter-lcd';
     });
   });
 
-  $('ir500').addEventListener('click', () => { sim.elec.irVoltage = 500; syncIrBtns(); });
-  $('ir1000').addEventListener('click', () => { sim.elec.irVoltage = 1000; syncIrBtns(); });
   function syncIrBtns() {
     $('ir500').classList.toggle('btn-amber', sim.elec.irVoltage === 500);
     $('ir1000').classList.toggle('btn-amber', sim.elec.irVoltage === 1000);
   }
+  $('ir500').addEventListener('click', () => { sim.elec.irVoltage = 500; syncIrBtns(); });
+  $('ir1000').addEventListener('click', () => { sim.elec.irVoltage = 1000; syncIrBtns(); });
   syncIrBtns();
 
-  // Clickable Test Points
   document.querySelectorAll('.probe-pt').forEach(pt => {
     pt.addEventListener('click', () => {
       const res = probeTestPoint(sim, pt.dataset.probe);
       $('mrPoint').textContent = res.point;
       $('mrVal').textContent = res.value;
-      $('meterReadout').className = 'meter-readout ' + (res.status || '');
+      $('meterReadout').className = 'meter-lcd ' + (res.status || '');
       onStateChanged();
     });
   });
 
-  // VFD Speed Slider & Pushbuttons (Pointer events for mobile + desktop!)
+  // Operator Bar Controls
   $('hzSlider').addEventListener('input', () => {
     sim.vfd.targetHz = Number($('hzSlider').value);
-    $('hzRefLbl').textContent = sim.vfd.targetHz.toFixed(1) + ' Hz';
+    $('hzRefLbl').textContent = `${sim.vfd.targetHz.toFixed(1)} Hz`;
   });
 
   $('btnStart').addEventListener('click', () => {
@@ -62,12 +123,9 @@ export function initPlantView(sim, onStateChanged) {
   window.addEventListener('pointerup', () => { sim.ui.pbStopPressed = false; });
   window.addEventListener('pointercancel', () => { sim.ui.pbStopPressed = false; });
 
-  // Dual-Channel E-Stop & Monitored Safety Reset
   $('btnEstop').addEventListener('click', () => {
     sim.elec.estopPressed = !sim.elec.estopPressed;
-    if (sim.elec.estopPressed) {
-      sim.elec.safetyRelayLatched = false;
-    }
+    if (sim.elec.estopPressed) sim.elec.safetyRelayLatched = false;
     onStateChanged();
   });
 
@@ -81,12 +139,12 @@ export function initPlantView(sim, onStateChanged) {
     onStateChanged();
   });
 
-  // Physical Switches, LOTO, Isolation & Repairs
+  // Hardware & Wiring Switches
   $('actMainDisc').addEventListener('click', () => {
     if (!sim.elec.mainDisconnectClosed && sim.elec.lotoApplied) {
       $('mrPoint').textContent = 'LOCKED OUT (LOTO)';
-      $('mrVal').textContent = 'Remove your personal LOTO Lock before re-closing Main 480V Disconnect!';
-      $('meterReadout').className = 'meter-readout warn';
+      $('mrVal').textContent = 'Remove your personal LOTO Lock before closing Main 480V Disconnect!';
+      $('meterReadout').className = 'meter-lcd warn';
       return;
     }
     sim.elec.mainDisconnectClosed = !sim.elec.mainDisconnectClosed;
@@ -95,9 +153,9 @@ export function initPlantView(sim, onStateChanged) {
 
   $('actLoto').addEventListener('click', () => {
     if (sim.elec.mainDisconnectClosed) {
-      $('mrPoint').textContent = 'LOTO RULE';
+      $('mrPoint').textContent = 'LOTO SEQUENCE';
       $('mrVal').textContent = 'Open Main 480V Disconnect to OFF before applying your personal LOTO Lock!';
-      $('meterReadout').className = 'meter-readout warn';
+      $('meterReadout').className = 'meter-lcd warn';
       return;
     }
     sim.elec.lotoApplied = !sim.elec.lotoApplied;
@@ -108,8 +166,8 @@ export function initPlantView(sim, onStateChanged) {
     if (sim.vfd.actualHz > 1.0 && sim.elec.mainDisconnectClosed) {
       sim.elec.audit.stoppedDriveBeforeDisconnect = false;
       $('mrPoint').textContent = 'SAFETY / DRIVE WARNING';
-      $('mrVal').textContent = 'Always STOP the VFD (0 Hz) before switching a downstream output disconnect!';
-      $('meterReadout').className = 'meter-readout danger';
+      $('mrVal').textContent = 'Always STOP the VFD (0 Hz) before operating a downstream motor disconnect!';
+      $('meterReadout').className = 'meter-lcd danger';
     }
     sim.elec.localDisconnectClosed = !sim.elec.localDisconnectClosed;
     onStateChanged();
@@ -117,12 +175,22 @@ export function initPlantView(sim, onStateChanged) {
 
   $('actMotorLeads').addEventListener('click', () => {
     if (sim.elec.mainDisconnectClosed || sim.vfd.dcBusV > 10) {
-      $('mrPoint').textContent = 'HAZARDOUS ENERGY!';
-      $('mrVal').textContent = 'Open Main 480V Disconnect and wait for DC Bus to discharge (<10V) before touching motor leads!';
-      $('meterReadout').className = 'meter-readout danger';
+      $('mrPoint').textContent = 'HAZARDOUS ENERGY';
+      $('mrVal').textContent = 'Open Main 480V Disconnect and let DC Bus discharge (<10V) before unhooking motor leads!';
+      $('meterReadout').className = 'meter-lcd danger';
       return;
     }
     sim.elec.motorLeadsConnectedToVfd = !sim.elec.motorLeadsConnectedToVfd;
+    onStateChanged();
+  });
+
+  $('actSensors24V').addEventListener('click', () => {
+    sim.elec.sensors24VWired = !sim.elec.sensors24VWired;
+    onStateChanged();
+  });
+
+  $('actDivertWire').addEventListener('click', () => {
+    sim.elec.divertSolenoidWired = !sim.elec.divertSolenoidWired;
     onStateChanged();
   });
 
@@ -151,167 +219,413 @@ export function initPlantView(sim, onStateChanged) {
     onStateChanged();
   });
 
+  function updateInspector(stepInfo) {
+    const sel = sim.ui.selectedDevice || 'vfd2';
+    const e = sim.elec;
+    const v = sim.vfd;
+    const ns = stepInfo.netStatus;
+    let title = 'UrsaDrive VFD_2';
+    let detail = '';
+
+    if (sel === 'vfd1') {
+      title = 'Singulator VFD_1';
+      detail = `${sim.net.devices.vfd1.ip} • ${ns.vfd1CommOk ? 'ENET OK' : 'COMM LOSS'} • ${v.singulatorActualHz.toFixed(1)} Hz`;
+    } else if (sel === 'vfd2') {
+      title = 'Main Sorter VFD_2';
+      const st = e.vfdIgbtFried ? 'IGBT FRIED' : (!e.localDisconnectClosed ? 'LOCAL DISC OPEN' : `${v.motorRpm} RPM`);
+      detail = `${sim.net.devices.vfd2.ip} • ${ns.vfd2CommOk ? 'ENET OK' : 'COMM LOSS'} • ${v.actualHz.toFixed(1)} Hz • ${v.outputAmps.toFixed(1)} A • ${st}`;
+    } else if (sel === 'pe1') {
+      title = 'Photoeye PE_01 (Gap)';
+      detail = !e.sensors24VWired ? 'NO 24VDC POWER!' : (!ns.rioCommOk ? 'RIO OFFLINE!' : `PLC Tag PE_01_Blocked = ${sim.plc.bools.PE_01_Blocked ? '1 (BLOCKED)' : '0 (CLEAR)'}`);
+    } else if (sel === 'pe2') {
+      title = 'Photoeye PE_02 (Divert)';
+      detail = !e.sensors24VWired ? 'NO 24VDC POWER!' : (!ns.rioCommOk ? 'RIO OFFLINE!' : `PLC Tag PE_02_Blocked = ${sim.plc.bools.PE_02_Blocked ? '1 (BLOCKED)' : '0 (CLEAR)'}`);
+    } else if (sel === 'divert') {
+      title = 'Pneumatic Divert Arm';
+      detail = !e.divertSolenoidWired ? 'SOLENOID UNWIRED!' : (!ns.rioCommOk ? 'RIO OFFLINE!' : `Divert_Sol_Cmd = ${sim.plc.bools.Divert_Sol_Cmd ? '1 (DIVERTING -> CHUTE A)' : '0 (RETRACTED -> LANE B)'}`);
+    } else if (sel === 'rio') {
+      title = 'Remote I/O Block';
+      detail = `${sim.net.devices.rio.ip} • ${ns.rioCommOk ? 'LINK OK' : 'OFFLINE'} • 24VDC Sensors: ${e.sensors24VWired ? 'OK' : 'OPEN'}`;
+    } else if (sel === 'safety') {
+      title = 'Cat-3 Safety Relay';
+      detail = `CH1=${stepInfo.ch1Ok ? '24V' : '0V'} CH2=${stepInfo.ch2Ok ? '24V' : '0V'} • STO=${stepInfo.safetyOk ? 'CLOSED' : 'OPEN'}`;
+    }
+    $('inspectorTitle').textContent = title;
+    $('inspectorDetail').textContent = detail;
+  }
+
   function renderPlant(stepInfo) {
+    syncCanvasSize();
     const e = sim.elec;
     const v = sim.vfd;
     const ma = stepInfo.ma;
 
-    // Update numeric readouts
-    $('plantAnalogLbl').textContent = `4-20mA Loop: ${ma.toFixed(2)} mA` + (ma < 3.6 ? ' [UNDERRANGE!]' : '');
-    $('plantAnalogLbl').style.color = ma < 3.6 ? '#ef4444' : '#f59e0b';
+    // Top KPIs & Operator Bar
+    $('kpiVfd1').textContent = e.mainDisconnectClosed ? `${v.singulatorActualHz.toFixed(1)} Hz` : 'OFF';
+    $('kpiVfd2').textContent = e.mainDisconnectClosed ? `${v.actualHz.toFixed(1)} Hz` : 'OFF';
+    $('kpiBus').textContent = `${Math.round(v.dcBusV)} VDC`;
+    $('kpiAmps').textContent = `${v.outputAmps.toFixed(1)} A`;
+    $('kpiSorted').textContent = `${sim.conv.divertedCount} / ${sim.conv.straightCount}`;
+
+    $('btnEstop').classList.toggle('tripped', e.estopPressed);
+    $('btnEstop').textContent = e.estopPressed ? 'E-STOP TRIPPED (PULL)' : 'E-STOP (2× NC)';
+    $('btnSafetyReset').classList.toggle('needs-reset', !stepInfo.safetyOk && stepInfo.ch1Ok && stepInfo.ch2Ok);
+
+    updateInspector(stepInfo);
+
+    // Hardware Tab Telemetry & Switch States
+    $('plantAnalogLbl').textContent = `${ma.toFixed(2)} mA` + (ma < 3.6 ? ' (FAULT)' : '');
+    $('plantAnalogLbl').style.color = ma < 3.6 ? '#ef4444' : '#e5e7eb';
 
     $('vfdHz').textContent = e.mainDisconnectClosed ? `${v.actualHz.toFixed(1)} Hz` : 'OFF';
-    $('vfdBus').textContent = `${Math.round(v.dcBusV)} V`;
-    $('vfdVac').textContent = `${v.outputVolts} V`;
+    $('vfdBus').textContent = `${Math.round(v.dcBusV)} VDC`;
+    $('vfdVac').textContent = `${v.outputVolts} VAC`;
     $('vfdAmp').textContent = `${v.outputAmps.toFixed(1)} A`;
-    $('vfdAmp').style.color = v.outputAmps > 12 ? '#ef4444' : (v.outputAmps > 0.1 ? '#22c55e' : '#94a3b8');
+    $('vfdAmp').style.color = v.outputAmps > 12 ? '#ef4444' : (v.outputAmps > 0.1 ? '#22c55e' : '#8b95a5');
     $('vfdRpm').textContent = String(v.motorRpm);
-    $('vfdSto').textContent = stepInfo.safetyOk ? 'CLOSED' : 'OPEN!';
+    $('vfdSto').textContent = stepInfo.safetyOk ? 'CLOSED' : 'OPEN';
     $('vfdSto').style.color = stepInfo.safetyOk ? '#22c55e' : '#ef4444';
-    $('vfdBox').textContent = String(sim.plc.counters.Box_Counter ? sim.plc.counters.Box_Counter.acc : 0);
 
-    const fltText = e.vfdIgbtFried ? 'IGBT FRIED!' : (v.faulted ? v.faultCode : (!stepInfo.netStatus.vfdCommOk ? 'COMM LOSS' : (!stepInfo.safetyOk ? 'SAFE OFF' : 'NO FAULT')));
+    const fltText = e.vfdIgbtFried ? 'IGBT FRIED' : (v.faulted ? v.faultCode : (!stepInfo.netStatus.vfd2CommOk ? 'COMM LOSS' : (!stepInfo.safetyOk ? 'STO OPEN' : 'NO FAULT')));
     $('vfdFlt').textContent = fltText;
     $('vfdFlt').style.color = fltText === 'NO FAULT' ? '#22c55e' : '#ef4444';
 
-    // Safety Relay
     $('ch1Lbl').textContent = stepInfo.ch1Ok ? '24V' : '0V';
     $('ch1Lbl').style.color = stepInfo.ch1Ok ? '#22c55e' : '#ef4444';
     $('ch2Lbl').textContent = stepInfo.ch2Ok ? '24V' : '0V';
     $('ch2Lbl').style.color = stepInfo.ch2Ok ? '#22c55e' : '#ef4444';
-    $('srStatus').textContent = e.discrepancyFault ? 'DISCREPANCY!' : (stepInfo.safetyOk ? 'K1/K2 ON' : (stepInfo.ch1Ok && stepInfo.ch2Ok ? 'NEED RESET' : 'TRIPPED'));
-    $('srStatus').style.color = stepInfo.safetyOk ? '#22c55e' : (stepInfo.ch1Ok && stepInfo.ch2Ok ? '#22d3ee' : '#ef4444');
-    $('btnEstop').classList.toggle('tripped', e.estopPressed);
-    $('btnEstop').textContent = e.estopPressed ? 'E-STOP TRIPPED (2× 0V) — PULL' : 'E-STOP (2× NC) — PUSH';
-    $('btnSafetyReset').classList.toggle('btn-amber', !stepInfo.safetyOk && stepInfo.ch1Ok && stepInfo.ch2Ok);
+    $('srStatus').textContent = e.discrepancyFault ? 'DISCREPANCY' : (stepInfo.safetyOk ? 'K1/K2 ON' : (stepInfo.ch1Ok && stepInfo.ch2Ok ? 'AWAIT RESET' : 'TRIPPED'));
+    $('srStatus').style.color = stepInfo.safetyOk ? '#22c55e' : (stepInfo.ch1Ok && stepInfo.ch2Ok ? '#eab308' : '#ef4444');
 
-    // Physical Switch Buttons
-    $('actMainDisc').textContent = `Main 480V Disc: ${e.mainDisconnectClosed ? 'CLOSED' : 'OPEN (OFF)'}`;
-    $('actMainDisc').classList.toggle('btn-red', !e.mainDisconnectClosed);
-    $('actLoto').textContent = `LOTO Lock: ${e.lotoApplied ? 'LOCKED ON' : 'OFF'}`;
-    $('actLoto').classList.toggle('btn-amber', e.lotoApplied);
-    $('actLocalDisc').textContent = `Local Motor Disc: ${e.localDisconnectClosed ? 'CLOSED' : 'OPEN'}`;
-    $('actLocalDisc').classList.toggle('btn-red', !e.localDisconnectClosed);
-    $('actMotorLeads').textContent = `Motor Leads on VFD: ${e.motorLeadsConnectedToVfd ? 'LANDED' : 'UNHOOKED'}`;
-    $('actMotorLeads').classList.toggle('btn-green', !e.motorLeadsConnectedToVfd);
-    $('actRepairCh1').style.display = e.ch1WireBroken ? 'inline-flex' : 'none';
-    $('actRepairAnalog').style.display = e.analogWireBroken ? 'inline-flex' : 'none';
-    $('actToggleJam').classList.toggle('btn-red', e.boxJammedOnPe);
-    $('actToggleBrake').classList.toggle('btn-red', e.brakeLocked);
+    const setSw = (id, text, cls) => {
+      const el = $(id);
+      el.textContent = text;
+      el.className = 'sw-btn' + (cls ? ' ' + cls : '');
+    };
+    setSw('actMainDisc', `Main 480V Disconnect: ${e.mainDisconnectClosed ? 'CLOSED' : 'OPEN (OFF)'}`, e.mainDisconnectClosed ? '' : 'off');
+    setSw('actLoto', `Personal LOTO Lock: ${e.lotoApplied ? 'APPLIED' : 'OFF'}`, e.lotoApplied ? 'warn' : '');
+    setSw('actLocalDisc', `Local Motor Disconnect (M2): ${e.localDisconnectClosed ? 'CLOSED' : 'OPEN'}`, e.localDisconnectClosed ? '' : 'off');
+    setSw('actMotorLeads', `VFD_2 Motor Leads (T1-T3): ${e.motorLeadsConnectedToVfd ? 'LANDED' : 'ISOLATED (UNHOOKED)'}`, e.motorLeadsConnectedToVfd ? '' : 'safe');
+    setSw('actSensors24V', `24VDC Field Sensors Power: ${e.sensors24VWired ? 'WIRED' : 'UNWIRED (OPEN)'}`, e.sensors24VWired ? '' : 'off');
+    setSw('actDivertWire', `Divert Valve Solenoid Wire: ${e.divertSolenoidWired ? 'WIRED' : 'UNWIRED (OPEN)'}`, e.divertSolenoidWired ? '' : 'off');
+    setSw('actToggleJam', `Parcel Jam on PE_01: ${e.boxJammedOnPe ? 'ACTIVE' : 'OFF'}`, e.boxJammedOnPe ? 'off' : '');
+    setSw('actToggleBrake', `Motor Brake Locked: ${e.brakeLocked ? 'LOCKED' : 'OFF'}`, e.brakeLocked ? 'off' : '');
 
-    // Draw 2.5D Industrial Conveyor + Safety Dual-Channel + Power Path Canvas
-    const w = canvas.width, h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
+    $('actRepairCh1').style.display = e.ch1WireBroken ? 'block' : 'none';
+    $('actRepairAnalog').style.display = e.analogWireBroken ? 'block' : 'none';
 
-    // Grid
-    ctx.strokeStyle = 'rgba(148,163,184,0.05)';
+    // ========================================================================
+    // DRAW TOP-DOWN 2D CAD / SCADA PLAN VIEW (1:1 UNIFORM SCALE, ZERO SQUISH)
+    // ========================================================================
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = '#0c0e12';
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // Subtle 28px background CAD grid in screen space
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.025)';
     ctx.lineWidth = 1;
-    for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    for (let gx = 0; gx < cssW; gx += 28) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, cssH); ctx.stroke(); }
+    for (let gy = 0; gy < cssH; gy += 28) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cssW, gy); ctx.stroke(); }
 
-    ctx.font = 'bold 11px Consolas, monospace';
+    const { scale, ox, oy } = getTransform();
+    ctx.translate(ox, oy);
+    ctx.scale(scale, scale);
 
-    // Dual-Channel Safety Wires (Top Left)
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText('CH1 (NC):', 14, 24);
-    ctx.strokeStyle = stepInfo.ch1Ok ? '#22c55e' : '#ef4444';
-    ctx.lineWidth = 2.5;
-    if (e.ch1WireBroken) {
-      ctx.beginPath(); ctx.moveTo(84, 20); ctx.lineTo(148, 20); ctx.lineTo(156, 13); ctx.stroke();
-      ctx.strokeStyle = '#475569';
-      ctx.beginPath(); ctx.moveTo(176, 27); ctx.lineTo(184, 20); ctx.lineTo(248, 20); ctx.stroke();
-      ctx.fillStyle = '#ef4444'; ctx.fillText('OPEN!', 256, 24);
-    } else {
-      ctx.beginPath(); ctx.moveTo(84, 20); ctx.lineTo(248, 20); ctx.stroke();
-      ctx.fillStyle = stepInfo.ch1Ok ? '#22c55e' : '#ef4444'; ctx.fillText(stepInfo.ch1Ok ? '24V' : '0V', 256, 24);
-    }
+    const sel = sim.ui.selectedDevice || 'vfd2';
+    const ns = stepInfo.netStatus;
 
-    ctx.fillStyle = '#94a3b8';
-    ctx.fillText('CH2 (NC):', 14, 44);
-    ctx.strokeStyle = stepInfo.ch2Ok ? '#22c55e' : '#ef4444';
-    ctx.beginPath(); ctx.moveTo(84, 40); ctx.lineTo(248, 40); ctx.stroke();
-    ctx.fillStyle = stepInfo.ch2Ok ? '#22c55e' : '#ef4444'; ctx.fillText(stepInfo.ch2Ok ? '24V' : '0V', 256, 44);
+    // --- 1. TOP-LEFT FIELD MODULES: CAT-3 SAFETY RELAY & REMOTE I/O BLOCK ---
+    drawModuleBox(ctx, 18, 14, 174, 44, 'CAT-3 SAFETY RELAY',
+      `CH1:${stepInfo.ch1Ok ? '24V' : '0V'} CH2:${stepInfo.ch2Ok ? '24V' : '0V'} STO:${stepInfo.safetyOk ? 'OK' : 'OPEN'}`,
+      stepInfo.safetyOk ? '#22c55e' : '#ef4444', sel === 'safety');
 
-    // Power Path Strip (Top Right: Main Disc -> LOTO -> VFD -> Leads -> Local Disc -> Motor)
-    const chips = [
-      { lbl: e.mainDisconnectClosed ? '480V ON' : (e.lotoApplied ? 'LOTO LOCK' : '480V OFF'), col: e.lotoApplied ? '#f59e0b' : (e.mainDisconnectClosed ? '#22c55e' : '#ef4444') },
-      { lbl: e.vfdIgbtFried ? 'IGBT FRIED!' : `BUS ${Math.round(v.dcBusV)}V`, col: e.vfdIgbtFried ? '#ef4444' : (v.dcBusV < 10 ? '#22c55e' : '#22d3ee') },
-      { lbl: e.motorLeadsConnectedToVfd ? 'LEADS ON' : 'ISOLATED', col: e.motorLeadsConnectedToVfd ? '#94a3b8' : '#22c55e' },
-      { lbl: e.localDisconnectClosed ? 'DISC ON' : 'DISC OPEN', col: e.localDisconnectClosed ? '#22c55e' : '#ef4444' },
-    ];
-    chips.forEach((c, i) => {
-      const cx = 315 + i * 112;
-      ctx.fillStyle = '#0f1623'; ctx.strokeStyle = c.col; ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.roundRect(cx, 10, 104, 34, 7); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = c.col; ctx.fillText(c.lbl, cx + 10, 31);
-    });
+    const rioOk = stepInfo.rioActive;
+    drawModuleBox(ctx, 206, 14, 184, 44, 'REMOTE I/O (.1.15)',
+      !ns.rioCommOk ? 'ENET/IP OFFLINE' : (!e.sensors24VWired ? '24VDC SENSORS OPEN' : '24VDC + ENET HEALTHY'),
+      rioOk ? '#22c55e' : '#eab308', sel === 'rio');
 
-    // Photoeye PE_01 + Jam Timer bar
-    const peX = sim.conv.peX;
-    const peBlocked = sim.plc.bools.PE_01_Blocked;
-    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
-    ctx.fillRect(peX - 10, 62, 20, 20); ctx.strokeRect(peX - 10, 62, 20, 20);
-    ctx.strokeStyle = peBlocked ? '#f59e0b' : '#ef4444';
-    ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(peX, 82); ctx.lineTo(peX, peBlocked ? 120 : 168); ctx.stroke();
+    // Faint field I/O trunk lines from RIO to PE_01, PE_02 & Divert Solenoid
+    ctx.strokeStyle = rioOk ? 'rgba(34, 197, 94, 0.25)' : 'rgba(234, 179, 8, 0.2)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(298, 58); ctx.lineTo(298, 82); ctx.lineTo(725, 82);
+    ctx.moveTo(375, 82); ctx.lineTo(375, 114);
+    ctx.moveTo(675, 82); ctx.lineTo(675, 114);
+    ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = peBlocked ? '#f59e0b' : '#64748b';
-    ctx.fillText(peBlocked ? 'PE_01: 1 (BLOCKED)' : 'PE_01: 0 (CLEAR)', peX + 14, 76);
 
-    const jt = sim.plc.timers.Jam_Timer;
-    if (jt && jt.acc > 50) {
-      const pct = Math.min(1, jt.acc / (jt.preset || 4000));
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(peX + 14, 84, 130, 7);
-      ctx.fillStyle = jt.dn ? '#ef4444' : '#f59e0b'; ctx.fillRect(peX + 14, 84, 130 * pct, 7);
-    }
-
-    // Conveyor Belt & Rollers
-    const beltY = 168;
-    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(22, beltY, w - 44, 34, 17); ctx.fill(); ctx.stroke();
-
-    ctx.strokeStyle = (stepInfo.motorTurning && !e.boxJammedOnPe) ? '#22d3ee' : '#475569';
+    // --- 2. ANGLED TAKEAWAY CHUTE A (TOP-RIGHT, PLAN VIEW) ---
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(705, 126);
+    ctx.lineTo(785, 16);
+    ctx.lineTo(862, 16);
+    ctx.lineTo(782, 126);
+    ctx.closePath();
+    ctx.fillStyle = '#141820';
+    ctx.fill();
+    ctx.strokeStyle = '#333b4a';
     ctx.lineWidth = 2;
-    for (let bx = 40 + sim.conv.beltOffset; bx < w - 40; bx += 28) {
-      ctx.beginPath(); ctx.moveTo(bx, beltY + 3); ctx.lineTo(bx + 7, beltY + 11); ctx.stroke();
-    }
-    for (let rx = 46; rx <= w - 46; rx += 58) {
-      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(rx, beltY + 17, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = stepInfo.motorTurning ? '#f59e0b' : '#475569';
+    ctx.stroke();
+
+    // Gravity rollers inside Takeaway Chute A
+    ctx.strokeStyle = '#252c38';
+    ctx.lineWidth = 1.5;
+    for (let t = 0.14; t < 0.92; t += 0.13) {
+      const lx1 = 705 + (785 - 705) * t;
+      const ly1 = 126 + (16 - 126) * t;
       ctx.beginPath();
-      ctx.moveTo(rx, beltY + 17);
-      ctx.lineTo(rx + Math.cos(sim.conv.rollerAngle) * 8, beltY + 17 + Math.sin(sim.conv.rollerAngle) * 8);
+      ctx.moveTo(lx1 + 4, ly1);
+      ctx.lineTo(lx1 + 73, ly1);
       ctx.stroke();
     }
+    ctx.fillStyle = '#8b95a5';
+    ctx.font = 'bold 10px Consolas, monospace';
+    ctx.fillText(`CHUTE A (DIVERT: ${sim.conv.divertedCount})`, 870, 32);
+    ctx.fillStyle = '#5c6472';
+    ctx.font = '10px Consolas, monospace';
+    ctx.fillText('GRAVITY TAKEAWAY', 870, 46);
+    ctx.restore();
 
-    // Boxes
-    sim.conv.boxes.forEach((b, idx) => {
-      const by = beltY - b.h;
-      const jammed = e.boxJammedOnPe && idx === 0;
-      ctx.fillStyle = jammed ? '#3b1515' : '#292218';
-      ctx.strokeStyle = jammed ? '#ef4444' : '#f59e0b';
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.roundRect(b.x, by, b.w, b.h, 5); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#f8fafc'; ctx.fillRect(b.x + 8, by + 7, b.w - 16, 12);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 9px Consolas, monospace';
-      ctx.fillText(jammed ? 'JAMMED!' : b.label, b.x + 11, by + 16);
-    });
+    // --- 3. ZONE 1: BULK INFEED CHUTE (x = 18..122, y = 124..196) ---
+    ctx.fillStyle = '#141820';
+    ctx.strokeStyle = '#323946';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(18, 118);
+    ctx.lineTo(122, 128);
+    ctx.lineTo(122, 192);
+    ctx.lineTo(18, 202);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
 
-    // Bottom Live Diagnostic Line
-    ctx.font = 'bold 11px Consolas, monospace';
-    let foot = 'CONVEYOR READY — PRESS PB_START';
-    let fcol = '#94a3b8';
-    if (e.vfdIgbtFried) { foot = 'URSADRIVE 500 IGBTs FRIED ($5,000 SMOKE TEST) — RESTART MISSION TO REPLACE DRIVE'; fcol = '#ef4444'; }
-    else if (!e.mainDisconnectClosed) { foot = `MAIN 480V DISCONNECT OPEN (${e.lotoApplied ? 'LOCKED OUT' : 'NOT LOCKED'}) | DC BUS: ${Math.round(v.dcBusV)}VDC`; fcol = '#f59e0b'; }
-    else if (!stepInfo.netStatus.vfdCommOk) { foot = 'ETHERNET/IP COMM LOSS TO VFD — CHECK LAYER 2 NETWORK CABLES & SUBNET'; fcol = '#ef4444'; }
-    else if (!stepInfo.safetyOk) { foot = 'CAT-3 SAFETY RELAY OPEN — HARDWIRED VFD STO DROPPED MOTOR TORQUE'; fcol = '#ef4444'; }
-    else if (!e.localDisconnectClosed && v.actualHz > 1) { foot = `LOCAL MOTOR DISCONNECT OPEN! VFD: ${v.actualHz.toFixed(1)}Hz | AMPS: 0.0A | MOTOR: 0 RPM`; fcol = '#f59e0b'; }
-    else if (e.brakeLocked && v.actualHz > 1) { foot = `LOCKED MOTOR BRAKE! LOCKED ROTOR CURRENT: ${v.outputAmps.toFixed(1)}A (OL-07 TRIPPING...)`; fcol = '#ef4444'; }
-    else if (stepInfo.motorTurning) { foot = `MOTOR RUNNING: ${v.motorRpm} RPM | ${v.outputAmps.toFixed(1)}A | 4-20mA LOOP: ${ma.toFixed(2)} mA`; fcol = '#22c55e'; }
-    ctx.fillStyle = fcol;
-    ctx.fillText(foot, 22, 228);
+    ctx.fillStyle = '#6b7280';
+    ctx.font = 'bold 10px Consolas, monospace';
+    ctx.fillText('BULK INFEED', 28, 110);
+
+    // --- 4. ZONE 2: SINGULATOR BELT (VFD_1 • 35 Hz) (x = 126..354, y = 128..192) ---
+    drawTopDownBelt(ctx, 126, 128, 228, 64, sim.conv.beltOffset1, stepInfo.motor1Turning && !e.boxJammedOnPe);
+    ctx.fillStyle = '#8b95a5';
+    ctx.font = 'bold 10px Consolas, monospace';
+    ctx.fillText('SINGULATOR BELT (35 Hz)', 148, 118);
+
+    // Singulator Drive Motor M1 / VFD_1 (bottom-mounted plan view)
+    drawDriveHousing(ctx, 200, 206, 128, 40,
+      'M1 • VFD_1 (.31)',
+      !ns.vfd1CommOk ? 'COMM LOSS' : `${v.singulatorActualHz.toFixed(0)} Hz`,
+      stepInfo.motor1Turning ? '#22c55e' : (!ns.vfd1CommOk ? '#ef4444' : '#64748b'),
+      sel === 'vfd1');
+
+    // --- 5. ZONE 3: MAIN SORTER BELT (VFD_2 • 60 Hz) (x = 364..955, y = 128..192) ---
+    drawTopDownBelt(ctx, 364, 128, 591, 64, sim.conv.beltOffset2, stepInfo.motorTurning && !e.boxJammedOnPe);
+    ctx.fillStyle = '#8b95a5';
+    ctx.font = 'bold 10px Consolas, monospace';
+    ctx.fillText('MAIN SORTER BELT (60 Hz)', 455, 118);
+    ctx.fillText(`LANE B (STRAIGHT: ${sim.conv.straightCount}) →`, 828, 212);
+
+    // Main Sorter Drive Motor M2 / VFD_2 (bottom-mounted plan view)
+    const m2Status = e.vfdIgbtFried ? 'IGBT FRIED!'
+      : (!e.localDisconnectClosed ? 'DISC OPEN (0A)'
+        : (e.brakeLocked ? 'BRAKE LOCKED!'
+          : (!ns.vfd2CommOk ? 'COMM LOSS' : `${v.actualHz.toFixed(0)} Hz • ${v.outputAmps.toFixed(1)}A`)));
+    const m2Col = (e.vfdIgbtFried || e.brakeLocked || !ns.vfd2CommOk) ? '#ef4444'
+      : (!e.localDisconnectClosed ? '#eab308' : (stepInfo.motorTurning ? '#22c55e' : '#64748b'));
+    drawDriveHousing(ctx, 505, 206, 154, 40, 'M2 • VFD_2 (.30)', m2Status, m2Col, sel === 'vfd2');
+
+    // --- 6. THRU-BEAM PHOTOEYES PE_01 (x=375) & PE_02 (x=675) ---
+    drawTopDownPhotoeye(ctx, sim.conv.pe1X, 'PE_01', sim.plc.bools.PE_01_Blocked, rioOk, sel === 'pe1');
+    drawTopDownPhotoeye(ctx, sim.conv.pe2X, 'PE_02', sim.plc.bools.PE_02_Blocked, rioOk, sel === 'pe2');
+
+    // Jam Timer bar next to PE_01 when accumulating
+    const jt = sim.plc.timers.Jam_Timer;
+    if (jt && jt.acc > 40) {
+      const pct = Math.min(1, jt.acc / (jt.preset || 4000));
+      ctx.fillStyle = '#1f242d';
+      ctx.fillRect(392, 98, 76, 6);
+      ctx.fillStyle = jt.dn ? '#ef4444' : '#eab308';
+      ctx.fillRect(392, 98, 76 * pct, 6);
+    }
+
+    // --- 7. PARCELS (TOP-DOWN CARTONS WITH SHIPPING LABELS) ---
+    for (let i = 0; i < sim.conv.boxes.length; i++) {
+      const b = sim.conv.boxes[i];
+      if (b.x + b.w < 14 || b.x > 975) continue;
+      const cx = b.x;
+      const cy = 160 - b.h * 0.5 + (b.y || 0);
+      const jammed = e.boxJammedOnPe && i === 0;
+
+      ctx.save();
+      if (b.diverting) {
+        ctx.translate(cx + b.w * 0.5, cy + b.h * 0.5);
+        ctx.rotate(-0.52);
+        ctx.translate(-(cx + b.w * 0.5), -(cy + b.h * 0.5));
+      }
+      // Kraft cardboard top-down box
+      ctx.fillStyle = jammed ? '#3b1818' : '#2c241b';
+      ctx.strokeStyle = jammed ? '#ef4444' : (b.diverting ? '#22c55e' : '#b48246');
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(cx, cy, b.w, b.h, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Center tape seam (top-down carton detail!)
+      ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx + 3, cy + b.h * 0.5);
+      ctx.lineTo(cx + b.w - 3, cy + b.h * 0.5);
+      ctx.stroke();
+
+      // Barcode shipping label
+      ctx.fillStyle = '#e5e7eb';
+      ctx.fillRect(cx + 8, cy + 6, Math.max(28, b.w - 20), 13);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 9px Consolas, monospace';
+      ctx.fillText(jammed ? 'JAM!' : b.label, cx + 11, cy + 16);
+      ctx.restore();
+    }
+
+    // --- 8. PNEUMATIC SORTER DIVERT ARM (PIVOTS FROM BOTTOM RAIL "/" UP INTO CHUTE A) ---
+    const pivX = 698;
+    const pivY = 190;
+    const rad = -((sim.conv.divertAngle / 34) * 41 * Math.PI) / 180;
+    ctx.save();
+    if (sel === 'divert') {
+      ctx.strokeStyle = '#60a5fa';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(pivX - 16, 122, 108, 92);
+    }
+    // Pneumatic actuator cylinder block mounted on bottom rail
+    ctx.fillStyle = '#1f242e';
+    ctx.strokeStyle = stepInfo.divertActive ? '#22c55e' : (e.divertSolenoidWired ? '#64748b' : '#ef4444');
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(pivX - 12, 194, 34, 16);
+    ctx.strokeRect(pivX - 12, 194, 34, 16);
+
+    // Pivoting sorter plow blade (swings "/" upward across belt to funnel parcels into Chute A!)
+    ctx.translate(pivX, pivY);
+    ctx.rotate(rad);
+    ctx.fillStyle = stepInfo.divertActive ? '#22c55e' : '#94a3b8';
+    ctx.beginPath();
+    ctx.roundRect(0, -5, 95, 7, 3);
+    ctx.fill();
+    ctx.fillStyle = '#e5e7eb';
+    ctx.beginPath();
+    ctx.arc(0, -1.5, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
   }
 
   return { renderPlant };
+}
+
+function drawTopDownBelt(ctx, x, y, w, h, offset, moving) {
+  // Outer steel side-rails
+  ctx.fillStyle = '#161a22';
+  ctx.strokeStyle = '#363e4d';
+  ctx.lineWidth = 2;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeRect(x, y, w, h);
+
+  // Inner dark PVC conveyor belt surface
+  ctx.fillStyle = '#0f1217';
+  ctx.fillRect(x + 3, y + 5, w - 6, h - 10);
+
+  // Moving vertical belt cleats/slats (plan view!)
+  ctx.strokeStyle = moving ? 'rgba(96, 165, 250, 0.38)' : '#222733';
+  ctx.lineWidth = 1.5;
+  for (let bx = x + 10 + offset; bx < x + w - 8; bx += 26) {
+    ctx.beginPath();
+    ctx.moveTo(bx, y + 7);
+    ctx.lineTo(bx, y + h - 7);
+    ctx.stroke();
+  }
+
+  // Head & tail crowned pulleys
+  ctx.fillStyle = '#252b36';
+  ctx.fillRect(x + 2, y + 4, 6, h - 8);
+  ctx.fillRect(x + w - 8, y + 4, 6, h - 8);
+}
+
+function drawTopDownPhotoeye(ctx, px, label, blocked, powered, selected) {
+  // Emitter (top rail) & Reflector/Receiver (bottom rail)
+  ctx.fillStyle = '#1f242e';
+  ctx.strokeStyle = selected ? '#60a5fa' : (powered ? '#64748b' : '#ef4444');
+  ctx.lineWidth = 1.6;
+  ctx.fillRect(px - 6, 114, 12, 12);
+  ctx.strokeRect(px - 6, 114, 12, 12);
+  ctx.fillRect(px - 6, 194, 12, 12);
+  ctx.strokeRect(px - 6, 194, 12, 12);
+
+  if (powered) {
+    ctx.strokeStyle = blocked ? '#eab308' : 'rgba(239, 68, 68, 0.45)';
+    ctx.lineWidth = blocked ? 2.2 : 1.3;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(px, 126);
+    ctx.lineTo(px, blocked ? 156 : 194);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  ctx.fillStyle = !powered ? '#ef4444' : (blocked ? '#eab308' : '#8b95a5');
+  ctx.font = 'bold 9.5px Consolas, monospace';
+  ctx.fillText(label, px - 14, 109);
+}
+
+function drawDriveHousing(ctx, x, y, w, h, title, sub, statusCol, selected) {
+  // Drive shaft stub into bottom conveyor pulley
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(x + 22, y - 14, 8, 14);
+
+  ctx.fillStyle = '#161a22';
+  ctx.strokeStyle = selected ? '#60a5fa' : '#323946';
+  ctx.lineWidth = selected ? 2 : 1.5;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  // Status LED dot
+  ctx.fillStyle = statusCol;
+  ctx.beginPath();
+  ctx.arc(x + 11, y + 14, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#d1d5db';
+  ctx.font = 'bold 10px Consolas, monospace';
+  ctx.fillText(title, x + 20, y + 17);
+
+  ctx.fillStyle = statusCol;
+  ctx.font = '9.5px Consolas, monospace';
+  ctx.fillText(sub, x + 20, y + 32);
+}
+
+function drawModuleBox(ctx, x, y, w, h, title, sub, statusCol, selected) {
+  ctx.fillStyle = '#151922';
+  ctx.strokeStyle = selected ? '#60a5fa' : '#2c3340';
+  ctx.lineWidth = selected ? 2 : 1.4;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 5);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = statusCol;
+  ctx.beginPath();
+  ctx.arc(x + 11, y + 15, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#d1d5db';
+  ctx.font = 'bold 9.5px Consolas, monospace';
+  ctx.fillText(title, x + 20, y + 18);
+
+  ctx.fillStyle = statusCol;
+  ctx.font = '9px Consolas, monospace';
+  ctx.fillText(sub, x + 12, y + 34);
 }

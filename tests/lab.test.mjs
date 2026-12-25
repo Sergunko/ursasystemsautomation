@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createSimulationStore, stepSimulation } from '../lab/js/core/store.js';
-import { buildCrossReference, createDefaultProgram, evalProgram } from '../lab/js/core/ladder.js';
+import { buildCrossReference } from '../lab/js/core/ladder.js';
 import { evaluateNetwork, runPing, assignBootpIp } from '../lab/js/core/network.js';
 import { probeTestPoint } from '../lab/js/core/electrical.js';
 import { MISSIONS } from '../lab/js/missions/missions.js';
@@ -25,13 +25,31 @@ test('Ladder cross-reference detects duplicate OTE double-coil and mixed OTE+OTL
   assert.equal(xref.Alarm_Bit.hasMixedLatch, true);
 });
 
-test('Mission 1 (Seal-In & NC Stop XIC Trap): fails initially, passes when fixed', () => {
+test('Exercise 01 (End-to-End Cell Commissioning: Hardware -> EtherNet/IP -> Run)', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m0_commission');
+  m.setup(sim);
+  stepSimulation(sim, 20);
+  assert.equal(m.grade(sim).passed, false);
+
+  // 1. Wire 24VDC sensors & close Local Motor Disconnect
+  sim.elec.sensors24VWired = true;
+  sim.elec.localDisconnectClosed = true;
+  // 2. Set VFD_2 IP on 192.168.1.x subnet & plug in Remote I/O cable
+  sim.net.devices.vfd2.ip = '192.168.1.30';
+  sim.net.devices.rio.cableConnected = true;
+  // 3. Press PB_START and run > 2s
+  sim.ui.pbStartHoldMs = 350;
+  for (let i = 0; i < 160; i++) stepSimulation(sim, 20);
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Exercise 02 (Seal-In & NC Stop XIC Trap): fails initially, passes when fixed', () => {
   const sim = createSimulationStore();
   const m = getMission('m1_sealin');
   m.setup(sim);
   assert.equal(m.grade(sim).passed, false);
 
-  // Fix Rung 0 XIO -> XIC and add seal-in branch on Rung 1
   sim.rungs[0].nodes[1].type = 'XIC';
   sim.rungs[1].nodes[1] = {
     type: 'BRANCH',
@@ -43,13 +61,27 @@ test('Mission 1 (Seal-In & NC Stop XIC Trap): fails initially, passes when fixed
   assert.equal(m.grade(sim).passed, true);
 });
 
-test('Mission 2 (Industrial Networking): subnet mismatch fails, fix + ping + online passes', () => {
+test('Exercise 03 (Program Sorter Divert Arm PE_02 -> Divert_Sol_Cmd)', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m_divert');
+  m.setup(sim);
+  assert.equal(m.grade(sim).passed, false);
+
+  sim.rungs[3].nodes.push({ type: 'XIC', tag: 'PE_02_Blocked' });
+  sim.rungs[3].nodes.push({ type: 'OTE', tag: 'Divert_Sol_Cmd' });
+
+  // Run cell until at least 1 parcel diverts into Chute A
+  for (let i = 0; i < 350; i++) stepSimulation(sim, 20);
+  assert.ok(sim.conv.divertedCount >= 1);
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Exercise 04 (EtherNet/IP Networking): subnet mismatch fails, fix + ping + online passes', () => {
   const sim = createSimulationStore();
   const m = getMission('m2_network');
   m.setup(sim);
   assert.equal(m.grade(sim).passed, false);
 
-  // Plug in laptop, fix IP, ping PLC, go online
   sim.net.laptop.cableConnected = true;
   sim.net.laptop.ip = '192.168.1.99';
   const ping = runPing(sim.net, '192.168.1.10');
@@ -57,39 +89,36 @@ test('Mission 2 (Industrial Networking): subnet mismatch fails, fix + ping + onl
   sim.net.onlineToPlc = true;
   assert.equal(m.grade(sim).passed, true);
 
-  // BootP assignment test
-  sim.net.devices.vfd.bootpEnabled = true;
-  assert.equal(evaluateNetwork(sim.net).vfdCommOk, false);
-  assert.equal(assignBootpIp(sim.net, 'vfd', '192.168.1.30', true).ok, true);
-  assert.equal(evaluateNetwork(sim.net).vfdCommOk, true);
+  // BootP assignment test on VFD_2
+  sim.net.devices.vfd2.bootpEnabled = true;
+  assert.equal(evaluateNetwork(sim.net).vfd2CommOk, false);
+  assert.equal(assignBootpIp(sim.net, 'vfd2', '192.168.1.30', true).ok, true);
+  assert.equal(evaluateNetwork(sim.net).vfd2CommOk, true);
 });
 
-test('Mission 3 (VFD 60Hz Open Disconnect): clamp 0A -> stop VFD -> close disc -> run passes', () => {
+test('Exercise 05 (VFD 60Hz Open Disconnect): clamp 0A -> stop VFD -> close disc -> run passes', () => {
   const sim = createSimulationStore();
   const m = getMission('m3_vfd60hz');
   m.setup(sim);
   stepSimulation(sim, 20);
   assert.equal(m.grade(sim).passed, false);
 
-  // Clamp 0A while running
   sim.elec.activeTool = 'CLAMP';
   probeTestPoint(sim, 'VFD_OUT_T1T2');
   assert.equal(sim.elec.audit.clampedZeroAmps, true);
 
-  // Stop drive cleanly to 0 Hz before closing disconnect
   sim.ui.pbStopPressed = true;
   for (let i = 0; i < 150; i++) stepSimulation(sim, 20);
   sim.ui.pbStopPressed = false;
   assert.equal(sim.vfd.actualHz, 0);
 
-  // Close local disconnect and restart for >2s
   sim.elec.localDisconnectClosed = true;
   sim.ui.pbStartHoldMs = 300;
   for (let i = 0; i < 160; i++) stepSimulation(sim, 20);
   assert.equal(m.grade(sim).passed, true);
 });
 
-test('Mission 4 (Dual-Channel E-Stop Discrepancy): probe CH1+CH2 -> repair -> reset -> start passes', () => {
+test('Exercise 06 (Dual-Channel E-Stop Discrepancy): probe CH1+CH2 -> repair -> reset -> start passes', () => {
   const sim = createSimulationStore();
   const m = getMission('m4_discrepancy');
   m.setup(sim);
@@ -107,7 +136,7 @@ test('Mission 4 (Dual-Channel E-Stop Discrepancy): probe CH1+CH2 -> repair -> re
   assert.equal(m.grade(sim).passed, true);
 });
 
-test('Mission 5 (4s TON Jam Stop): fails without TON, passes when built properly', () => {
+test('Exercise 07 (4s TON Jam Stop): fails without TON, passes when built properly', () => {
   const sim = createSimulationStore();
   const m = getMission('m5_jamtimer');
   m.setup(sim);
@@ -118,8 +147,7 @@ test('Mission 5 (4s TON Jam Stop): fails without TON, passes when built properly
   assert.equal(m.grade(sim).passed, true);
 });
 
-test('Mission 6 (Safe Motor IR Test): connected VFD fries IGBTs; full LOTO + Live-Dead-Live + Isolate passes', () => {
-  // Fail path: IR test while still connected to VFD -> fries IGBTs!
+test('Exercise 08 (Safe Motor IR Test): connected VFD fries IGBTs; full LOTO + Live-Dead-Live + Isolate passes', () => {
   const simBad = createSimulationStore();
   const m = getMission('m6_irtest');
   m.setup(simBad);
@@ -129,12 +157,11 @@ test('Mission 6 (Safe Motor IR Test): connected VFD fries IGBTs; full LOTO + Liv
   assert.equal(simBad.elec.vfdIgbtFried, true);
   assert.equal(m.grade(simBad).passed, false);
 
-  // Pass path: Stop -> Main Disc Open -> LOTO -> Live-Dead-Live + DC Bus -> Unhook Motor Leads -> IR Test
   const simOk = createSimulationStore();
   m.setup(simOk);
   simOk.elec.mainDisconnectClosed = false;
   simOk.elec.lotoApplied = true;
-  for (let i = 0; i < 180; i++) stepSimulation(simOk, 20); // Discharge DC Bus to 0V
+  for (let i = 0; i < 180; i++) stepSimulation(simOk, 20);
 
   simOk.elec.activeTool = 'MULTIMETER';
   probeTestPoint(simOk, 'PROVING_UNIT');
@@ -149,7 +176,7 @@ test('Mission 6 (Safe Motor IR Test): connected VFD fries IGBTs; full LOTO + Liv
   assert.equal(m.grade(simOk).passed, true);
 });
 
-test('Mission 7 (4-20mA Live-Zero Broken Loop): clamp 0mA -> repair wire passes', () => {
+test('Exercise 09 (4-20mA Live-Zero Broken Loop): clamp 0mA -> repair wire passes', () => {
   const sim = createSimulationStore();
   const m = getMission('m7_analog420');
   m.setup(sim);
