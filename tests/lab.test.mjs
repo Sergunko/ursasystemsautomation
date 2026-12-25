@@ -1,0 +1,166 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { createSimulationStore, stepSimulation } from '../lab/js/core/store.js';
+import { buildCrossReference, createDefaultProgram, evalProgram } from '../lab/js/core/ladder.js';
+import { evaluateNetwork, runPing, assignBootpIp } from '../lab/js/core/network.js';
+import { probeTestPoint } from '../lab/js/core/electrical.js';
+import { MISSIONS } from '../lab/js/missions/missions.js';
+
+function getMission(id) {
+  return MISSIONS.find(m => m.id === id);
+}
+
+test('Ladder cross-reference detects duplicate OTE double-coil and mixed OTE+OTL', () => {
+  const rungs = [
+    { id: 'r0', nodes: [{ type: 'XIC', tag: 'A' }, { type: 'OTE', tag: 'Motor_Out' }] },
+    { id: 'r1', nodes: [{ type: 'XIC', tag: 'B' }, { type: 'OTE', tag: 'Motor_Out' }] },
+    { id: 'r2', nodes: [{ type: 'XIC', tag: 'C' }, { type: 'OTL', tag: 'Alarm_Bit' }] },
+    { id: 'r3', nodes: [{ type: 'XIC', tag: 'D' }, { type: 'OTE', tag: 'Alarm_Bit' }] },
+  ];
+  const xref = buildCrossReference(rungs);
+  assert.equal(xref.Motor_Out.hasDoubleCoil, true);
+  assert.equal(xref.Motor_Out.hasMixedLatch, false);
+  assert.equal(xref.Alarm_Bit.hasDoubleCoil, false);
+  assert.equal(xref.Alarm_Bit.hasMixedLatch, true);
+});
+
+test('Mission 1 (Seal-In & NC Stop XIC Trap): fails initially, passes when fixed', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m1_sealin');
+  m.setup(sim);
+  assert.equal(m.grade(sim).passed, false);
+
+  // Fix Rung 0 XIO -> XIC and add seal-in branch on Rung 1
+  sim.rungs[0].nodes[1].type = 'XIC';
+  sim.rungs[1].nodes[1] = {
+    type: 'BRANCH',
+    legs: [
+      [{ type: 'XIC', tag: 'PB_Start_NO' }],
+      [{ type: 'XIC', tag: 'Conv_Run_Cmd' }],
+    ],
+  };
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Mission 2 (Industrial Networking): subnet mismatch fails, fix + ping + online passes', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m2_network');
+  m.setup(sim);
+  assert.equal(m.grade(sim).passed, false);
+
+  // Plug in laptop, fix IP, ping PLC, go online
+  sim.net.laptop.cableConnected = true;
+  sim.net.laptop.ip = '192.168.1.99';
+  const ping = runPing(sim.net, '192.168.1.10');
+  assert.equal(ping.ok, true);
+  sim.net.onlineToPlc = true;
+  assert.equal(m.grade(sim).passed, true);
+
+  // BootP assignment test
+  sim.net.devices.vfd.bootpEnabled = true;
+  assert.equal(evaluateNetwork(sim.net).vfdCommOk, false);
+  assert.equal(assignBootpIp(sim.net, 'vfd', '192.168.1.30', true).ok, true);
+  assert.equal(evaluateNetwork(sim.net).vfdCommOk, true);
+});
+
+test('Mission 3 (VFD 60Hz Open Disconnect): clamp 0A -> stop VFD -> close disc -> run passes', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m3_vfd60hz');
+  m.setup(sim);
+  stepSimulation(sim, 20);
+  assert.equal(m.grade(sim).passed, false);
+
+  // Clamp 0A while running
+  sim.elec.activeTool = 'CLAMP';
+  probeTestPoint(sim, 'VFD_OUT_T1T2');
+  assert.equal(sim.elec.audit.clampedZeroAmps, true);
+
+  // Stop drive cleanly to 0 Hz before closing disconnect
+  sim.ui.pbStopPressed = true;
+  for (let i = 0; i < 150; i++) stepSimulation(sim, 20);
+  sim.ui.pbStopPressed = false;
+  assert.equal(sim.vfd.actualHz, 0);
+
+  // Close local disconnect and restart for >2s
+  sim.elec.localDisconnectClosed = true;
+  sim.ui.pbStartHoldMs = 300;
+  for (let i = 0; i < 160; i++) stepSimulation(sim, 20);
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Mission 4 (Dual-Channel E-Stop Discrepancy): probe CH1+CH2 -> repair -> reset -> start passes', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m4_discrepancy');
+  m.setup(sim);
+  stepSimulation(sim, 20);
+  assert.equal(m.grade(sim).passed, false);
+
+  sim.elec.activeTool = 'MULTIMETER';
+  probeTestPoint(sim, 'ESTOP_CH1');
+  probeTestPoint(sim, 'ESTOP_CH2');
+  sim.elec.ch1WireBroken = false;
+  sim.elec.safetyRelayLatched = true;
+  sim.elec.discrepancyFault = false;
+  sim.ui.pbStartHoldMs = 300;
+  for (let i = 0; i < 100; i++) stepSimulation(sim, 20);
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Mission 5 (4s TON Jam Stop): fails without TON, passes when built properly', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m5_jamtimer');
+  m.setup(sim);
+  assert.equal(m.grade(sim).passed, false);
+
+  sim.rungs[2].nodes.push({ type: 'XIC', tag: 'PE_01_Blocked' });
+  sim.rungs[2].nodes.push({ type: 'TON', tag: 'Jam_Timer', preset: 4000 });
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Mission 6 (Safe Motor IR Test): connected VFD fries IGBTs; full LOTO + Live-Dead-Live + Isolate passes', () => {
+  // Fail path: IR test while still connected to VFD -> fries IGBTs!
+  const simBad = createSimulationStore();
+  const m = getMission('m6_irtest');
+  m.setup(simBad);
+  simBad.elec.mainDisconnectClosed = false;
+  simBad.elec.activeTool = 'IR_TESTER';
+  probeTestPoint(simBad, 'MOTOR_BOX_T1T2');
+  assert.equal(simBad.elec.vfdIgbtFried, true);
+  assert.equal(m.grade(simBad).passed, false);
+
+  // Pass path: Stop -> Main Disc Open -> LOTO -> Live-Dead-Live + DC Bus -> Unhook Motor Leads -> IR Test
+  const simOk = createSimulationStore();
+  m.setup(simOk);
+  simOk.elec.mainDisconnectClosed = false;
+  simOk.elec.lotoApplied = true;
+  for (let i = 0; i < 180; i++) stepSimulation(simOk, 20); // Discharge DC Bus to 0V
+
+  simOk.elec.activeTool = 'MULTIMETER';
+  probeTestPoint(simOk, 'PROVING_UNIT');
+  probeTestPoint(simOk, 'MAIN_480V');
+  probeTestPoint(simOk, 'DC_BUS');
+  probeTestPoint(simOk, 'PROVING_UNIT');
+
+  simOk.elec.motorLeadsConnectedToVfd = false;
+  simOk.elec.activeTool = 'IR_TESTER';
+  probeTestPoint(simOk, 'MOTOR_BOX_T1T2');
+  assert.equal(simOk.elec.vfdIgbtFried, false);
+  assert.equal(m.grade(simOk).passed, true);
+});
+
+test('Mission 7 (4-20mA Live-Zero Broken Loop): clamp 0mA -> repair wire passes', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m7_analog420');
+  m.setup(sim);
+  stepSimulation(sim, 20);
+  assert.equal(sim.plc.bools.AI_Underrange, true);
+  assert.equal(m.grade(sim).passed, false);
+
+  sim.elec.activeTool = 'CLAMP';
+  probeTestPoint(sim, 'ANALOG_LOOP');
+  sim.elec.analogWireBroken = false;
+  stepSimulation(sim, 20);
+  assert.equal(sim.plc.bools.AI_Underrange, false);
+  assert.equal(m.grade(sim).passed, true);
+});

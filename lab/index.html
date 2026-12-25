@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UrsaLadder Lab — 3-Layer Industrial Controls, Networking &amp; PLC Simulator</title>
+  <meta name="description" content="Free browser-based 3-layer industrial controls simulator: Physical electrical workbench with Multimeter, Clamp & IR Tester, Industrial Ethernet networking lab, and editable North-American Ladder Logic IDE." />
+  <link rel="stylesheet" href="./css/lab.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-row">
+      <a href="../" class="brand-row" title="Back to Ursa Systems Automation">
+        <svg width="36" height="36" viewBox="0 0 100 100" fill="none" aria-label="Ursa Systems Automation Emblem">
+          <rect width="100" height="100" rx="20" fill="#121824" stroke="#263248" stroke-width="2"/>
+          <path d="M22 30 L32 22 L40 28 L60 28 L68 22 L78 30 L74 44 L80 56 L68 74 L50 82 L32 74 L20 56 L26 44 Z" stroke="#F59E0B" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M34 45 L44 50 L50 66 L56 50 L66 45" stroke="#22D3EE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="38" cy="46" r="3.2" fill="#F59E0B"/><circle cx="62" cy="46" r="3.2" fill="#F59E0B"/><circle cx="50" cy="66" r="3.5" fill="#22D3EE"/>
+        </svg>
+        <div>
+          <div class="brand-name">URSALADDER LAB</div>
+          <div class="brand-sub mono">3-LAYER CONTROLS SIMULATOR</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="status-strip mono">
+      <div class="s-pill"><span class="dot g" id="stPlc"></span> <span id="stPlcTxt">PLC: ONLINE/RUN</span></div>
+      <div class="s-pill"><span class="dot g" id="stSafety"></span> <span id="stSafetyTxt">SAFETY: OK</span></div>
+      <div class="s-pill"><span class="dot g" id="stDrive"></span> <span id="stDriveTxt">DRIVE: 60.0 Hz</span></div>
+      <div class="s-pill"><span class="dot g" id="stNet"></span> <span id="stNetTxt">LINK: ONLINE</span></div>
+    </div>
+
+    <div class="top-actions">
+      <a class="btn btn-sm" href="../">← Main Site</a>
+      <a class="btn btn-amber btn-sm" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Subscribe @UrsaSys</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- MISSION SELECTOR & AUTO-GRADER -->
+    <section class="mission-bar">
+      <div class="mission-row">
+        <div class="mission-chips mono" id="missionChips"></div>
+        <div style="display:flex; gap:7px;">
+          <button class="btn btn-sm" id="btnRestartMission">↺ Restart Mission</button>
+          <button class="btn btn-green btn-sm" id="btnVerifyMission">✓ Verify / Grade Mission</button>
+        </div>
+      </div>
+      <div class="mission-brief" id="missionBrief">
+        <div id="missionText">Loading UrsaLadder Lab...</div>
+      </div>
+    </section>
+
+    <!-- 3-LAYER SWITCHER -->
+    <div class="layer-tabs mono">
+      <div class="tab-group">
+        <button class="l-tab active" data-view="split">⚡ Split Workbench (Plant + Ladder)</button>
+        <button class="l-tab" data-view="plant">1. Physical &amp; Meters Layer</button>
+        <button class="l-tab" data-view="network">2. Industrial Network Layer</button>
+        <button class="l-tab" data-view="ladder">3. Editable Ladder IDE</button>
+      </div>
+      <div style="font-size:0.74rem; color:var(--muted);">
+        10ms Scan Cycle • Cat-3 Dual-Channel Safety • Live Electrical Netlist
+      </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace split" id="workspace">
+      <!-- LAYER 1: PHYSICAL & ELECTRICAL WORKBENCH -->
+      <section class="panel" id="panelPlant">
+        <div class="panel-head mono">
+          <span>LAYER 1 // PHYSICAL WORKBENCH — URSADRIVE 500 + CAT-3 SAFETY + CONVEYOR</span>
+          <span id="plantAnalogLbl" style="color:var(--amber);">4-20mA: 10.72 mA</span>
+        </div>
+        <div class="panel-body">
+          <div class="plant-grid">
+            <!-- Left: Tools + VFD + Safety Relay -->
+            <div style="display:grid; gap:10px;">
+              <!-- Virtual Test Instruments -->
+              <div class="tool-dock mono">
+                <div style="font-size:0.7rem; color:var(--cyan); font-weight:800;">TEST INSTRUMENTS (CLICK A TOOL, THEN PROBE)</div>
+                <div class="tool-btns">
+                  <button class="tool-btn active" data-tool="HAND">✋ HAND</button>
+                  <button class="tool-btn" data-tool="MULTIMETER">📟 METER (V)</button>
+                  <button class="tool-btn" data-tool="CLAMP">🧲 CLAMP (A/mA)</button>
+                  <button class="tool-btn" data-tool="IR_TESTER">⚡ IR TESTER</button>
+                </div>
+                <div id="irVoltRow" style="display:none; justify-content:space-between; align-items:center; font-size:0.7rem; color:var(--amber);">
+                  <span>IR Test Voltage:</span>
+                  <div>
+                    <button class="btn btn-sm" id="ir500">500V DC</button>
+                    <button class="btn btn-sm" id="ir1000">1000V DC</button>
+                  </div>
+                </div>
+                <div class="meter-readout" id="meterReadout">
+                  <div class="mr-pt" id="mrPoint">TOOL: HAND</div>
+                  <div class="mr-val" id="mrVal">Select Multimeter, Clamp, or IR Tester to probe test points.</div>
+                </div>
+              </div>
+
+              <!-- UrsaDrive 500 VFD -->
+              <div class="vfd-mini mono">
+                <div style="display:flex; justify-content:space-between; font-size:0.68rem; color:var(--muted);">
+                  <span>URSADRIVE 500 (480VAC)</span>
+                  <span id="vfdFlt" style="color:var(--green); font-weight:800;">NO FAULT</span>
+                </div>
+                <div class="vfd-hz" id="vfdHz">0.0 Hz</div>
+                <div class="vfd-mgrid">
+                  <div><small>DC BUS</small><strong id="vfdBus" style="color:var(--cyan);">652 V</strong></div>
+                  <div><small>OUT VOLTS</small><strong id="vfdVac">0 V</strong></div>
+                  <div><small>OUT AMPS</small><strong id="vfdAmp">0.0 A</strong></div>
+                  <div><small>MOTOR RPM</small><strong id="vfdRpm">0</strong></div>
+                  <div><small>STO S1/S2</small><strong id="vfdSto" style="color:var(--green);">CLOSED</strong></div>
+                  <div><small>BOX CTU</small><strong id="vfdBox" style="color:var(--cyan);">0</strong></div>
+                </div>
+                <div style="display:grid; gap:3px; font-size:0.68rem; color:var(--muted);">
+                  <div style="display:flex; justify-content:space-between;"><span>SPEED REF</span><span id="hzRefLbl" style="color:var(--amber);">60.0 Hz</span></div>
+                  <input type="range" id="hzSlider" min="15" max="60" value="60" style="width:100%; accent-color:var(--amber);" />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                  <button class="btn btn-green btn-sm" id="btnStart">▶ PB_START</button>
+                  <button class="btn btn-red btn-sm" id="btnStop">■ PB_STOP (NC)</button>
+                </div>
+              </div>
+
+              <!-- Cat-3 Dual-Channel Safety Relay -->
+              <div class="safety-mini mono">
+                <div style="display:flex; justify-content:space-between; font-size:0.69rem; color:#facc15; font-weight:800;">
+                  <span>CAT-3 SAFETY RELAY</span>
+                  <span id="srStatus" style="color:var(--green);">K1/K2 ON</span>
+                </div>
+                <div class="ch-row">
+                  <div class="ch-badge"><span>CH1</span><strong id="ch1Lbl" style="color:var(--green);">24V</strong></div>
+                  <div class="ch-badge"><span>CH2</span><strong id="ch2Lbl" style="color:var(--green);">24V</strong></div>
+                </div>
+                <button class="estop-big mono" id="btnEstop">E-STOP (2× NC) — PUSH</button>
+                <button class="btn btn-sm mono" id="btnSafetyReset" style="width:100%;">↺ SAFETY RESET (S33-S34)</button>
+              </div>
+            </div>
+
+            <!-- Right: Animated Conveyor + Clickable Test Points + Field Switches -->
+            <div style="display:grid; gap:10px; align-content:start;">
+              <canvas id="plantCanvas" width="780" height="245"></canvas>
+
+              <div class="mono" style="font-size:0.7rem; color:var(--cyan); font-weight:800;">CLICKABLE ELECTRICAL TEST POINTS (USE SELECTED INSTRUMENT):</div>
+              <div class="probe-grid mono">
+                <button class="probe-pt" data-probe="PROVING_UNIT">240V Proving Unit<small>Live-Dead-Live Ref</small></button>
+                <button class="probe-pt" data-probe="MAIN_480V">Main Input L1-L2<small>480VAC Supply</small></button>
+                <button class="probe-pt" data-probe="DC_BUS">VFD DC Bus (+/-)<small>~650VDC Capacitors</small></button>
+                <button class="probe-pt" data-probe="VFD_OUT_T1T2">VFD Out T1-T2<small>LPF V / Clamp Amps</small></button>
+                <button class="probe-pt" data-probe="MOTOR_BOX_T1T2">Motor Box T1-T2<small>Volts / IR Test</small></button>
+                <button class="probe-pt" data-probe="ESTOP_CH1">Safety CH1 S11-12<small>24VDC E-Stop Ch1</small></button>
+                <button class="probe-pt" data-probe="ESTOP_CH2">Safety CH2 S21-22<small>24VDC E-Stop Ch2</small></button>
+                <button class="probe-pt" data-probe="ANALOG_LOOP">4-20mA Loop<small>Clamp mA / 24V</small></button>
+              </div>
+
+              <div class="mono" style="font-size:0.7rem; color:var(--amber); font-weight:800;">PHYSICAL SWITCHES, LOTO &amp; REPAIRS (HAND ACTIONS):</div>
+              <div class="action-row mono">
+                <button class="btn btn-sm" id="actMainDisc">Main 480V Disc: CLOSED</button>
+                <button class="btn btn-sm" id="actLoto">LOTO Lock: OFF</button>
+                <button class="btn btn-sm" id="actLocalDisc">Local Motor Disc: CLOSED</button>
+                <button class="btn btn-sm" id="actMotorLeads">Motor Leads on VFD: LANDED</button>
+                <button class="btn btn-sm" id="actRepairCh1" style="display:none;">🔧 Repair CH1 Wire</button>
+                <button class="btn btn-sm" id="actRepairAnalog" style="display:none;">🔧 Repair 4-20mA Wire</button>
+                <button class="btn btn-sm" id="actToggleJam">📦 Jam Box on PE_01</button>
+                <button class="btn btn-sm" id="actToggleBrake">🔒 Toggle Locked Brake</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LAYER 2: INDUSTRIAL NETWORKING LAYER -->
+      <section class="panel" id="panelNetwork" style="display:none;">
+        <div class="panel-head mono">
+          <span>LAYER 2 // INDUSTRIAL ETHERNET TOPOLOGY — SUBNETS, PING, ONLINE LINK &amp; BOOTP</span>
+          <span id="netSummaryLbl" style="color:var(--green);">ALL LINKS UP</span>
+        </div>
+        <div class="panel-body">
+          <div class="net-grid">
+            <div class="topo-box mono">
+              <div style="font-size:0.74rem; color:var(--amber); font-weight:800;">MANAGED INDUSTRIAL SWITCH (192.168.1.0/24 PLANT VLAN)</div>
+              <div class="net-nodes" id="netNodes"></div>
+              <div style="border-top:1px solid #1e293b; padding-top:10px; display:grid; gap:8px;">
+                <div style="font-size:0.72rem; color:var(--cyan); font-weight:800;">BOOTP / DHCP COMMISSIONING TOOL (FOR NEW DEVICES)</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                  <button class="btn btn-sm" id="btnTriggerBootp">Simulate New VFD (BootP Mode)</button>
+                  <input id="bootpIpInput" value="192.168.1.30" style="width:130px; background:#141d2c; border:1px solid #334155; color:#fff; padding:5px 8px; border-radius:6px;" />
+                  <button class="btn btn-green btn-sm" id="btnAssignBootp">Assign Static IP &amp; Disable BootP</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:grid; gap:12px; align-content:start;">
+              <div class="nic-form mono">
+                <div style="font-size:0.74rem; color:var(--cyan); font-weight:800;">ENGINEER LAPTOP — IPv4 ADAPTER SETTINGS</div>
+                <div class="field-row"><label>IPv4 Address</label><input id="nicIp" value="192.168.1.99" /></div>
+                <div class="field-row"><label>Subnet Mask</label><input id="nicMask" value="255.255.255.0" /></div>
+                <div class="field-row"><label>Default Gateway</label><input id="nicGw" value="192.168.1.1" placeholder="(Optional on same subnet)" /></div>
+                <div style="display:flex; flex-wrap:wrap; gap:7px; margin-top:4px;">
+                  <button class="btn btn-amber btn-sm" id="btnApplyNic">Apply Adapter IPv4</button>
+                  <button class="btn btn-green btn-sm" id="btnGoOnline">🔌 Go Online with UrsaPLC</button>
+                </div>
+              </div>
+
+              <div class="nic-form mono">
+                <div style="font-size:0.74rem; color:var(--amber); font-weight:800;">COMMAND PROMPT — PING DIAGNOSTICS</div>
+                <div style="display:flex; gap:6px;">
+                  <input id="pingTarget" value="192.168.1.10" style="flex:1; background:#141d2c; border:1px solid #334155; color:#fff; padding:6px 9px; border-radius:6px;" />
+                  <button class="btn btn-sm" id="btnPing">Run Ping</button>
+                </div>
+                <div class="ping-term" id="pingTerm"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LAYER 3: EDITABLE LADDER LOGIC IDE -->
+      <section class="panel" id="panelLadder">
+        <div class="panel-head mono">
+          <span>LAYER 3 // URSALADDER IDE — EDITABLE NORTH-AMERICAN LADDER LOGIC</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="btn btn-sm btn-green" id="btnPlcRun">▶ ONLINE / RUN</button>
+            <button class="btn btn-sm" id="btnPlcEdit">✎ PROGRAM / EDIT</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="ide-toolbar mono">
+            <div class="palette" id="idePalette">
+              <button class="pal-btn" data-add="XIC" title="Examine If Closed (NO Contact)">+ ] [ XIC</button>
+              <button class="pal-btn" data-add="XIO" title="Examine If Open (NC Contact)">+ ]/[ XIO</button>
+              <button class="pal-btn" data-add="OTE" title="Output Energize Coil">+ ( ) OTE</button>
+              <button class="pal-btn" data-add="OTL" title="Output Latch (Retentive)">+ (L) OTL</button>
+              <button class="pal-btn" data-add="OTU" title="Output Unlatch">+ (U) OTU</button>
+              <button class="pal-btn" data-add="TON" title="Timer On Delay">+ TON</button>
+              <button class="pal-btn" data-add="TOF" title="Timer Off Delay">+ TOF</button>
+              <button class="pal-btn" data-add="CTU" title="Count Up">+ CTU</button>
+              <button class="pal-btn" data-add="RES" title="Reset Timer/Counter">+ RES</button>
+              <button class="pal-btn" data-add="BRANCH" title="Parallel OR Branch">+ BRANCH</button>
+              <button class="pal-btn" id="btnAddRung" style="color:var(--cyan);">+ New Rung</button>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm" data-idetab="rungs" id="tabBtnRungs" style="border-color:var(--cyan); color:var(--cyan);">Main Rungs</button>
+              <button class="btn btn-sm" data-idetab="tags" id="tabBtnTags">Tags &amp; Cross-Ref</button>
+            </div>
+          </div>
+
+          <!-- Selected Instruction Property Bar (visible in EDIT mode) -->
+          <div class="prop-bar mono" id="propBar" style="display:none;"></div>
+
+          <!-- Ladder Rungs Canvas -->
+          <div class="ladder-canvas mono" id="ladderCanvas"></div>
+
+          <!-- Tags & Cross-Reference View -->
+          <div class="ladder-canvas mono" id="xrefView" style="display:none;"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="lab-footer mono">
+    <div>URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" style="color:var(--amber);">@UrsaSys</a> • <a href="mailto:sl@ursasystemsautomation.com" style="color:var(--cyan);">sl@ursasystemsautomation.com</a></div>
+    <div>Independent educational simulator; not affiliated with or endorsed by any manufacturer. Third-party marks belong to their owners. Not for design, safety validation, or live-equipment procedures.</div>
+  </footer>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

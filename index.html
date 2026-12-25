@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ursa Systems Automation (@UrsaSys) — Real Plant-Floor Controls. No Fluff.</title>
-  <meta name="description" content="Industrial automation, interactive Allen-Bradley Studio 5000-style Ladder Logic & PowerFlex VFD Conveyor Simulator with dual-channel safety relay, controls interview prep, and hands-on tool & MOPA laser reviews." />
+  <meta name="description" content="Industrial automation, interactive 3-layer North-American Ladder Logic & VFD Conveyor Simulator (UrsaLadder Lab) with dual-channel safety relay, controls interview prep, and hands-on tool & MOPA laser reviews." />
   <style>
     :root {
       --bg: #0b0f16;
@@ -98,7 +98,7 @@
     .sec-sub { color: var(--muted); max-width: 720px; font-size: 0.96rem; }
 
     /* ============================================================
-       INTERACTIVE CONTROLS WORKBENCH (VFD + DUAL SAFETY + STUDIO 5000)
+       INTERACTIVE CONTROLS WORKBENCH (VFD + DUAL SAFETY + LADDER)
        ============================================================ */
     .lab-shell {
       background: linear-gradient(180deg, #131b29, #0c111b);
@@ -122,7 +122,7 @@
 
     .lab-top-grid { display: grid; grid-template-columns: 325px 1fr; gap: 18px; align-items: stretch; }
 
-    /* Left Panel: PowerFlex 525 VFD + Dual-Channel Safety Relay */
+    /* Left Panel: UrsaDrive 500 VFD + Dual-Channel Safety Relay */
     .hw-stack { display: flex; flex-direction: column; gap: 14px; }
     .vfd-unit {
       background: #0a0f18; border: 2px solid #2a364c; border-radius: 14px; padding: 15px;
@@ -215,7 +215,7 @@
     .diag-banner strong { color: var(--amber); }
 
     /* ============================================================
-       STUDIO 5000 LOGIX DESIGNER LIVE LADDER LOGIC PANEL
+       NORTH-AMERICAN STYLE LIVE LADDER LOGIC PANEL
        ============================================================ */
     .studio-wrap {
       margin-top: 18px;
@@ -302,7 +302,7 @@
     .branch.on { border-color: var(--green); }
     .branch-row { display: flex; align-items: center; padding: 3px 0; }
 
-    /* Studio 5000 Instruction Block (TON / CTU) */
+    /* Ladder Instruction Block (TON / CTU) */
     .fb-box {
       background: #111824; border: 2px solid #475569; border-radius: 6px;
       min-width: 195px; font-size: 0.69rem; overflow: hidden;
@@ -402,7 +402,8 @@
         </div>
       </a>
       <nav class="nav-links">
-        <a href="#simulator">Studio 5000 + VFD Lab</a>
+        <a href="./lab/" style="color:var(--cyan); font-weight:700;">⚡ Full 3-Layer Lab</a>
+        <a href="#simulator">Quick Sim</a>
         <a href="#shorts">Shorts</a>
         <a href="#interview-prep">Interview Prep</a>
         <a href="#partners">Brand Reviews</a>
@@ -421,16 +422,16 @@
           <div class="pill mono"><span class="dot"></span> Plant-Floor Controls • U.S.A.</div>
           <h1>Real Industrial Controls.<br /><span class="amber">Zero Textbook</span> <span class="cyan">Fluff.</span></h1>
           <p class="hero-desc">
-            Built by a working senior automation &amp; controls engineer for maintenance technicians, electricians, and aspiring controls engineers. Accurate Allen-Bradley ladder logic, dual-channel safety, VFD troubleshooting, drive-and-listen interview prep, and real shop-floor tool &amp; MOPA laser reviews.
+            Built by a working senior automation &amp; controls engineer for maintenance technicians, electricians, and aspiring controls engineers. Hands-on North-American ladder logic, dual-channel safety, VFD troubleshooting, drive-and-listen interview prep, and real shop-floor tool &amp; MOPA laser reviews.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#simulator">Launch Studio 5000 + VFD Lab</a>
+            <a class="btn btn-primary" href="./lab/">⚡ Open Full 3-Layer UrsaLadder Lab (7 Missions)</a>
             <a class="btn btn-outline" href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">Watch @UrsaSys on YouTube</a>
           </div>
           <div class="hero-stats">
             <div>
-              <div class="stat-val mono">Allen-Bradley / CODESYS</div>
-              <div class="stat-lbl">Studio 5000 • PowerFlex • Safety Relays</div>
+              <div class="stat-val mono">PLCs &amp; VFDs</div>
+              <div class="stat-lbl">Ladder IDE • Drives • Safety Relays</div>
             </div>
             <div>
               <div class="stat-val mono">Drive &amp; Listen</div>
@@ -446,43 +447,46 @@
         <div class="card" style="background:linear-gradient(160deg,#151e2e,#0d131f); border-color:rgba(245,158,11,0.35);">
           <div>
             <span class="badge badge-amber mono">LIVE ON YOUTUBE • @UrsaSys</span>
-            <h3 style="font-size:1.25rem;">Real Engineering—Not Over-Simplified</h3>
-            <p style="margin-bottom:14px;">Below you can test a live <strong>Dual-Channel Cat-3 Safety Relay (CH1 + CH2 + Reset)</strong>, a <strong>PowerFlex-style VFD (480VAC → 650VDC Bus → IGBTs)</strong>, and live <strong>Studio 5000 Ladder Logic</strong>—all wired together in real time.</p>
+            <h3 style="font-size:1.25rem;">NEW: Full 3-Layer UrsaLadder Lab</h3>
+            <p style="margin-bottom:14px;">Test a live <strong>Dual-Channel Cat-3 Safety Relay (CH1 + CH2 + Reset)</strong>, virtual <strong>Multimeter / Clamp / IR Tester + LOTO</strong>, an <strong>Industrial Ethernet Subnet/Ping/BootP Lab</strong>, and a fully <strong>Editable Ladder IDE</strong> with 7 graded missions!</p>
             <div style="display:grid; gap:8px; font-size:0.85rem;">
               <div style="padding:8px 11px; background:#0a0f18; border:1px solid var(--border); border-radius:9px;">
-                <strong style="color:var(--green);">Dual-Channel Safety:</strong> Break 1 channel → Discrepancy Fault + STO drop!
+                <strong style="color:var(--green);">Layer 1 — Physical + Meters:</strong> Probe 480VAC, DC Bus, Clamp Amps, LOTO &amp; Safe IR Testing!
               </div>
               <div style="padding:8px 11px; background:#0a0f18; border:1px solid var(--border); border-radius:9px;">
-                <strong style="color:var(--amber);">Live Studio 5000 Rungs:</strong> Click <code>PB_Stop_NC</code> to test the XIC vs XIO trap!
+                <strong style="color:var(--amber);">Layer 2 — Industrial Network:</strong> Fix Laptop IP/Subnet, Ping UrsaPLC, BootP &amp; Go Online!
               </div>
               <div style="padding:8px 11px; background:#0a0f18; border:1px solid var(--border); border-radius:9px;">
-                <strong style="color:var(--cyan);">TON Jam Timer:</strong> Jam a box on <code>PE_01</code> and watch <code>.ACC</code> hit 4,000 ms!
+                <strong style="color:var(--cyan);">Layer 3 — Editable Ladder IDE:</strong> Build Seal-Ins, TON Jam Timers &amp; Spot Double Coils!
               </div>
             </div>
           </div>
-          <a class="card-link mono" href="#simulator">JUMP INTO THE LIVE SIMULATOR ↓</a>
+          <a class="card-link mono" href="./lab/">LAUNCH FULL 3-LAYER URSALADDER LAB →</a>
         </div>
       </div>
     </section>
 
     <!-- ============================================================
-         INTERACTIVE STUDIO 5000 + DUAL-CHANNEL SAFETY + VFD LAB
+         INTERACTIVE DUAL-CHANNEL SAFETY + VFD + LADDER PREVIEW
          ============================================================ -->
     <section id="simulator">
       <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker mono">Interactive Allen-Bradley Style Controls Sandbox</div>
-          <h2>Studio 5000 Ladder Logic, Dual-Channel Safety &amp; VFD Conveyor Lab</h2>
-          <p class="sec-sub">Accurate industrial architecture: a <strong>dual-channel Category 3 safety relay</strong> drives hardwired <strong>Safe Torque Off (STO)</strong> to the VFD while sending a separate monitoring bit to the PLC. Inject faults below or click instructions directly in the ladder logic!</p>
+        <div class="sec-head" style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px;">
+          <div>
+            <div class="sec-kicker mono">Interactive Controls Quick Preview</div>
+            <h2>Live Dual-Channel Safety, VFD &amp; Ladder Preview</h2>
+            <p class="sec-sub">Try the live preview right here, or launch the full <strong>3-Layer UrsaLadder Lab</strong> with editable rungs, virtual Multimeter/Clamp/IR Tester, LOTO, and Industrial Ethernet subnet missions.</p>
+          </div>
+          <a class="btn btn-primary" href="./lab/">⚡ Open Full 3-Layer Lab →</a>
         </div>
 
         <div class="lab-shell">
           <div class="lab-topbar mono">
             <div class="lab-title">
-              <span>CONVEYOR_01 // COMPACTLOGIX + CAT-3 SAFETY RELAY + POWERFLEX 525 (480VAC)</span>
+              <span>CONVEYOR_01 // URSAPLC + CAT-3 SAFETY RELAY + URSADRIVE 500 (480VAC)</span>
             </div>
             <div class="lab-leds">
-              <div class="led-pill"><span class="led on-g" id="ledPlc"></span> PLC: REM RUN</div>
+              <div class="led-pill"><span class="led on-g" id="ledPlc"></span> PLC: ONLINE/RUN</div>
               <div class="led-pill"><span class="led on-g" id="ledSto"></span> VFD STO: OK</div>
               <div class="led-pill"><span class="led on-g" id="ledRun"></span> VFD RUN</div>
               <div class="led-pill"><span class="led" id="ledFault"></span> FAULT</div>
@@ -492,11 +496,11 @@
           <div class="lab-top-grid">
             <!-- LEFT COLUMN: VFD + DUAL-CHANNEL SAFETY RELAY -->
             <div class="hw-stack">
-              <!-- PowerFlex 525 VFD -->
+              <!-- UrsaDrive 500 VFD -->
               <div class="vfd-unit">
                 <div class="vfd-hdr mono">
-                  <span>POWERFLEX 525 • 480VAC 3Φ</span>
-                  <span style="color:var(--cyan);">P046=5 (E/IP) • P047=15</span>
+                  <span>URSADRIVE 500 • 480VAC 3Φ</span>
+                  <span style="color:var(--cyan);">CTRL: ETHERNET • 0–60Hz</span>
                 </div>
                 <div class="vfd-screen mono">
                   <div class="vfd-hz-row">
@@ -572,7 +576,7 @@
                 <div class="mono" style="font-size:0.73rem; color:var(--muted); margin-bottom:7px;">INJECT REAL PLANT-FLOOR FAULTS &amp; TESTS:</div>
                 <div class="fault-bar mono">
                   <button class="fault-btn" data-fault="open_disc">60Hz / 0 RPM (Open Disconnect)</button>
-                  <button class="fault-btn" data-fault="locked_brake">Locked Brake (High Amps → F007)</button>
+                  <button class="fault-btn" data-fault="locked_brake">Locked Brake (High Amps → OL-07)</button>
                   <button class="fault-btn" data-fault="ch1_snap">Snap E-Stop CH1 Only (Discrepancy!)</button>
                   <button class="fault-btn" data-fault="box_jam">Jam Box on PE_01 (TON 4s Trip)</button>
                   <button class="fault-btn" id="btnSwapXio">Trap: Flip NC Stop XIC ↔ XIO</button>
@@ -581,26 +585,26 @@
               </div>
 
               <div class="diag-banner" id="diagBanner">
-                <strong>SYSTEM READY:</strong> Dual-channel E-Stop (CH1 + CH2) healthy, Safety Relay K1/K2 energized (VFD STO closed), and Studio 5000 Ladder Logic in <strong>REMOTE RUN</strong>. Inject any fault above to watch the safety relay, VFD, and ladder rungs react live!
+                <strong>SYSTEM READY:</strong> Dual-channel E-Stop (CH1 + CH2) healthy, Safety Relay K1/K2 energized (VFD STO closed), and Ladder Logic in <strong>ONLINE/RUN</strong>. Inject any fault above—or open the <a href="./lab/" style="color:var(--cyan); text-decoration:underline;"><strong>Full 3-Layer Lab</strong></a> to edit rungs and probe with meters!
               </div>
             </div>
           </div>
 
-          <!-- STUDIO 5000 LOGIX DESIGNER LIVE LADDER VIEW -->
+          <!-- LIVE LADDER VIEW -->
           <div class="studio-wrap">
             <div class="studio-chrome mono">
               <div class="studio-tabs">
-                <button class="s-tab active" data-tab="ladder">MainRoutine — Ladder Diagram</button>
+                <button class="s-tab active" data-tab="ladder">Main — Ladder Diagram</button>
                 <button class="s-tab" data-tab="tags">Controller Tags (Monitor)</button>
               </div>
-              <div class="studio-mode"><span class="dot"></span> REMOTE RUN • SCAN: 2.4 ms • E/IP I/O OK</div>
+              <div class="studio-mode"><span class="dot"></span> ONLINE / RUN • SCAN: 2.4 ms • I/O OK</div>
             </div>
 
             <!-- TAB 1: LADDER LOGIC -->
             <div class="studio-body mono" id="tabLadder">
               <div class="studio-hint">
-                <span>MainTask → MainProgram → MainRoutine (Allen-Bradley Logix Style — Green = Logic TRUE / Energized)</span>
-                <span style="color:var(--amber);">Click <strong>PB_Stop_NC</strong> on Rung 0 to toggle XIC ↔ XIO trap!</span>
+                <span>MainTask → MainProgram → Main (North-American Ladder Style — Green = Logic TRUE / Energized)</span>
+                <span style="color:var(--amber);">Click <strong>PB_Stop_NC</strong> on Rung 0 to test XIC ↔ XIO (or <a href="./lab/" style="color:var(--cyan); text-decoration:underline;">edit all rungs in /lab/</a>)!</span>
               </div>
 
               <!-- RUNG 0: SAFETY & PERMISSIVES -->
@@ -773,10 +777,10 @@
                   <tr><td>PB_Start_NO</td><td>BOOL</td><td><span class="tag-val-pill" id="t_start">0</span></td><td>Local:1:I.Data.2 — Physical Normally Open Start PB (Momentary)</td></tr>
                   <tr><td>PE_01_Blocked</td><td>BOOL</td><td><span class="tag-val-pill" id="t_pe">0</span></td><td>Local:1:I.Data.3 — 3-Wire PNP Sourcing Photoeye → Sinking Input Card</td></tr>
                   <tr><td>Conv_Run_Cmd</td><td>BOOL</td><td><span class="tag-val-pill v1" id="t_run">1</span></td><td>Alias → Conv_VFD:O.Start (EtherNet/IP Output Assembly)</td></tr>
-                  <tr><td>Conv_VFD:I.OutputFreq</td><td>INT (×0.01)</td><td><span class="tag-val-pill va" id="t_hz">60.0 Hz</span></td><td>PowerFlex 525 Actual Frequency Feedback over EtherNet/IP</td></tr>
-                  <tr><td>Conv_VFD:I.OutputCurrent</td><td>REAL</td><td><span class="tag-val-pill va" id="t_amp">4.6 A</span></td><td>PowerFlex 525 Output Current Feedback (0A = Open, High = Locked)</td></tr>
+                  <tr><td>Conv_VFD:I.OutputFreq</td><td>INT (×0.01)</td><td><span class="tag-val-pill va" id="t_hz">60.0 Hz</span></td><td>UrsaDrive 500 Actual Frequency Feedback over Industrial Ethernet</td></tr>
+                  <tr><td>Conv_VFD:I.OutputCurrent</td><td>REAL</td><td><span class="tag-val-pill va" id="t_amp">4.6 A</span></td><td>UrsaDrive 500 Output Current Feedback (0A = Open, High = Locked)</td></tr>
                   <tr><td>Conv_VFD:I.DCBusVolts</td><td>INT</td><td><span class="tag-val-pill va" id="t_bus">652 VDC</span></td><td>Rectified 480VAC 3-Phase Bus (~1.35 × Line RMS; spikes on decel)</td></tr>
-                  <tr><td>VFD_Faulted</td><td>BOOL</td><td><span class="tag-val-pill" id="t_vflt">0</span></td><td>Conv_VFD:I.Faulted (Trips on F007 Motor Overload)</td></tr>
+                  <tr><td>VFD_Faulted</td><td>BOOL</td><td><span class="tag-val-pill" id="t_vflt">0</span></td><td>Conv_VFD:I.Faulted (Trips on OL-07 Motor Overload)</td></tr>
                   <tr><td>Jam_Timer.ACC / .DN</td><td>TIMER</td><td><span class="tag-val-pill" id="t_ton">0 ms (DN=0)</span></td><td>TON Preset 4000 ms — Stops conveyor on blocked photoeye jam</td></tr>
                   <tr><td>Box_Counter.ACC</td><td>COUNTER</td><td><span class="tag-val-pill v1" id="t_ctu">0</span></td><td>CTU Total Packages Counted by PE_01</td></tr>
                 </tbody>
@@ -947,13 +951,13 @@
         <div class="mono"><a href="mailto:sl@ursasystemsautomation.com" style="color:var(--cyan);">sl@ursasystemsautomation.com</a></div>
       </div>
       <p class="disclaimer">
-        Educational Content Disclaimer: All electrical, PLC, VFD, Megger, safety relay, and laser content is provided for educational and informational purposes. Always follow your facility’s official Lockout/Tagout (LOTO), NFPA 70E arc-flash PPE, laser safety (OD-rated eyewear &amp; fume extraction), and OEM procedures when working on industrial equipment.
+        Independent educational simulator and training platform; not affiliated with or endorsed by Rockwell Automation, Siemens, or any equipment manufacturer. Third-party trademarks mentioned in educational guides belong to their respective owners. Not for engineering design, safety validation, or live-equipment procedures—always follow your facility’s official Lockout/Tagout (LOTO), NFPA 70E arc-flash PPE, laser safety, and OEM procedures.
       </p>
     </div>
   </footer>
 
   <!-- ============================================================
-       STUDIO 5000 LADDER + DUAL-CHANNEL SAFETY + VFD SIMULATOR ENGINE
+       LADDER + DUAL-CHANNEL SAFETY + VFD SIMULATOR ENGINE
        ============================================================ -->
   <script>
     (function () {
@@ -1009,8 +1013,8 @@
 
         boxes: [
           { x: 95,  w: 72, h: 46, label: 'USA-01' },
-          { x: 320, w: 64, h: 40, label: 'PLC-5K' },
-          { x: 560, w: 78, h: 48, label: 'PF-525' }
+          { x: 320, w: 64, h: 40, label: 'URSA-2' },
+          { x: 560, w: 78, h: 48, label: 'CTRL-9' }
         ]
       };
 
@@ -1054,7 +1058,7 @@
         } else if (state.stopUseXIO) {
           setBanner('<strong>XIO TRAP TRIGGERED!</strong> Look at Rung 0: <code>PB_Stop_NC</code> is <strong>1</strong> at rest, so an <strong>XIO —]/ [—</strong> evaluates <strong>FALSE</strong>! Click <code>PB_Stop_NC</code> on Rung 0 to change it back to <strong>XIC —] [—</strong>.', true);
         } else {
-          setBanner('<strong>START PRESSED:</strong> Rung 1 sealed in <code>Conv_Run_Cmd = 1</code> via OTE → PowerFlex 525 ramping to ' + state.targetHz.toFixed(1) + ' Hz.', false);
+          setBanner('<strong>START PRESSED:</strong> Rung 1 sealed in <code>Conv_Run_Cmd = 1</code> via OTE → UrsaDrive 500 ramping to ' + state.targetHz.toFixed(1) + ' Hz.', false);
         }
       });
 
@@ -1141,7 +1145,7 @@
           if (f === 'open_disc') {
             setBanner('<strong>FAULT — OPEN LOCAL DISCONNECT:</strong> Look at Rung 1 (<code>Conv_Run_Cmd = 1</code>) and VFD (<strong>' + state.targetHz.toFixed(1) + ' Hz / NO FAULT</strong>), yet belt is stopped and <strong>OUT AMPS = 0.0 A</strong>! Open circuit downstream of VFD. <em>Spoiler: it’s not the PLC!</em>', true);
           } else if (f === 'locked_brake') {
-            setBanner('<strong>FAULT — LOCKED MOTOR BRAKE:</strong> VFD outputs 480VAC at ' + state.targetHz.toFixed(1) + ' Hz, belt is stalled, current spikes to <strong>19.2 A (Locked Rotor)</strong>! Watch the VFD trip <strong>F007 Motor Overload</strong> and drop Rung 0 in ~4 seconds!', true);
+            setBanner('<strong>FAULT — LOCKED MOTOR BRAKE:</strong> VFD outputs 480VAC at ' + state.targetHz.toFixed(1) + ' Hz, belt is stalled, current spikes to <strong>19.2 A (Locked Rotor)</strong>! Watch the VFD trip <strong>OL-07 Motor Overload</strong> and drop Rung 0 in ~4 seconds!', true);
           } else if (f === 'box_jam') {
             // Park a box squarely across PE_01
             state.boxes[0].x = PE_X - 36;
@@ -1167,7 +1171,7 @@
         $('btnEstop').classList.remove('tripped');
         $('btnEstop').textContent = 'E-STOP (2x NC) — PUSH TO TRIP';
         syncFaultBtns();
-        setBanner('<strong>ALL FAULTS CLEARED:</strong> Dual-channel safety healthy, VFD clear, Studio 5000 seal-in active, conveyor back in normal run.', false);
+        setBanner('<strong>ALL FAULTS CLEARED:</strong> Dual-channel safety healthy, VFD clear, Ladder seal-in active, conveyor back in normal run.', false);
       });
 
       function setOn(el, cond, cls = 'on') {
@@ -1189,7 +1193,7 @@
         }
         const safetyOk = state.safetyRelayLatched && ch1Ok && ch2Ok;
 
-        // 2. Evaluate Studio 5000 PLC Scan Cycle (Top-to-Bottom, Left-to-Right!)
+        // 2. Evaluate PLC Scan Cycle (Top-to-Bottom, Left-to-Right!)
         if (state.pbStartTimer > 0) state.pbStartTimer = Math.max(0, state.pbStartTimer - dt);
         const pbStartVal = state.pbStartTimer > 0;
         const pbStopNcVal = !state.pbStopPressed; // Physical NC = 1 at rest!
@@ -1259,7 +1263,7 @@
         }
         state.pePrev = state.peBlocked;
 
-        // VFD Electrical Readouts & F007 Overload Trip
+        // VFD Electrical Readouts & OL-07 Overload Trip
         let outVolts = Math.round((state.actualHz / 60) * 480);
         let amps = 0.0;
         let rpm = 0;
@@ -1273,8 +1277,8 @@
             state.overloadAccum += dt;
             if (state.overloadAccum >= 4.0 && !state.vfdFaulted) {
               state.vfdFaulted = true;
-              state.vfdFaultCode = 'F007 OL';
-              setBanner('<strong>VFD TRIPPED ON F007 (MOTOR OVERLOAD)!</strong> Sustained 19.2 A locked-rotor current tripped the drive → <code>VFD_Faulted = 1</code> opened Rung 0!', true);
+              state.vfdFaultCode = 'OL-07';
+              setBanner('<strong>VFD TRIPPED ON OL-07 (MOTOR OVERLOAD)!</strong> Sustained 19.2 A locked-rotor current tripped the drive → <code>VFD_Faulted = 1</code> opened Rung 0!', true);
             }
           } else {
             amps = 1.5 + (state.actualHz / 60) * 3.1 + Math.sin(now * 0.008) * 0.08;
@@ -1324,7 +1328,7 @@
         $('ledRun').className = 'led ' + (state.actualHz > 1 ? 'on-g' : '');
         $('ledFault').className = 'led ' + ((state.vfdFaulted || !safetyOk || state.jamDn) ? 'on-r' : (openDisc ? 'on-a' : ''));
 
-        // --- UPDATE STUDIO 5000 LADDER RUNG GREEN HIGHLIGHTING ---
+        // --- UPDATE LIVE LADDER RUNG GREEN HIGHLIGHTING ---
         // Rung 0
         setOn($('i_sr'), r0_sr);
         setOn($('w0_1'), r0_sr);
