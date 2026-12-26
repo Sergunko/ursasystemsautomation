@@ -1,5 +1,7 @@
 // UrsaLadder Workbench — Main Coordinator, 10 ms PLC Scan Loop & Exercise Runner
-import { createSimulationStore, stepSimulation } from './core/store.js';
+import { createSimulationStore, stepSimulation, hasActiveForces } from './core/store.js';
+import { cloneRungs } from './core/ladder.js';
+import { initTrendView } from './ui/trend-view.js';
 import { MISSIONS } from './missions/missions.js';
 import { initPlantView } from './ui/plant-view.js';
 import { initNetworkView } from './ui/network-view.js';
@@ -8,12 +10,39 @@ import { initLadderEditor } from './ui/ladder-editor.js';
 const $ = id => document.getElementById(id);
 const sim = createSimulationStore();
 
-let activeTab = 'ladder'; // 'ladder' | 'hardware' | 'network' | 'tags'
+let activeTab = 'ladder'; // 'ladder' | 'hardware' | 'network' | 'tags' | 'trend'
 let currentMission = MISSIONS[0];
+
+// Progress & edited programs persist across visits (storage may be blocked or corrupt)
+const STORAGE_KEY = 'ursaLadder_v1';
+let savedRungs = {};
+try {
+  const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  sim.mission.completed = { ...data?.completed };
+  savedRungs = { ...data?.savedRungs };
+} catch {
+  // start clean
+}
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ completed: sim.mission.completed, savedRungs }));
+  } catch {
+    // private mode / quota: keep running without persistence
+  }
+}
+
+function saveRungs() {
+  savedRungs[currentMission.id] = cloneRungs(sim.rungs);
+  persist();
+}
+
+const isRungList = rungs => Array.isArray(rungs) && rungs.length > 0 && rungs.every(r => Array.isArray(r?.nodes));
 
 const plantUI = initPlantView(sim, handleUserChange);
 const netUI = initNetworkView(sim, handleUserChange);
 const ladderUI = initLadderEditor(sim, handleUserChange);
+const trendUI = initTrendView(sim);
 
 // Switch Bottom Engineering Workbench Tab (Top-Down Cell stays visible above at all times!)
 function switchTab(tabId) {
@@ -25,6 +54,8 @@ function switchTab(tabId) {
   $('paneHardware').style.display = tabId === 'hardware' ? 'block' : 'none';
   $('paneNetwork').style.display = tabId === 'network' ? 'block' : 'none';
   $('paneTags').style.display = tabId === 'tags' ? 'block' : 'none';
+  $('paneTrend').style.display = tabId === 'trend' ? 'block' : 'none';
+  if (tabId === 'trend') trendUI.renderTrend();
 
   if (tabId === 'network') netUI.renderNetwork();
   if (tabId === 'ladder' || tabId === 'tags') ladderUI.renderLadder(true);
@@ -46,21 +77,35 @@ function renderMissionSelect() {
     if (m.id === currentMission.id) opt.selected = true;
     sel.appendChild(opt);
   }
+
+  const exercises = MISSIONS.filter(m => m.id !== 'free');
+  const doneCount = exercises.filter(m => sim.mission.completed[m.id]).length;
+  $('exProgress').textContent = `${doneCount} / ${exercises.length} Done`;
 }
+
+const nextMission = () => MISSIONS[MISSIONS.indexOf(currentMission) + 1];
 
 $('missionSelect').addEventListener('change', (ev) => {
   loadMission(ev.target.value);
 });
 
-function loadMission(id) {
+function loadMission(id, { fresh = false } = {}) {
   const m = MISSIONS.find(x => x.id === id) || MISSIONS[0];
   currentMission = m;
   sim.mission.activeId = m.id;
   m.setup(sim);
+  if (fresh) {
+    delete savedRungs[m.id];
+    persist();
+  } else if (isRungList(savedRungs[m.id])) {
+    sim.rungs = cloneRungs(savedRungs[m.id]);
+  }
 
   $('missionBrief').className = 'ex-brief';
   $('missionStageBadge').textContent = m.stage || 'EXERCISE';
   $('missionText').textContent = m.brief;
+  $('missionFeedback').style.display = 'none';
+  $('btnNextMission').style.display = 'none';
 
   // Open the most relevant workbench tab for the selected exercise
   if (m.id === 'm2_network') switchTab('network');
@@ -75,20 +120,50 @@ function loadMission(id) {
 
 function verifyMission() {
   const res = currentMission.grade(sim);
-  $('missionText').textContent = res.hint;
+  const fb = $('missionFeedback');
+  fb.textContent = res.hint;
+  fb.className = 'ex-feedback mono ' + (res.passed ? 'pass' : (currentMission.id === 'free' ? '' : 'fail'));
+  fb.style.display = 'block';
   if (res.passed) {
     sim.mission.completed[currentMission.id] = true;
-    $('missionBrief').className = 'ex-brief pass';
-  } else {
-    $('missionBrief').className = 'ex-brief' + (currentMission.id === 'free' ? '' : ' fail');
+    persist();
   }
+  $('btnNextMission').style.display = res.passed && nextMission() ? '' : 'none';
   renderMissionSelect();
 }
 
-$('btnRestartMission').addEventListener('click', () => loadMission(currentMission.id));
+$('btnRestartMission').addEventListener('click', () => loadMission(currentMission.id, { fresh: true }));
 $('btnVerifyMission').addEventListener('click', verifyMission);
+$('btnNextMission').addEventListener('click', () => {
+  const next = nextMission();
+  if (next) loadMission(next.id);
+});
+
+// Rung comment edits commit on blur without raising a change event
+$('ladderCanvas').addEventListener('focusout', saveRungs);
+
+// Scan Debugger
+function syncDebugUi() {
+  const { paused, scanCount } = sim.debug;
+  const pause = $('btnScanPause');
+  const label = paused ? '▶ Resume' : '⏸ Pause';
+  if (pause.textContent !== label) pause.textContent = label;
+  pause.classList.toggle('btn-amber', paused);
+  $('btnScanStep').disabled = !paused || sim.mode !== 'RUN';
+  $('scanCountLbl').textContent = `Scans: ${scanCount}`;
+}
+
+$('btnScanPause').addEventListener('click', () => {
+  sim.debug.paused = !sim.debug.paused;
+  sim.debug.singleStepPending = false;
+  syncDebugUi();
+});
+$('btnScanStep').addEventListener('click', () => {
+  sim.debug.singleStepPending = true;
+});
 
 function handleUserChange() {
+  saveRungs();
   ladderUI.renderLadder(true);
   if (activeTab === 'network') netUI.renderNetwork();
 }
@@ -105,6 +180,8 @@ function updateTopStatus(stepInfo) {
   $('stDriveTxt').textContent = vFault
     ? `SORTER: ${sim.elec.vfdIgbtFried ? 'IGBT FRIED' : sim.vfd.faultCode}`
     : `SORTER: ${sim.vfd.actualHz.toFixed(1)} Hz`;
+
+  $('stForces').style.display = hasActiveForces(sim) ? 'inline-flex' : 'none';
 
   const ns = stepInfo.netStatus;
   const okCount = [
@@ -139,6 +216,8 @@ function loop(now) {
     if (activeTab === 'ladder' || activeTab === 'tags') {
       ladderUI.renderLadder(false);
     }
+    if (activeTab === 'trend') trendUI.renderTrend();
+    syncDebugUi();
   }
   requestAnimationFrame(loop);
 }

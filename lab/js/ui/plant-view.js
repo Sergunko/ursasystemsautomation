@@ -251,18 +251,32 @@ export function initPlantView(sim, onStateChanged) {
 
   $('btnStart').addEventListener('click', () => {
     sim.ui.pbStartHoldMs = 450;
-    if (sim.plc.timers.Jam_Timer && sim.plc.timers.Jam_Timer.dn) {
-      sim.plc.timers.Jam_Timer.dn = false;
-      sim.plc.timers.Jam_Timer.acc = 0;
-    }
-    if (sim.vfd.faulted && !sim.elec.brakeLocked && !sim.elec.vfdIgbtFried) {
-      sim.vfd.faulted = false;
-      sim.vfd.faultCode = 'NONE';
-      sim.vfd.overloadAccumMs = 0;
-    }
   });
 
+  if ($('btnFaultReset')) {
+    $('btnFaultReset').addEventListener('click', () => {
+      const jamTimer = sim.plc.timers.Jam_Timer;
+      if (jamTimer && !sim.elec.boxJammedOnPe) {
+        jamTimer.dn = false;
+        jamTimer.acc = 0;
+      }
+      if (!sim.elec.brakeLocked && !sim.elec.vfdIgbtFried) {
+        sim.vfd.faulted = false;
+        sim.vfd.faultCode = 'NONE';
+        sim.vfd.overloadAccumMs = 0;
+      }
+      onStateChanged();
+    });
+  }
+
   $('btnStop').addEventListener('pointerdown', () => { sim.ui.pbStopPressed = true; });
+  $('btnStop').addEventListener('keydown', (e) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault(); // no page scroll while the button is held
+    sim.ui.pbStopPressed = true;
+  });
+  $('btnStop').addEventListener('keyup', () => { sim.ui.pbStopPressed = false; });
+  $('btnStop').addEventListener('blur', () => { sim.ui.pbStopPressed = false; });
   window.addEventListener('pointerup', () => { sim.ui.pbStopPressed = false; });
   window.addEventListener('pointercancel', () => { sim.ui.pbStopPressed = false; });
 

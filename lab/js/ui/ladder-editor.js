@@ -972,16 +972,74 @@ export function initLadderEditor(sim, onStateChanged) {
     onStateChanged();
   });
 
+  // I/O force table
+  const clearForcesBtn = document.createElement('button');
+  clearForcesBtn.type = 'button';
+  clearForcesBtn.className = 'btn btn-sm btn-amber';
+  clearForcesBtn.textContent = 'Clear All Forces';
+  clearForcesBtn.style.display = 'none';
+  clearForcesBtn.addEventListener('click', () => {
+    sim.plc.forces = {};
+    renderLadder(true);
+    onStateChanged();
+  });
+  $('xrefAddForm').insertBefore(clearForcesBtn, $('xrefAddMsg'));
+
+  // value: true / false forces the tag, null removes the force
+  function setForce(tag, value) {
+    if (!sim.plc.forces) sim.plc.forces = {};
+    if (value === null) delete sim.plc.forces[tag];
+    else {
+      sim.plc.forces[tag] = value;
+      sim.plc.bools[tag] = value;
+    }
+    renderLadder(true);
+    onStateChanged();
+  }
+
+  // The table is rebuilt periodically; hold it still while pressed so clicks are not swallowed
+  let xrefPressed = false;
+  $('xrefTable').addEventListener('pointerdown', () => { xrefPressed = true; });
+  const releaseXref = () => { setTimeout(() => { xrefPressed = false; }, 0); };
+  window.addEventListener('pointerup', releaseXref);
+  window.addEventListener('pointercancel', releaseXref);
+
+  function makeForceCell(tag, active) {
+    const td = document.createElement('td');
+    td.style.whiteSpace = 'nowrap';
+    const buttons = [
+      ['F1', 'Force ON', true, active === true ? ' force-on' : ''],
+      ['F0', 'Force OFF', false, active === false ? ' force-off' : ''],
+      ['Clr', 'Clear force', null, ''],
+    ];
+    for (const [label, title, value, cls] of buttons) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'force-btn' + cls;
+      btn.textContent = label;
+      btn.title = title;
+      btn.setAttribute('aria-label', `${title}: ${tag}`);
+      btn.dataset.forceKey = `${tag}:${label}`;
+      btn.style.marginRight = '4px';
+      btn.addEventListener('click', () => setForce(tag, value));
+      td.appendChild(btn);
+    }
+    return td;
+  }
+
   function renderXref() {
     const view = $('xrefTable');
     if (!view) return;
+    const forces = sim.plc.forces || {};
+    clearForcesBtn.style.display = Object.keys(forces).length > 0 ? '' : 'none';
+    const focusKey = view.contains(document.activeElement) ? document.activeElement.dataset.forceKey : null;
     view.innerHTML = '';
     const xref = buildCrossReference(sim.rungs);
 
     const tbl = document.createElement('table');
     tbl.className = 'xref-table';
     const thead = document.createElement('thead');
-    thead.innerHTML = '<tr><th>Controller Tag</th><th>Live Value</th><th>Rung Cross-Reference</th><th>Code Audit</th></tr>';
+    thead.innerHTML = '<tr><th>Controller Tag</th><th>Live Value</th><th>Force</th><th>Rung Cross-Reference</th><th>Code Audit</th></tr>';
     tbl.appendChild(thead);
 
     const tbody = document.createElement('tbody');
@@ -1002,6 +1060,9 @@ export function initLadderEditor(sim, onStateChanged) {
       tdName.style.fontWeight = '700';
 
       const tdVal = document.createElement('td');
+      // Timer/counter members (Jam_Timer.DN) are read from their structure, so they cannot be forced
+      const forceable = !isNumeric && !tag.includes('.') && !sim.plc.timers[tag] && !sim.plc.counters[tag];
+      const forced = forceable && Object.hasOwn(forces, tag) ? Boolean(forces[tag]) : null;
       if (sim.plc.timers[tag]) {
         const t = sim.plc.timers[tag];
         tdVal.textContent = `ACC=${Math.round(t.acc)} / ${t.preset} ms (DN=${t.dn ? 1 : 0})`;
@@ -1010,6 +1071,10 @@ export function initLadderEditor(sim, onStateChanged) {
         tdVal.textContent = `ACC=${c.acc} / ${c.preset} (DN=${c.dn ? 1 : 0})`;
       } else if (isNumeric) {
         tdVal.textContent = formatNum(getNumericTag(sim.plc, tag));
+      } else if (forced !== null) {
+        tdVal.textContent = forced ? 'FORCED 1' : 'FORCED 0';
+        tdVal.style.color = '#fde047';
+        tdVal.style.fontWeight = '700';
       } else {
         const b = getBoolTag(sim.plc, tag);
         tdVal.textContent = b ? '1 (TRUE)' : '0 (FALSE)';
@@ -1039,12 +1104,75 @@ export function initLadderEditor(sim, onStateChanged) {
       }
       tdStatus.appendChild(pill);
 
-      tr.append(tdName, tdVal, tdRefs, tdStatus);
+      const tdForce = forceable ? makeForceCell(tag, forced) : document.createElement('td');
+      tr.append(tdName, tdVal, tdForce, tdRefs, tdStatus);
       tbody.appendChild(tr);
     }
     tbl.appendChild(tbody);
     view.appendChild(tbl);
+    if (focusKey) view.querySelector(`[data-force-key="${CSS.escape(focusKey)}"]`)?.focus();
   }
+
+  // JSON Save / Load
+  $('btnSaveJson').addEventListener('click', () => {
+    const data = { version: 1, exerciseId: sim.mission.activeId, rungs: sim.rungs };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ursaladder-program.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  });
+
+  // Imported files are untrusted: tags and presets end up in rendered markup and in the PLC scan
+  const isOperand = v => isNumericLiteral(v) ||
+    (typeof v === 'string' && /^[A-Za-z_][A-Za-z0-9_]{0,31}(\.[A-Za-z]{1,8})?$/.test(v));
+
+  function isValidNode(node, inBranch) {
+    if (!node || typeof node !== 'object') return false;
+    if (node.type === 'BRANCH') {
+      return !inBranch && Array.isArray(node.legs) && node.legs.length > 0 &&
+        node.legs.every(leg => Array.isArray(leg) && leg.every(n => isValidNode(n, true)));
+    }
+    return TYPE_OPTIONS.includes(node.type) && isOperand(node.tag) &&
+      (node.preset === undefined || Number.isFinite(node.preset)) &&
+      (!COMPARE_TYPES.has(node.type) || isOperand(node.sourceB));
+  }
+
+  const isValidRung = rung => Boolean(rung) && Array.isArray(rung.nodes) &&
+    rung.nodes.every(n => isValidNode(n, false)) &&
+    (rung.comment === undefined || typeof rung.comment === 'string');
+
+  $('btnLoadJson').addEventListener('click', () => $('jsonFileInput').click());
+
+  $('jsonFileInput').addEventListener('change', async () => {
+    const input = $('jsonFileInput');
+    const file = input.files[0];
+    if (!file) return;
+    input.value = ''; // allow the same file to be picked again
+    let data;
+    try {
+      data = JSON.parse(await file.text());
+    } catch {
+      alert('Could not load program: the file is not valid JSON.');
+      return;
+    }
+    if (!Array.isArray(data?.rungs) || !data.rungs.every(isValidRung)) {
+      alert('Could not load program: the file does not contain a valid rung list.');
+      return;
+    }
+    pushUndo();
+    sim.rungs = data.rungs;
+    undoOwner = sim.rungs; // keep the undo history across the replacement
+    selectedPath = null;
+    selectedRungIdx = 0;
+    setPlcMode(sim, 'EDIT');
+    syncModeUi();
+    renderLadder(true);
+    onStateChanged();
+  });
 
   // Swap the comment for an input; commits in place on blur/Enter (Escape cancels)
   function editComment(cmt, rung, rIdx) {
@@ -1086,7 +1214,7 @@ export function initLadderEditor(sim, onStateChanged) {
     // Do not wipe active DOM drag!
     if (!force && dragPayload) return;
 
-    renderXref();
+    if (force || !xrefPressed) renderXref();
 
     // The program is static while offline; rebuilding it would close open dropdowns and text inputs
     if (!force && sim.mode === 'EDIT') return;

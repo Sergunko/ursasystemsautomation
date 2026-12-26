@@ -1139,6 +1139,94 @@ canvas#plantCanvas {
   border: 1px solid rgba(239, 68, 68, 0.4);
 }
 
+/* ==========================================================================
+   FORCES, EXERCISE PROGRESS / FEEDBACK & LIVE TREND
+   ========================================================================== */
+.forces-pill {
+  background: var(--amber-bg);
+  border-color: var(--amber);
+  color: #fde047;
+  font-weight: 700;
+}
+.ex-prog {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.ex-feedback {
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: var(--inset);
+  border-left: 3px solid var(--border-strong);
+}
+.ex-feedback.pass {
+  border-left-color: var(--green);
+  background: rgba(34, 197, 94, 0.08);
+  color: #dcfce7;
+}
+.ex-feedback.fail {
+  border-left-color: var(--amber);
+  background: rgba(234, 179, 8, 0.08);
+  color: #fef9c3;
+}
+
+.trend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+  font-size: 0.73rem;
+  color: #cbd5e1;
+}
+.trend-bar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.trend-bar input { accent-color: var(--accent); }
+.trend-bar .btn { margin-left: auto; }
+.trend-viewport {
+  width: 100%;
+  height: 230px;
+  position: relative;
+  overflow: hidden;
+  background: #0c0e12;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+/* Out of flow, so the backing-store size can never stretch the viewport */
+canvas#trendCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.force-btn {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  background: var(--card);
+  color: var(--muted);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+}
+.force-btn:hover { color: var(--text); border-color: #64748b; }
+.force-btn.force-on,
+.force-btn.force-off {
+  background: var(--amber-bg);
+  border-color: var(--amber);
+  color: #fde047;
+}
+.force-btn.force-off { border-style: dashed; }
+
 /* Footer */
 .lab-footer {
   border-top: 1px solid var(--border);

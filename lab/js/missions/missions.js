@@ -24,6 +24,12 @@ function resetCellClean(sim) {
   sim.plc.bools.Conv_Run_Cmd = true;
   sim.plc.bools.Divert_Sol_Cmd = false;
   sim.mode = 'RUN';
+  sim.plc.forces = {};
+  if (sim.debug) {
+    sim.debug.paused = false;
+    sim.debug.singleStepPending = false;
+  }
+  if (sim.trend) sim.trend.samples.length = 0;
   sim.ui.scene = 'sorter';
   sim.tank = { levelPct: 52.0, inflowOpen: true, drainOpen: false, impellerAngle: 0 };
   sim.plc.bools.Pump_Run_Cmd = false;

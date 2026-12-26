@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createSimulationStore, stepSimulation, wiringSafeToTouch } from '../lab/js/core/store.js';
+import { createSimulationStore, stepSimulation, wiringSafeToTouch, hasActiveForces } from '../lab/js/core/store.js';
 import { buildCrossReference, evalProgram, prescanProgram, getNumericTag } from '../lab/js/core/ladder.js';
 import { evaluateNetwork, runPing, assignBootpIp } from '../lab/js/core/network.js';
 import { probeTestPoint } from '../lab/js/core/electrical.js';
@@ -342,4 +342,44 @@ test('Exercise 14 (Sorter Shift Quest): all three faults repaired and two parcel
   for (let i = 0; i < 600; i++) stepSimulation(sim, 20);
   assert.ok(sim.quest.sortedL1 + sim.quest.sortedL2 >= 2);
   assert.equal(m.grade(sim).passed, true);
+});
+
+test('OFFLINE/EDIT drops non-retentive outputs & Scan Debugger pause/single-step', () => {
+  const sim = createSimulationStore();
+  stepSimulation(sim, 20);
+  assert.equal(sim.plc.bools.Conv_Run_Cmd, true);
+  sim.mode = 'EDIT';
+  stepSimulation(sim, 20);
+  assert.equal(sim.plc.bools.Conv_Run_Cmd, false);
+
+  sim.mode = 'RUN';
+  sim.debug.paused = true;
+  const frozen = sim.debug.scanCount;
+  for (let i = 0; i < 5; i++) stepSimulation(sim, 20);
+  assert.equal(sim.debug.scanCount, frozen);
+
+  sim.debug.singleStepPending = true;
+  stepSimulation(sim, 20);
+  stepSimulation(sim, 20);
+  assert.equal(sim.debug.scanCount, frozen + 1);
+  assert.equal(sim.debug.singleStepPending, false);
+});
+
+test('I/O Force Table overrides inputs/outputs and toggles hasActiveForces', () => {
+  const sim = createSimulationStore();
+  assert.equal(hasActiveForces(sim), false);
+
+  sim.plc.forces.PE_01_Blocked = true;
+  sim.plc.forces.Divert_Sol_Cmd = true;
+  assert.equal(hasActiveForces(sim), true);
+  stepSimulation(sim, 20);
+  assert.equal(sim.plc.bools.PE_01_Blocked, true);
+  assert.equal(sim.plc.bools.Divert_Sol_Cmd, true);
+
+  delete sim.plc.forces.PE_01_Blocked;
+  delete sim.plc.forces.Divert_Sol_Cmd;
+  assert.equal(hasActiveForces(sim), false);
+  stepSimulation(sim, 20);
+  assert.equal(sim.plc.bools.PE_01_Blocked, false);
+  assert.equal(sim.plc.bools.Divert_Sol_Cmd, false);
 });

@@ -60,6 +60,13 @@ export function createDefaultCellProgram() {
   ];
 }
 
+// Non-retentive output commands de-energized whenever the PLC is not scanning (OFFLINE / EDIT)
+const OFFLINE_DROP_BITS = [
+  'Conv_Run_Cmd', 'Divert_Sol_Cmd', 'Pump_Run_Cmd', 'Tank_High_Alarm',
+  'Beacon_Light', 'Dumper_Raise_Cmd', 'Permissives_OK',
+];
+const TREND_PERIOD_MS = 100;
+
 export function createSimulationStore() {
   const elec = createDefaultElectrical();
   // Additional physical wiring flags for end-to-end cell commissioning!
@@ -70,7 +77,10 @@ export function createSimulationStore() {
     mode: 'RUN', // 'RUN' | 'EDIT'
     rungs: createDefaultCellProgram(),
     powerMap: {},
+    debug: { paused: false, singleStepPending: false, scanCount: 0 },
+    trend: { samples: [], accumMs: 0, maxSamples: 200 },
     plc: {
+      forces: {}, // I/O force table: bool tag -> true/false (delete the key to remove)
       bools: {
         Safety_Relay_OK: true,
         PB_Stop_NC: true,
@@ -267,9 +277,18 @@ export function stepSimulation(sim, dtMs) {
   }
 
   // 6. Execute PLC Scan (10ms)
+  applyForces(sim); // forced inputs override field sensors
   if (sim.mode === 'RUN') {
-    sim.powerMap = evalProgram(sim.rungs, sim.plc, dtMs);
+    const dbg = sim.debug;
+    if (!dbg.paused || dbg.singleStepPending) {
+      sim.powerMap = evalProgram(sim.rungs, sim.plc, dtMs);
+      dbg.scanCount += 1;
+      dbg.singleStepPending = false;
+    }
+  } else {
+    for (const tag of OFFLINE_DROP_BITS) sim.plc.bools[tag] = false;
   }
+  applyForces(sim); // forced outputs override ladder coils
 
   if (sim.ui.scene === 'dumper') {
     const raising = safetyOk && dumper.gateClosed && sim.plc.bools.Dumper_Raise_Cmd;
@@ -417,7 +436,37 @@ export function stepSimulation(sim, dtMs) {
   // 11. Shift quest parcel flow
   if (sim.ui.scene === 'quest') stepQuest(sim.quest, dt);
 
+  // 12. SCADA trend ring buffer
+  sampleTrend(sim, dtMs);
+
   return { netStatus, ch1Ok, ch2Ok, safetyOk, ma, motor1Turning, motorTurning, rioActive, divertActive, brakeReleased, motorEnergized };
+}
+
+function applyForces(sim) {
+  for (const [tag, val] of Object.entries(sim.plc.forces || {})) {
+    sim.plc.bools[tag] = val;
+  }
+}
+
+export function hasActiveForces(sim) {
+  return Object.keys(sim.plc.forces || {}).length > 0;
+}
+
+function sampleTrend(sim, dtMs) {
+  const t = sim.trend;
+  t.accumMs += dtMs;
+  while (t.accumMs >= TREND_PERIOD_MS) {
+    t.accumMs -= TREND_PERIOD_MS;
+    t.samples.push({
+      hz: sim.vfd.actualHz,
+      amps: sim.vfd.outputAmps,
+      bus: sim.vfd.dcBusV,
+      tank: sim.tank ? sim.tank.levelPct : 0,
+      run: sim.plc.bools.Conv_Run_Cmd ? 1 : 0,
+      beacon: sim.plc.bools.Beacon_Light ? 1 : 0,
+    });
+  }
+  if (t.samples.length > t.maxSamples) t.samples.splice(0, t.samples.length - t.maxSamples);
 }
 
 export function wiringSafeToTouch(sim) {

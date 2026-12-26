@@ -30,6 +30,7 @@
       <div class="s-pill"><span class="dot g" id="stSafety"></span><span id="stSafetyTxt">SAFETY: K1/K2 OK</span></div>
       <div class="s-pill"><span class="dot g" id="stDrive"></span><span id="stDriveTxt">SORTER: 60.0 Hz</span></div>
       <div class="s-pill"><span class="dot g" id="stNet"></span><span id="stNetTxt">ENET/IP: 5/5 OK</span></div>
+      <div class="s-pill forces-pill" id="stForces" style="display:none;"><span class="dot a"></span><span>FORCES ACTIVE</span></div>
     </div>
 
     <div class="top-actions">
@@ -46,11 +47,14 @@
         <select id="missionSelect" class="ex-select mono"></select>
         <button class="btn btn-sm" id="btnRestartMission" title="Reset current exercise state">↺ Reset</button>
         <button class="btn btn-sm btn-verify" id="btnVerifyMission">✓ Verify Solution</button>
+        <button class="btn btn-sm btn-verify" id="btnNextMission" style="display:none;">Next Exercise →</button>
+        <span class="ex-prog mono" id="exProgress">0 / 14 Done</span>
       </div>
       <div class="ex-brief" id="missionBrief">
         <span class="ex-stage mono" id="missionStageBadge">SANDBOX</span>
         <span id="missionText">Loading UrsaLadder Workbench...</span>
       </div>
+      <div class="ex-feedback mono" id="missionFeedback" style="display:none;"></div>
     </section>
 
     <!-- TOP-DOWN LINEAR SORTER & SINGULATOR CELL (FULL WIDTH, ASPECT-LOCKED) -->
@@ -87,6 +91,7 @@
           <button class="op-btn op-stop" id="btnStop">■ PB_STOP (NC)</button>
           <button class="op-btn op-estop" id="btnEstop">E-STOP (2× NC)</button>
           <button class="op-btn op-reset" id="btnSafetyReset">↺ Safety Reset</button>
+          <button class="op-btn" id="btnFaultReset" title="Clear VFD overload &amp; jam faults">↺ Fault Reset</button>
           <button class="op-btn" id="btnSpawnParcel" title="Spawn a new parcel onto Bulk Infeed">+ Spawn Parcel</button>
         </div>
 
@@ -111,6 +116,7 @@
           <button class="wb-tab" data-wbtab="hardware" id="wbTabHardware">Hardware &amp; Wiring</button>
           <button class="wb-tab" data-wbtab="network" id="wbTabNetwork">Network (EtherNet/IP)</button>
           <button class="wb-tab" data-wbtab="tags" id="wbTabTags">Controller Tags &amp; Cross-Ref</button>
+          <button class="wb-tab" data-wbtab="trend" id="wbTabTrend">Live Trend</button>
         </div>
         <div class="wb-meta">10 ms Scan • Cat-3 Dual-Channel Safety • Live Netlist</div>
       </div>
@@ -121,6 +127,12 @@
           <div class="plc-mode-group">
             <button class="btn btn-sm mode-run active" id="btnPlcRun">● ONLINE / RUN</button>
             <button class="btn btn-sm mode-edit" id="btnPlcEdit">✎ OFFLINE / EDIT</button>
+            <button class="btn btn-sm" id="btnScanPause" title="Pause / Resume PLC scan">⏸ Pause</button>
+            <button class="btn btn-sm" id="btnScanStep" title="Execute exactly 1 PLC scan while paused" disabled>⏭ Step</button>
+            <span class="lock-hint" id="scanCountLbl">Scans: 0</span>
+            <button class="btn btn-sm" id="btnSaveJson" title="Export ladder program as JSON">↓ Save JSON</button>
+            <button class="btn btn-sm" id="btnLoadJson" title="Import ladder program JSON">↑ Load JSON</button>
+            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
             <span class="lock-hint" id="plcLockHint">Locked while Online — switch to OFFLINE / EDIT to drag, add, or edit instructions.</span>
           </div>
 
@@ -322,6 +334,19 @@
           </form>
           <div id="xrefTable"></div>
         </div>
+      </div>
+
+      <!-- TAB 5: LIVE TREND -->
+      <div class="wb-pane" id="paneTrend" style="display:none;">
+        <div class="trend-bar mono">
+          <label><input type="checkbox" id="trendChkHz" checked /> VFD_2 Hz</label>
+          <label><input type="checkbox" id="trendChkAmps" checked /> Output Amps</label>
+          <label><input type="checkbox" id="trendChkBus" checked /> DC Bus V</label>
+          <label><input type="checkbox" id="trendChkTank" checked /> Tank Level %</label>
+          <label><input type="checkbox" id="trendChkDig" checked /> Digital Bits</label>
+          <button class="btn btn-sm" id="btnClearTrend">Clear Trend</button>
+        </div>
+        <div id="trendViewport" class="trend-viewport"><canvas id="trendCanvas"></canvas></div>
       </div>
     </section>
   </main>
