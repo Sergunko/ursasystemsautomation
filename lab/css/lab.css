@@ -1251,3 +1251,41 @@ canvas#trendCanvas {
     width: 100%;
   }
 }
+
+#missionFeedback a {
+  color: #93c5fd;
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+/* Phone polish: no horizontal page scroll at 375–430px */
+@media (max-width: 720px) {
+  .topbar,
+  .shell { padding: 8px 10px; }
+  .ex-select {
+    flex: 1 0 100%;
+    min-width: 0;
+    width: 100%;
+    max-width: none;
+  }
+  .cell-viewport { height: 205px; }
+  .cell-title { min-width: 0; }
+  .hw-grid,
+  .net-tools-grid { grid-template-columns: minmax(0, 1fr); }
+  .wb-tab-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    min-width: 0;
+  }
+  .wb-tab { white-space: nowrap; }
+  .wb-meta { display: none; }
+  .op-speed,
+  .op-inspector { flex-wrap: wrap; }
+  .status-strip {
+    gap: 5px;
+    font-size: 0.66rem;
+  }
+  .s-pill { padding: 3px 7px; }
+}

@@ -1,6 +1,7 @@
 // UrsaLadder Workbench — Main Coordinator, 10 ms PLC Scan Loop & Exercise Runner
 import { createSimulationStore, stepSimulation, hasActiveForces } from './core/store.js';
 import { cloneRungs } from './core/ladder.js';
+import { encodeShareState, decodeShareState, applyShareState } from './core/share.js';
 import { initTrendView } from './ui/trend-view.js';
 import { MISSIONS } from './missions/missions.js';
 import { initPlantView } from './ui/plant-view.js';
@@ -118,13 +119,24 @@ function loadMission(id, { fresh = false } = {}) {
   renderMissionSelect();
 }
 
+function showFeedback(text, tone = '') {
+  const fb = $('missionFeedback');
+  fb.textContent = text;
+  fb.className = `ex-feedback mono ${tone}`;
+  fb.style.display = 'block';
+  return fb;
+}
+
 function verifyMission() {
   const res = currentMission.grade(sim);
-  const fb = $('missionFeedback');
-  fb.textContent = res.hint;
-  fb.className = 'ex-feedback mono ' + (res.passed ? 'pass' : (currentMission.id === 'free' ? '' : 'fail'));
-  fb.style.display = 'block';
+  const fb = showFeedback(res.hint, res.passed ? 'pass' : (currentMission.id === 'free' ? '' : 'fail'));
   if (res.passed) {
+    const link = document.createElement('a');
+    link.href = 'https://www.youtube.com/@UrsaSys?sub_confirmation=1';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Subscribe to @UrsaSys on YouTube for weekly plant-floor troubleshooting Shorts →';
+    fb.append(' · ', link);
     sim.mission.completed[currentMission.id] = true;
     persist();
   }
@@ -137,6 +149,31 @@ $('btnVerifyMission').addEventListener('click', verifyMission);
 $('btnNextMission').addEventListener('click', () => {
   const next = nextMission();
   if (next) loadMission(next.id);
+});
+
+// Shareable URL
+let shareFlashTimer = 0;
+
+$('btnShareUrl').addEventListener('click', async () => {
+  const code = encodeShareState(sim);
+  if (code.length > 24000) {
+    showFeedback('Program is too large for a URL link — use Save JSON instead.', 'fail');
+    return;
+  }
+  const url = `${window.location.origin}${window.location.pathname}?share=${code}`;
+
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(url);
+  } catch {
+    window.prompt('Copy your shareable UrsaLadder URL:', url);
+    return;
+  }
+
+  const btn = $('btnShareUrl');
+  btn.textContent = '✓ Link Copied!';
+  clearTimeout(shareFlashTimer);
+  shareFlashTimer = setTimeout(() => { btn.textContent = '🔗 Share Link'; }, 2400);
 });
 
 // Rung comment edits commit on blur without raising a change event
@@ -222,5 +259,32 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-loadMission('free');
+// Startup URL Loader: ?share=<state> or ?ex=<exercise id>
+function loadFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const shareParam = params.get('share');
+  if (!shareParam) {
+    loadMission(params.get('ex') || 'free');
+    return;
+  }
+
+  const decoded = decodeShareState(shareParam);
+  if (!decoded) {
+    loadMission('free');
+    showFeedback('Invalid or corrupted share link — loaded Sandbox.', 'fail');
+    return;
+  }
+
+  loadMission(decoded.exerciseId);
+  applyShareState(sim, decoded);
+  $('hzSlider').value = String(sim.vfd.targetHz);
+  $('hzRefLbl').textContent = `${sim.vfd.targetHz.toFixed(1)} Hz`;
+  netUI.renderNetwork();
+  ladderUI.syncModeUi();
+  ladderUI.renderLadder(true);
+  window.history.replaceState(null, '', window.location.pathname);
+  showFeedback('Loaded shared UrsaLadder link (ladder logic, scene & network config restored).');
+}
+
+loadFromUrl();
 requestAnimationFrame(loop);

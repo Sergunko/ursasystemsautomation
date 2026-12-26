@@ -6,6 +6,7 @@ import { buildCrossReference, evalProgram, prescanProgram, getNumericTag } from 
 import { evaluateNetwork, runPing, assignBootpIp } from '../lab/js/core/network.js';
 import { probeTestPoint } from '../lab/js/core/electrical.js';
 import { MISSIONS } from '../lab/js/missions/missions.js';
+import { encodeShareState, decodeShareState, applyShareState } from '../lab/js/core/share.js';
 
 function getMission(id) {
   return MISSIONS.find(m => m.id === id);
@@ -363,6 +364,68 @@ test('OFFLINE/EDIT drops non-retentive outputs & Scan Debugger pause/single-step
   stepSimulation(sim, 20);
   assert.equal(sim.debug.scanCount, frozen + 1);
   assert.equal(sim.debug.singleStepPending, false);
+});
+
+test('Shareable URL state round-trip encodes and restores rungs, scene, VFD speed, and network IPs', () => {
+  const src = createSimulationStore();
+  src.ui.scene = 'tank';
+  src.vfd.targetHz = 42.5;
+  src.rungs[0].comment = 'Level ≥ 85 % → alarm';
+  src.rungs.push({ id: 'rungX', nodes: [{ type: 'GRT', tag: 'Tank_Level_Pct', sourceB: 85 }, { type: 'OTE', tag: 'My_Flag' }] });
+  src.plc.bools.My_Flag = true;
+  src.net.devices.vfd2.ip = '192.168.1.77';
+  src.net.devices.rio.cableConnected = false;
+  src.net.laptop.mask = '255.255.0.0';
+
+  const encoded = encodeShareState(src);
+  assert.match(encoded, /^[A-Za-z0-9_-]+$/);
+  const decoded = decodeShareState(encoded);
+  assert.ok(decoded);
+  assert.equal(decoded.exerciseId, 'free');
+  assert.deepEqual(decoded.customTags, { My_Flag: true });
+
+  const dst = createSimulationStore();
+  applyShareState(dst, decoded);
+  assert.equal(dst.ui.scene, 'tank');
+  assert.equal(dst.vfd.targetHz, 42.5);
+  assert.deepEqual(dst.rungs, src.rungs);
+  assert.equal(dst.plc.bools.My_Flag, true);
+  assert.equal(dst.net.devices.vfd2.ip, '192.168.1.77');
+  assert.equal(dst.net.devices.rio.cableConnected, false);
+  assert.equal(dst.net.laptop.mask, '255.255.0.0');
+});
+
+test('decodeShareState safely rejects malformed or hostile payloads', () => {
+  const encode = obj => Buffer.from(JSON.stringify(obj)).toString('base64url');
+  const valid = JSON.parse(Buffer.from(encodeShareState(createSimulationStore()), 'base64url').toString());
+  assert.ok(decodeShareState(encode(valid)));
+
+  for (const bad of [undefined, null, 42, '', '!!!', 'bm90IGpzb24', 'A'.repeat(24001)]) {
+    assert.equal(decodeShareState(bad), null);
+  }
+
+  const withNode = node => ({ ...valid, r: [{ id: 'r0', nodes: [node] }] });
+  const hostile = [
+    null,
+    { ...valid, v: 2 },
+    { ...valid, ex: '<script>' },
+    { ...valid, sc: 'admin' },
+    { ...valid, hz: '60' },
+    { ...valid, r: {} },
+    { ...valid, r: [{ id: 'r0' }] },
+    withNode({ type: 'EVAL', tag: 'A' }),
+    withNode({ type: 'XIC', tag: '<img src=x onerror=alert(1)>' }),
+    withNode({ type: 'XIC', tag: '__proto__' }),
+    withNode({ type: 'TON', tag: 'T1', preset: '<b>' }),
+    withNode({ type: 'GRT', tag: 'A', sourceB: '<b>' }),
+    withNode({ type: 'BRANCH', legs: [[{ type: 'XIC', tag: 'a b' }]] }),
+    { ...valid, net: { ...valid.net, plc: ['<b>', '255.255.255.0', 1] } },
+    { ...valid, net: { ...valid.net, vfd2: undefined } },
+    { ...valid, tags: { constructor: 1 } },
+  ];
+  for (const payload of hostile) {
+    assert.equal(decodeShareState(encode(payload)), null, JSON.stringify(payload)?.slice(0, 120));
+  }
 });
 
 test('I/O Force Table overrides inputs/outputs and toggles hasActiveForces', () => {

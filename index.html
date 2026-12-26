@@ -3,839 +3,175 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ursa Systems Automation (@UrsaSys) — Real Plant-Floor Controls. No Fluff.</title>
-  <meta name="description" content="Industrial automation, interactive North-American Ladder Logic, EtherNet/IP & Top-Down Linear Sorter Simulator (UrsaLadder Workbench) with dual-channel safety relay, controls interview prep, and hands-on tool & MOPA laser reviews." />
+  <title>Ursa Systems Automation (@UrsaSys) — Real Industrial Controls. Zero Textbook Fluff.</title>
+  <meta name="description" content="14 free browser-based industrial controls exercises: ladder logic, VFD faults, dual-channel E-stops, motor testing and EtherNet/IP, plus controls interview prep." />
   <style>
     :root {
-      --bg: #0b0f16;
-      --bg-elev: #111824;
-      --bg-card: #151e2e;
-      --bg-studio: #0e131b;
-      --border: #263248;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --cyan: #22d3ee;
-      --cyan-soft: rgba(34, 211, 238, 0.12);
-      --green: #22c55e;
-      --green-rail: #16a34a;
-      --green-glow: rgba(34, 197, 94, 0.25);
-      --red: #ef4444;
+      --bg: #0f1115; --panel: #15181e; --card: #1b1f27; --border: #262b36; --border-strong: #343b48;
+      --text: #e5e7eb; --muted: #8b95a5;
+      --green: #22c55e; --amber: #eab308; --accent: #60a5fa;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.58;
-      background-image:
-        radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.07), transparent 34%),
-        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.07), transparent 36%),
-        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
-    }
-
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 22px; }
     .mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
 
-    /* Navbar */
-    header {
-      position: sticky; top: 0; z-index: 60;
-      backdrop-filter: blur(12px);
-      background: rgba(11, 15, 22, 0.9);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.03em; }
-    .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-    .brand-title { font-size: 1rem; color: var(--text); }
-    .brand-sub { font-size: 0.72rem; color: var(--cyan); letter-spacing: 0.2em; }
-    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.9rem; color: var(--muted); }
-    .nav-links a:hover { color: var(--text); }
+    header { background: var(--panel); border-bottom: 1px solid var(--border); }
+    .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.92rem; }
+    .brand small { display: block; color: var(--muted); font-size: 0.64rem; letter-spacing: 0.18em; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 0.86rem; }
+    nav > a:not(.btn) { color: var(--muted); padding: 6px 0; }
+    nav > a:not(.btn):hover { color: var(--text); }
 
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.9rem;
-      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
-      cursor: pointer; border: none; font-family: inherit;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-primary { background: var(--amber); color: #0b0f16; box-shadow: 0 0 22px rgba(245, 158, 11, 0.25); }
-    .btn-primary:hover { background: #fbbf24; }
-    .btn-outline { background: rgba(22, 30, 46, 0.85); color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; background: var(--card); border: 1px solid var(--border-strong); text-align: center; }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .btn-primary:hover { border-color: var(--green); }
 
-    /* Hero */
-    .hero { padding: 62px 0 48px; }
-    .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 36px; align-items: center; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 5px 13px; border-radius: 999px;
-      background: var(--cyan-soft); border: 1px solid rgba(34, 211, 238, 0.35);
-      color: var(--cyan); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em;
-      text-transform: uppercase; margin-bottom: 16px;
-    }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
-    h1 { font-size: clamp(2.1rem, 4.5vw, 3.35rem); line-height: 1.08; font-weight: 900; letter-spacing: -0.02em; margin-bottom: 14px; }
-    h1 .amber { color: var(--amber); }
-    h1 .cyan { color: var(--cyan); }
-    .hero-desc { font-size: 1.03rem; color: var(--muted); max-width: 590px; margin-bottom: 22px; }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
-    .hero-stats { display: flex; flex-wrap: wrap; gap: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
-    .stat-val { font-size: 0.96rem; font-weight: 800; color: var(--text); }
-    .stat-lbl { font-size: 0.76rem; color: var(--muted); }
+    section { padding: 38px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 8px; }
+    .hero { padding: 44px 0 30px; }
+    h1 { font-size: clamp(1.85rem, 5vw, 2.8rem); line-height: 1.12; letter-spacing: -0.01em; margin-bottom: 12px; }
+    h2 { font-size: clamp(1.3rem, 3vw, 1.7rem); margin-bottom: 6px; }
+    h3 { font-size: 1rem; margin-bottom: 8px; }
+    .kicker { color: var(--accent); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+    .sub { color: var(--muted); max-width: 640px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .progress { display: flex; align-items: center; gap: 10px; margin-top: 22px; padding: 11px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; font-size: 0.84rem; }
+    .progress:hover { border-color: var(--accent); }
+    .dot { flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .progress.active .dot { background: var(--green); }
 
-    /* Sections */
-    section { padding: 62px 0; border-top: 1px solid rgba(38, 50, 72, 0.55); }
-    .sec-head { margin-bottom: 26px; }
-    .sec-kicker { color: var(--cyan); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px; }
-    h2 { font-size: clamp(1.6rem, 2.8vw, 2.15rem); font-weight: 800; margin-bottom: 8px; }
-    .sec-sub { color: var(--muted); max-width: 720px; font-size: 0.96rem; }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin-top: 18px; }
+    .card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+    .card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+    .card .actions { margin-top: auto; }
+    .tag { color: var(--amber); font-size: 0.7rem; font-weight: 700; margin-bottom: 8px; }
+    .labs-head { margin-top: 30px; }
+    a.card:hover { border-color: var(--accent); }
+    a.card span:last-child { margin-top: auto; color: var(--accent); font-size: 0.84rem; font-weight: 600; }
 
-    /* ============================================================
-       INTERACTIVE CONTROLS WORKBENCH (VFD + DUAL SAFETY + LADDER)
-       ============================================================ */
-    .lab-shell {
-      background: linear-gradient(180deg, #131b29, #0c111b);
-      border: 1px solid var(--border); border-radius: 20px;
-      padding: 20px; box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
-    }
-    .lab-topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--border);
-    }
-    .lab-title { font-size: 0.82rem; color: var(--cyan); font-weight: 700; display: flex; align-items: center; gap: 10px; }
-    .lab-leds { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.74rem; }
-    .led-pill {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
-      border-radius: 999px; background: #090d14; border: 1px solid var(--border); color: var(--muted);
-    }
-    .led { width: 8px; height: 8px; border-radius: 50%; background: #334155; }
-    .led.on-g { background: var(--green); box-shadow: 0 0 9px var(--green); }
-    .led.on-a { background: var(--amber); box-shadow: 0 0 9px var(--amber); }
-    .led.on-r { background: var(--red); box-shadow: 0 0 10px var(--red); }
-
-    .lab-top-grid { display: grid; grid-template-columns: 325px 1fr; gap: 18px; align-items: stretch; }
-
-    /* Left Panel: UrsaDrive 500 VFD + Dual-Channel Safety Relay */
-    .hw-stack { display: flex; flex-direction: column; gap: 14px; }
-    .vfd-unit {
-      background: #0a0f18; border: 2px solid #2a364c; border-radius: 14px; padding: 15px;
-      display: flex; flex-direction: column; gap: 11px;
-    }
-    .vfd-hdr { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); }
-    .vfd-screen {
-      background: #05070c; border: 2px solid #1e293b; border-radius: 10px; padding: 12px 14px;
-    }
-    .vfd-hz-row { display: flex; align-items: baseline; justify-content: space-between; }
-    .vfd-hz {
-      font-size: 2.25rem; font-weight: 900; color: #ff3b3b;
-      text-shadow: 0 0 15px rgba(239, 68, 68, 0.55); letter-spacing: 0.05em; line-height: 1.05;
-    }
-    .vfd-fault-code { font-size: 0.78rem; font-weight: 800; color: var(--green); }
-    .vfd-fault-code.flt { color: var(--red); }
-    .vfd-metrics {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
-      padding-top: 9px; border-top: 1px solid #1e293b;
-    }
-    .vm-l { font-size: 0.63rem; color: #64748b; }
-    .vm-v { font-size: 0.85rem; font-weight: 800; color: var(--amber); }
-    .vm-v.ok { color: var(--green); }
-    .vm-v.danger { color: var(--red); }
-    .vm-v.cyan { color: var(--cyan); }
-
-    .pot-wrap { display: flex; flex-direction: column; gap: 4px; }
-    .pot-head { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted); }
-    input[type="range"].vfd-slider { width: 100%; accent-color: var(--amber); cursor: pointer; }
-
-    .pb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .hw-btn {
-      padding: 9px 8px; border-radius: 9px; font-weight: 800; font-size: 0.78rem;
-      border: 2px solid transparent; cursor: pointer; transition: all 0.12s ease;
-    }
-    .hw-btn:active { transform: scale(0.97); }
-    .hw-start { background: rgba(34, 197, 94, 0.14); color: var(--green); border-color: var(--green); }
-    .hw-start:hover { background: var(--green); color: #05120a; }
-    .hw-stop { background: rgba(239, 68, 68, 0.14); color: #f87171; border-color: var(--red); }
-    .hw-stop:hover { background: var(--red); color: #fff; }
-    .hw-reset { background: rgba(34, 211, 238, 0.14); color: var(--cyan); border-color: var(--cyan); }
-    .hw-reset:hover { background: var(--cyan); color: #061318; }
-    .hw-reset.pulse { box-shadow: 0 0 18px rgba(34, 211, 238, 0.55); animation: pulseBlue 1.1s infinite; }
-    @keyframes pulseBlue { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
-
-    /* Dual-Channel Safety Relay Card */
-    .safety-box {
-      background: #0a0f18; border: 2px solid #ca8a04; border-radius: 14px; padding: 14px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .safety-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: #facc15; font-weight: 800; }
-    .ch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.72rem; }
-    .ch-pill {
-      background: #111824; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .ch-val { font-weight: 800; padding: 1px 6px; border-radius: 4px; }
-    .ch-val.ok { background: rgba(34,197,94,0.2); color: var(--green); }
-    .ch-val.err { background: rgba(239,68,68,0.22); color: var(--red); }
-
-    .estop-btn {
-      width: 100%; padding: 10px; border-radius: 9px; font-weight: 900; font-size: 0.8rem;
-      cursor: pointer; border: 2px solid #eab308; background: linear-gradient(180deg, #dc2626, #991b1b);
-      color: #fff; letter-spacing: 0.04em; transition: all 0.14s ease;
-    }
-    .estop-btn.tripped { background: #450a0a; border-color: var(--red); color: #fca5a5; }
-
-    /* Right Panel: Conveyor Canvas + Fault Injection + Diagnostics */
-    .conv-col { display: flex; flex-direction: column; gap: 12px; }
-    .conv-stage {
-      background: #070b12; border: 1px solid #1e293b; border-radius: 14px; padding: 14px;
-    }
-    canvas#convCanvas { width: 100%; height: 265px; display: block; border-radius: 8px; }
-
-    .fault-bar { display: flex; flex-wrap: wrap; gap: 7px; }
-    .fault-btn {
-      padding: 7px 11px; border-radius: 8px; font-size: 0.75rem; font-weight: 700;
-      background: #151e2e; color: #cbd5e1; border: 1px solid var(--border); cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .fault-btn:hover { border-color: var(--amber); color: var(--amber); }
-    .fault-btn.active { background: rgba(239, 68, 68, 0.2); border-color: var(--red); color: #fecaca; }
-    .fault-btn.reset-all { border-color: rgba(34, 197, 94, 0.55); color: var(--green); }
-
-    .diag-banner {
-      background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.35);
-      border-radius: 11px; padding: 11px 14px; font-size: 0.86rem; color: #e2e8f0;
-    }
-    .diag-banner.alert { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.5); color: #fecaca; }
-    .diag-banner strong { color: var(--amber); }
-
-    /* ============================================================
-       NORTH-AMERICAN STYLE LIVE LADDER LOGIC PANEL
-       ============================================================ */
-    .studio-wrap {
-      margin-top: 18px;
-      background: var(--bg-studio);
-      border: 1px solid #2b384f;
-      border-radius: 14px;
-      overflow: hidden;
-    }
-    .studio-chrome {
-      background: #161f2e;
-      border-bottom: 1px solid #2b384f;
-      padding: 9px 14px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      font-size: 0.76rem;
-    }
-    .studio-tabs { display: flex; gap: 6px; align-items: center; }
-    .s-tab {
-      padding: 5px 12px; border-radius: 6px; font-weight: 700; cursor: pointer;
-      background: transparent; color: var(--muted); border: 1px solid transparent; font-size: 0.75rem;
-    }
-    .s-tab.active { background: #0e131b; color: var(--cyan); border-color: #334155; }
-    .studio-mode {
-      display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border-radius: 5px;
-      background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.45);
-      color: var(--green); font-weight: 800; font-size: 0.72rem;
-    }
-
-    .studio-body { padding: 14px 16px; overflow-x: auto; }
-    .studio-hint { font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-
-    /* Authentic Allen-Bradley Ladder Rungs */
-    .rung {
-      display: grid; grid-template-columns: 38px 1fr;
-      border-bottom: 1px solid #1d2738; padding: 10px 0; min-width: 740px;
-    }
-    .rung:last-child { border-bottom: none; }
-    .rung-num {
-      color: #64748b; font-size: 0.75rem; font-weight: 700; padding-top: 22px; text-align: center;
-      border-right: 4px solid var(--green-rail);
-      box-shadow: 2px 0 10px rgba(34, 197, 94, 0.25);
-    }
-    .rung-comment {
-      font-size: 0.72rem; color: #7dd3fc; background: rgba(14, 116, 144, 0.14);
-      border-left: 3px solid var(--cyan); padding: 3px 9px; margin: 0 0 8px 10px;
-      border-radius: 3px; width: fit-content;
-    }
-    .rung-wire {
-      display: flex; align-items: center; padding-right: 12px;
-      border-right: 4px solid var(--green-rail);
-      position: relative;
-    }
-    .w-seg { height: 2px; background: #475569; min-width: 18px; flex: 0 0 20px; }
-    .w-seg.grow { flex: 1 1 24px; }
-    .w-seg.on { background: var(--green); box-shadow: 0 0 8px var(--green-glow); }
-
-    /* Ladder Instruction Element */
-    .instr {
-      display: flex; flex-direction: column; align-items: center; padding: 0 4px;
-      position: relative; user-select: none;
-    }
-    .instr.clickable { cursor: pointer; }
-    .instr.clickable:hover .i-tag { color: var(--amber); text-decoration: underline; }
-    .i-tag { font-size: 0.71rem; color: #cbd5e1; font-weight: 700; margin-bottom: 3px; white-space: nowrap; }
-    .i-sub { font-size: 0.63rem; color: #64748b; margin-top: 2px; }
-    .i-sym {
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 0.92rem; font-weight: 900; padding: 2px 7px; border-radius: 4px;
-      color: #94a3b8; border: 1px solid transparent; letter-spacing: 0.04em;
-    }
-    .i-sym.on {
-      color: #052e16; background: var(--green); border-color: #4ade80;
-      box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
-    }
-    .i-sym.warn-xio {
-      color: #fecaca; background: rgba(239, 68, 68, 0.25); border-color: var(--red);
-    }
-
-    /* Parallel Seal-In Branch */
-    .branch {
-      display: flex; flex-direction: column; position: relative;
-      border-left: 2px solid #475569; border-right: 2px solid #475569;
-      padding: 2px 0;
-    }
-    .branch.on { border-color: var(--green); }
-    .branch-row { display: flex; align-items: center; padding: 3px 0; }
-
-    /* Ladder Instruction Block (TON / CTU) */
-    .fb-box {
-      background: #111824; border: 2px solid #475569; border-radius: 6px;
-      min-width: 195px; font-size: 0.69rem; overflow: hidden;
-    }
-    .fb-box.on { border-color: var(--green); box-shadow: 0 0 14px rgba(34, 197, 94, 0.2); }
-    .fb-box.done { border-color: var(--red); box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); }
-    .fb-head {
-      background: #1e293b; color: var(--amber); font-weight: 800; padding: 3px 8px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .fb-body { padding: 5px 8px; display: grid; gap: 2px; color: #cbd5e1; }
-    .fb-row { display: flex; justify-content: space-between; gap: 10px; }
-    .fb-row span:last-child { color: var(--cyan); font-weight: 800; }
-    .fb-bits { display: flex; gap: 6px; margin-top: 3px; padding-top: 3px; border-top: 1px solid #263248; }
-    .fb-bit { padding: 1px 5px; border-radius: 3px; background: #1e293b; color: #64748b; font-weight: 800; }
-    .fb-bit.on { background: var(--green); color: #052e16; }
-    .fb-bit.dn-red { background: var(--red); color: #fff; }
-
-    /* Controller Tag Monitor Table */
-    .tag-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
-    .tag-table th, .tag-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1e293b; }
-    .tag-table th { color: var(--cyan); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; background: #131b29; }
-    .tag-val-pill { padding: 2px 8px; border-radius: 4px; font-weight: 800; font-size: 0.74rem; background: #1e293b; color: var(--muted); }
-    .tag-val-pill.v1 { background: rgba(34,197,94,0.2); color: var(--green); }
-    .tag-val-pill.v0r { background: rgba(239,68,68,0.2); color: var(--red); }
-    .tag-val-pill.va { background: rgba(245,158,11,0.2); color: var(--amber); }
-
-    /* Cards, Q&A, Partner Box */
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 22px; transition: border-color 0.2s ease, transform 0.2s ease;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .card:hover { border-color: rgba(34, 211, 238, 0.55); transform: translateY(-2px); }
-    .badge { display: inline-block; width: fit-content; padding: 4px 10px; border-radius: 6px; font-size: 0.71rem; font-weight: 700; margin-bottom: 11px; }
-    .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
-    .badge-cyan { background: var(--cyan-soft); color: var(--cyan); border: 1px solid rgba(34,211,238,0.35); }
-    .badge-red { background: rgba(239,68,68,0.14); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
-    .card h3 { font-size: 1.08rem; margin-bottom: 9px; }
-    .card p { font-size: 0.91rem; color: var(--muted); }
-    .card-link { margin-top: 14px; font-size: 0.84rem; font-weight: 700; color: var(--amber); }
-    .card-link:hover { text-decoration: underline; }
-
-    .qa-list { display: grid; gap: 12px; }
-    details.qa { background: var(--bg-card); border: 1px solid var(--border); border-radius: 13px; padding: 16px 20px; }
-    details.qa[open] { border-color: var(--amber); }
-    details.qa summary { cursor: pointer; font-weight: 700; font-size: 1rem; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .qa-list { display: grid; gap: 10px; margin-top: 18px; }
+    details.qa { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+    details.qa[open] { border-color: var(--border-strong); }
+    details.qa summary { cursor: pointer; font-weight: 600; font-size: 0.95rem; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
     details.qa summary::-webkit-details-marker { display: none; }
-    details.qa summary .qtag { color: var(--amber); margin-right: 10px; font-size: 0.83rem; }
-    details.qa summary .plus { color: var(--cyan); font-size: 1.3rem; transition: transform 0.15s ease; }
-    details.qa[open] summary .plus { transform: rotate(45deg); }
-    .qa-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); color: #cbd5e1; font-size: 0.92rem; }
-    .qa-body strong { color: var(--text); }
-    .warn-box { margin-top: 10px; padding: 9px 13px; border-radius: 8px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.4); color: #fecaca; font-size: 0.85rem; }
+    .qtag { color: var(--amber); margin-right: 10px; font-size: 0.8rem; }
+    .plus { color: var(--accent); font-size: 1.3rem; }
+    details.qa[open] .plus { transform: rotate(45deg); }
+    .qa-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.9rem; }
+    .warn-box { margin-top: 10px; padding: 9px 13px; border-radius: 6px; background: rgba(239, 68, 68, 0.13); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
 
-    .partner-box {
-      background: linear-gradient(135deg, rgba(22, 30, 46, 0.96), rgba(14, 24, 38, 0.96));
-      border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 20px; padding: 34px;
-    }
-    .partner-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 32px; align-items: center; }
-    .check-list { list-style: none; display: grid; gap: 10px; margin: 18px 0 22px; }
-    .check-list li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; color: #cbd5e1; }
-    .check-list span { color: var(--amber); font-weight: 800; }
-    .partner-card { background: #0b0f16; border: 1px solid var(--border); border-radius: 15px; padding: 22px; }
-    .partner-card h4 { color: var(--cyan); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 11px; }
-    .tag-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
-    .chip { font-size: 0.77rem; padding: 4px 9px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border); color: #cbd5e1; }
-
-    footer { border-top: 1px solid var(--border); padding: 32px 0 44px; color: var(--muted); font-size: 0.84rem; }
-    .footer-flex { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
-    .disclaimer { margin-top: 12px; font-size: 0.77rem; color: #64748b; max-width: 860px; }
-
-    @media (max-width: 980px) {
-      .hero-grid, .lab-top-grid, .grid-3, .partner-grid { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
-    }
+    footer { padding: 26px 0 40px; color: var(--muted); font-size: 0.82rem; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 14px; }
+    .foot-links a, .disclaimer a { color: var(--accent); }
+    .disclaimer { font-size: 0.76rem; max-width: 860px; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
   <header>
     <div class="container nav">
-      <a href="#" class="brand">
-        <svg width="42" height="42" viewBox="0 0 100 100" fill="none" aria-label="Ursa Systems Automation Emblem">
-          <rect width="100" height="100" rx="20" fill="#121824" stroke="#263248" stroke-width="2"/>
-          <path d="M22 30 L32 22 L40 28 L60 28 L68 22 L78 30 L74 44 L80 56 L68 74 L50 82 L32 74 L20 56 L26 44 Z" stroke="#F59E0B" stroke-width="3.2" stroke-linejoin="round"/>
-          <path d="M34 45 L44 50 L50 66 L56 50 L66 45" stroke="#22D3EE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M50 28 L50 46 M38 62 L50 72 L62 62" stroke="#22D3EE" stroke-width="2.2" stroke-linecap="round"/>
-          <circle cx="38" cy="46" r="3.2" fill="#F59E0B"/>
-          <circle cx="62" cy="46" r="3.2" fill="#F59E0B"/>
-          <circle cx="50" cy="66" r="3.5" fill="#22D3EE"/>
-          <circle cx="50" cy="28" r="2.6" fill="#22D3EE"/>
+      <a href="./" class="brand">
+        <svg width="36" height="36" viewBox="0 0 100 100" fill="none" aria-label="Ursa Systems Automation Emblem">
+          <rect width="100" height="100" rx="20" fill="#1b1f27" stroke="#262b36" stroke-width="2"/>
+          <path d="M22 30 L32 22 L40 28 L60 28 L68 22 L78 30 L74 44 L80 56 L68 74 L50 82 L32 74 L20 56 L26 44 Z" stroke="#eab308" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M34 45 L44 50 L50 66 L56 50 L66 45" stroke="#60a5fa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M50 28 L50 46 M38 62 L50 72 L62 62" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="38" cy="46" r="3.2" fill="#eab308"/>
+          <circle cx="62" cy="46" r="3.2" fill="#eab308"/>
+          <circle cx="50" cy="66" r="3.5" fill="#60a5fa"/>
+          <circle cx="50" cy="28" r="2.6" fill="#60a5fa"/>
         </svg>
-        <div class="brand-text">
-          <span class="brand-title">URSA SYSTEMS</span>
-          <span class="brand-sub mono">AUTOMATION</span>
-        </div>
+        <span>URSA SYSTEMS<small class="mono">AUTOMATION</small></span>
       </a>
-      <nav class="nav-links">
-        <a href="./lab/" style="color:var(--cyan); font-weight:700;">⚡ UrsaLadder Workbench</a>
-        <a href="#simulator">Quick Sim</a>
+      <nav>
+        <a href="./lab/">Workbench</a>
         <a href="#shorts">Shorts</a>
         <a href="#interview-prep">Interview Prep</a>
-        <a href="#partners">Brand Reviews</a>
+        <a class="btn" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Subscribe @UrsaSys</a>
       </nav>
-      <a class="btn btn-primary" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">
-        Subscribe @UrsaSys
-      </a>
     </div>
   </header>
 
   <main>
-    <!-- HERO -->
-    <section class="hero" style="border-top:none;">
-      <div class="container hero-grid">
-        <div>
-          <div class="pill mono"><span class="dot"></span> Plant-Floor Controls • U.S.A.</div>
-          <h1>Real Industrial Controls.<br /><span class="amber">Zero Textbook</span> <span class="cyan">Fluff.</span></h1>
-          <p class="hero-desc">
-            Built by a working senior automation &amp; controls engineer for maintenance technicians, electricians, and aspiring controls engineers. Hands-on North-American ladder logic, dual-channel safety, VFD troubleshooting, drive-and-listen interview prep, and real shop-floor tool &amp; MOPA laser reviews.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="./lab/">⚡ Open UrsaLadder Workbench (14 Exercises)</a>
-            <a class="btn btn-outline" href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">Watch @UrsaSys on YouTube</a>
-          </div>
-          <div class="hero-stats">
-            <div>
-              <div class="stat-val mono">PLCs &amp; VFDs</div>
-              <div class="stat-lbl">Ladder IDE • Drives • Safety Relays</div>
-            </div>
-            <div>
-              <div class="stat-val mono">Drive &amp; Listen</div>
-              <div class="stat-lbl">Controls Tech Interview Prep</div>
-            </div>
-            <div>
-              <div class="stat-val mono">Tools &amp; Lasers</div>
-              <div class="stat-lbl">Meters • Meggers • MOPA Fiber</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" style="background:linear-gradient(160deg,#151e2e,#0d131f); border-color:rgba(245,158,11,0.35);">
-          <div>
-            <span class="badge badge-amber mono">INTERACTIVE CONTROLS SIMULATOR</span>
-            <h3 style="font-size:1.25rem;">UrsaLadder Workbench</h3>
-            <p style="margin-bottom:14px;">Commission a top-down <strong>Singulator &amp; Linear Sorter</strong>, <strong>Pump &amp; Tank</strong>, <strong>Cart Dumper &amp; Pull-Cord Safety</strong>, <strong>3-Phase Brake Motor Wiring</strong>, and a <strong>Barcode Sorter Shift Quest</strong> across 14 hands-on exercises:</p>
-            <div style="display:grid; gap:8px; font-size:0.85rem;">
-              <div style="padding:8px 11px; background:#0a0f18; border:1px solid var(--border); border-radius:9px;">
-                <strong style="color:var(--green);">Hardware &amp; Wiring:</strong> Probe 480VAC, DC Bus, Clamp Amps, Cat-3 Safety, LOTO &amp; Safe IR Testing.
-              </div>
-              <div style="padding:8px 11px; background:#0a0f18; border:1px solid var(--border); border-radius:9px;">
-                <strong style="color:var(--amber);">Network (EtherNet/IP):</strong> Configure device IPv4/Subnets, Ping UrsaPLC, BootP &amp; Go Online.
-              </div>
-              <div style="padding:8px 11px; background:#0a0f18; border:1px solid var(--border); border-radius:9px;">
-                <strong style="color:var(--cyan);">PLC Ladder Logic:</strong> Drag-and-drop contacts, coils, seal-in branches, divert logic &amp; TON timers.
-              </div>
-            </div>
-          </div>
-          <a class="card-link mono" href="./lab/">OPEN URSALADDER WORKBENCH →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================
-         INTERACTIVE DUAL-CHANNEL SAFETY + VFD + LADDER PREVIEW
-         ============================================================ -->
-    <section id="simulator">
+    <section class="hero">
       <div class="container">
-        <div class="sec-head" style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px;">
-          <div>
-            <div class="sec-kicker mono">Interactive Controls Quick Preview</div>
-            <h2>Live Dual-Channel Safety, VFD &amp; Ladder Preview</h2>
-            <p class="sec-sub">Try the single-belt fault simulator right here, or launch the full <strong>UrsaLadder Workbench</strong> for the top-down Singulator &amp; Linear Sorter Cell, drag-and-drop ladder editing, virtual meters, and EtherNet/IP commissioning.</p>
-          </div>
-          <a class="btn btn-primary" href="./lab/">⚡ Open UrsaLadder Workbench →</a>
+        <h1>Real Industrial Controls. Zero Textbook Fluff.</h1>
+        <p class="sub">Troubleshoot ladder logic, VFDs, safety circuits and motors the way they fail on the plant floor. Built for maintenance techs, electricians and aspiring controls engineers.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="./lab/">Open UrsaLadder Workbench (14 Exercises)</a>
+          <a class="btn" href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">Watch @UrsaSys on YouTube</a>
         </div>
-
-        <div class="lab-shell">
-          <div class="lab-topbar mono">
-            <div class="lab-title">
-              <span>CONVEYOR_01 // URSAPLC + CAT-3 SAFETY RELAY + URSADRIVE 500 (480VAC)</span>
-            </div>
-            <div class="lab-leds">
-              <div class="led-pill"><span class="led on-g" id="ledPlc"></span> PLC: ONLINE/RUN</div>
-              <div class="led-pill"><span class="led on-g" id="ledSto"></span> VFD STO: OK</div>
-              <div class="led-pill"><span class="led on-g" id="ledRun"></span> VFD RUN</div>
-              <div class="led-pill"><span class="led" id="ledFault"></span> FAULT</div>
-            </div>
-          </div>
-
-          <div class="lab-top-grid">
-            <!-- LEFT COLUMN: VFD + DUAL-CHANNEL SAFETY RELAY -->
-            <div class="hw-stack">
-              <!-- UrsaDrive 500 VFD -->
-              <div class="vfd-unit">
-                <div class="vfd-hdr mono">
-                  <span>URSADRIVE 500 • 480VAC 3Φ</span>
-                  <span style="color:var(--cyan);">CTRL: ETHERNET • 0–60Hz</span>
-                </div>
-                <div class="vfd-screen mono">
-                  <div class="vfd-hz-row">
-                    <div class="vfd-hz" id="vfdHz">0.0 Hz</div>
-                    <div class="vfd-fault-code" id="vfdFltLbl">NO FAULT</div>
-                  </div>
-                  <div class="vfd-metrics">
-                    <div>
-                      <div class="vm-l">DC BUS</div>
-                      <div class="vm-v cyan" id="vfdBus">652 VDC</div>
-                    </div>
-                    <div>
-                      <div class="vm-l">OUT VOLTS</div>
-                      <div class="vm-v" id="vfdVolts">0 VAC</div>
-                    </div>
-                    <div>
-                      <div class="vm-l">OUT AMPS</div>
-                      <div class="vm-v ok" id="vfdAmps">0.0 A</div>
-                    </div>
-                    <div>
-                      <div class="vm-l">MOTOR RPM</div>
-                      <div class="vm-v ok" id="vfdRpm">0</div>
-                    </div>
-                    <div>
-                      <div class="vm-l">STO (S1/S2)</div>
-                      <div class="vm-v ok" id="vfdSto">CLOSED</div>
-                    </div>
-                    <div>
-                      <div class="vm-l">BOXES (CTU)</div>
-                      <div class="vm-v cyan" id="boxCount">0</div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="pot-wrap mono">
-                  <div class="pot-head">
-                    <span>PLC SPEED REF (Hz)</span>
-                    <span id="targetHzLbl" style="color:var(--amber);">60.0 Hz</span>
-                  </div>
-                  <input type="range" id="hzSlider" class="vfd-slider" min="15" max="60" value="60" step="1" />
-                </div>
-
-                <div class="pb-row mono">
-                  <button class="hw-btn hw-start" id="btnStart">▶ PB_START (NO)</button>
-                  <button class="hw-btn hw-stop" id="btnStop">■ PB_STOP (NC)</button>
-                </div>
-              </div>
-
-              <!-- Dual-Channel Category 3 Safety Relay -->
-              <div class="safety-box mono">
-                <div class="safety-hdr">
-                  <span>SAFETY RELAY (CAT-3 / PLd)</span>
-                  <span id="srState" style="color:var(--green);">K1/K2 ENERGIZED</span>
-                </div>
-                <div class="ch-grid">
-                  <div class="ch-pill"><span>CH1 (S11-S12)</span><span class="ch-val ok" id="ch1Val">24V</span></div>
-                  <div class="ch-pill"><span>CH2 (S21-S22)</span><span class="ch-val ok" id="ch2Val">24V</span></div>
-                  <div class="ch-pill"><span>STO (13-14/23-24)</span><span class="ch-val ok" id="stoVal">OK</span></div>
-                  <div class="ch-pill"><span>AUX TO PLC (31-32)</span><span class="ch-val ok" id="auxVal">1</span></div>
-                </div>
-                <button class="estop-btn mono" id="btnEstop">E-STOP (2x NC) — PUSH TO TRIP</button>
-                <button class="hw-btn hw-reset mono" id="btnSafetyReset" style="width:100%;">↺ PRESS SAFETY RESET (S33-S34)</button>
-              </div>
-            </div>
-
-            <!-- RIGHT COLUMN: CONVEYOR CANVAS + FAULT INJECTION + DIAGNOSTICS -->
-            <div class="conv-col">
-              <div class="conv-stage">
-                <canvas id="convCanvas" width="800" height="265"></canvas>
-              </div>
-
-              <div>
-                <div class="mono" style="font-size:0.73rem; color:var(--muted); margin-bottom:7px;">INJECT REAL PLANT-FLOOR FAULTS &amp; TESTS:</div>
-                <div class="fault-bar mono">
-                  <button class="fault-btn" data-fault="open_disc">60Hz / 0 RPM (Open Disconnect)</button>
-                  <button class="fault-btn" data-fault="locked_brake">Locked Brake (High Amps → OL-07)</button>
-                  <button class="fault-btn" data-fault="ch1_snap">Snap E-Stop CH1 Only (Discrepancy!)</button>
-                  <button class="fault-btn" data-fault="box_jam">Jam Box on PE_01 (TON 4s Trip)</button>
-                  <button class="fault-btn" id="btnSwapXio">Trap: Flip NC Stop XIC ↔ XIO</button>
-                  <button class="fault-btn reset-all" id="btnResetAll">↺ Clear All Faults</button>
-                </div>
-              </div>
-
-              <div class="diag-banner" id="diagBanner">
-                <strong>SYSTEM READY:</strong> Dual-channel E-Stop (CH1 + CH2) healthy, Safety Relay K1/K2 energized (VFD STO closed), and Ladder Logic in <strong>ONLINE/RUN</strong>. Inject any fault above—or open the <a href="./lab/" style="color:var(--cyan); text-decoration:underline;"><strong>UrsaLadder Workbench</strong></a> to drag-and-drop rungs, configure EtherNet/IP, and probe with meters!
-              </div>
-            </div>
-          </div>
-
-          <!-- LIVE LADDER VIEW -->
-          <div class="studio-wrap">
-            <div class="studio-chrome mono">
-              <div class="studio-tabs">
-                <button class="s-tab active" data-tab="ladder">Main — Ladder Diagram</button>
-                <button class="s-tab" data-tab="tags">Controller Tags (Monitor)</button>
-              </div>
-              <div class="studio-mode"><span class="dot"></span> ONLINE / RUN • SCAN: 2.4 ms • I/O OK</div>
-            </div>
-
-            <!-- TAB 1: LADDER LOGIC -->
-            <div class="studio-body mono" id="tabLadder">
-              <div class="studio-hint">
-                <span>MainTask → MainProgram → Main (North-American Ladder Style — Green = Logic TRUE / Energized)</span>
-                <span style="color:var(--amber);">Click <strong>PB_Stop_NC</strong> on Rung 0 to test XIC ↔ XIO (or <a href="./lab/" style="color:var(--cyan); text-decoration:underline;">edit all rungs in /lab/</a>)!</span>
-              </div>
-
-              <!-- RUNG 0: SAFETY & PERMISSIVES -->
-              <div class="rung">
-                <div class="rung-num">0</div>
-                <div>
-                  <div class="rung-comment">// Rung 0: Safety Relay Aux (Monitoring Only — STO is hardwired!) + Physical NC Stop Button (uses XIC!) + VFD Healthy</div>
-                  <div class="rung-wire">
-                    <div class="w-seg on" id="w0_0"></div>
-                    <div class="instr">
-                      <div class="i-tag">Safety_Relay_OK</div>
-                      <div class="i-sym on" id="i_sr">] [</div>
-                      <div class="i-sub">XIC (Aux)</div>
-                    </div>
-                    <div class="w-seg on" id="w0_1"></div>
-                    <div class="instr clickable" id="clickStopInstr" title="Click to toggle XIC vs XIO on physical NC Stop Button!">
-                      <div class="i-tag">PB_Stop_NC</div>
-                      <div class="i-sym on" id="i_stop">] [</div>
-                      <div class="i-sub" id="i_stop_sub">XIC (NC=1)</div>
-                    </div>
-                    <div class="w-seg on" id="w0_2"></div>
-                    <div class="instr">
-                      <div class="i-tag">VFD_Faulted</div>
-                      <div class="i-sym on" id="i_vflt">]/ [</div>
-                      <div class="i-sub">XIO</div>
-                    </div>
-                    <div class="w-seg grow on" id="w0_3"></div>
-                    <div class="instr">
-                      <div class="i-tag">Permissives_OK</div>
-                      <div class="i-sym on" id="i_perm">( )</div>
-                      <div class="i-sub">OTE</div>
-                    </div>
-                    <div class="w-seg on" id="w0_4"></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- RUNG 1: START / STOP SEAL-IN CIRCUIT -->
-              <div class="rung">
-                <div class="rung-num">1</div>
-                <div>
-                  <div class="rung-comment">// Rung 1: Non-Retentive Start/Stop Seal-In (OTE clears at prescan on power loss — safer than OTL/OTU!)</div>
-                  <div class="rung-wire">
-                    <div class="w-seg on" id="w1_0"></div>
-                    <div class="instr">
-                      <div class="i-tag">Permissives_OK</div>
-                      <div class="i-sym on" id="i_perm1">] [</div>
-                      <div class="i-sub">XIC</div>
-                    </div>
-                    <div class="w-seg on" id="w1_1"></div>
-                    <div class="branch on" id="br_seal">
-                      <div class="branch-row">
-                        <div class="w-seg" id="w1_b1a"></div>
-                        <div class="instr">
-                          <div class="i-tag">PB_Start_NO</div>
-                          <div class="i-sym" id="i_start">] [</div>
-                          <div class="i-sub">XIC (Momentary)</div>
-                        </div>
-                        <div class="w-seg grow" id="w1_b1b"></div>
-                      </div>
-                      <div class="branch-row">
-                        <div class="w-seg on" id="w1_b2a"></div>
-                        <div class="instr">
-                          <div class="i-tag">Conv_Run_Cmd</div>
-                          <div class="i-sym on" id="i_seal">] [</div>
-                          <div class="i-sub">XIC (Seal-In)</div>
-                        </div>
-                        <div class="w-seg grow on" id="w1_b2b"></div>
-                      </div>
-                    </div>
-                    <div class="w-seg on" id="w1_2"></div>
-                    <div class="instr">
-                      <div class="i-tag">Jam_Timer.DN</div>
-                      <div class="i-sym on" id="i_jamdn">]/ [</div>
-                      <div class="i-sub">XIO</div>
-                    </div>
-                    <div class="w-seg grow on" id="w1_3"></div>
-                    <div class="instr">
-                      <div class="i-tag">Conv_Run_Cmd</div>
-                      <div class="i-sym on" id="i_runote">( )</div>
-                      <div class="i-sub">OTE → VFD:O.Start</div>
-                    </div>
-                    <div class="w-seg on" id="w1_4"></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- RUNG 2: PHOTOEYE JAM DETECTION TIMER (TON) -->
-              <div class="rung">
-                <div class="rung-num">2</div>
-                <div>
-                  <div class="rung-comment">// Rung 2: Photoeye Jam Detection (TON) — If PE_01 stays blocked for 4,000 ms while running, .DN trips Rung 1!</div>
-                  <div class="rung-wire">
-                    <div class="w-seg on" id="w2_0"></div>
-                    <div class="instr">
-                      <div class="i-tag">Conv_Run_Cmd</div>
-                      <div class="i-sym on" id="i_run2">] [</div>
-                      <div class="i-sub">XIC</div>
-                    </div>
-                    <div class="w-seg" id="w2_1"></div>
-                    <div class="instr">
-                      <div class="i-tag">PE_01_Blocked</div>
-                      <div class="i-sym" id="i_pe2">] [</div>
-                      <div class="i-sub">XIC (PNP Sensor)</div>
-                    </div>
-                    <div class="w-seg grow" id="w2_2"></div>
-                    <div class="fb-box" id="fb_ton">
-                      <div class="fb-head"><span>TON</span><span>Timer On Delay</span></div>
-                      <div class="fb-body">
-                        <div class="fb-row"><span>Timer</span><span>Jam_Timer</span></div>
-                        <div class="fb-row"><span>Preset</span><span>4000 ms</span></div>
-                        <div class="fb-row"><span>Accum</span><span id="tonAcc">0 ms</span></div>
-                        <div class="fb-bits">
-                          <span class="fb-bit" id="tonEn">.EN</span>
-                          <span class="fb-bit" id="tonTt">.TT</span>
-                          <span class="fb-bit" id="tonDn">.DN</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="w-seg" id="w2_3"></div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- RUNG 3: PACKAGE COUNTER (CTU) -->
-              <div class="rung">
-                <div class="rung-num">3</div>
-                <div>
-                  <div class="rung-comment">// Rung 3: Rising-Edge Package Counter (CTU counts each False-to-True transition of PE_01_Blocked)</div>
-                  <div class="rung-wire">
-                    <div class="w-seg on" id="w3_0"></div>
-                    <div class="instr">
-                      <div class="i-tag">PE_01_Blocked</div>
-                      <div class="i-sym" id="i_pe3">] [</div>
-                      <div class="i-sub">XIC</div>
-                    </div>
-                    <div class="w-seg grow" id="w3_1"></div>
-                    <div class="fb-box" id="fb_ctu">
-                      <div class="fb-head"><span>CTU</span><span>Count Up</span></div>
-                      <div class="fb-body">
-                        <div class="fb-row"><span>Counter</span><span>Box_Counter</span></div>
-                        <div class="fb-row"><span>Preset</span><span>100</span></div>
-                        <div class="fb-row"><span>Accum</span><span id="ctuAcc">0</span></div>
-                        <div class="fb-bits">
-                          <span class="fb-bit" id="ctuCu">.CU</span>
-                          <span class="fb-bit" id="ctuDn">.DN</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div class="w-seg" id="w3_2"></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- TAB 2: CONTROLLER TAG MONITOR -->
-            <div class="studio-body mono" id="tabTags" style="display:none;">
-              <table class="tag-table">
-                <thead>
-                  <tr>
-                    <th>Tag Name (Controller Scope)</th>
-                    <th>Data Type</th>
-                    <th>Live Value</th>
-                    <th>Hardware Mapping / Description</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr><td>Safety_Relay_OK</td><td>BOOL</td><td><span class="tag-val-pill v1" id="t_sr">1</span></td><td>Local:1:I.Data.0 — Cat-3 Safety Relay Aux Contact (Monitoring Only)</td></tr>
-                  <tr><td>PB_Stop_NC</td><td>BOOL</td><td><span class="tag-val-pill v1" id="t_stop">1</span></td><td>Local:1:I.Data.1 — Physical Normally Closed Stop PB (1 at rest)</td></tr>
-                  <tr><td>PB_Start_NO</td><td>BOOL</td><td><span class="tag-val-pill" id="t_start">0</span></td><td>Local:1:I.Data.2 — Physical Normally Open Start PB (Momentary)</td></tr>
-                  <tr><td>PE_01_Blocked</td><td>BOOL</td><td><span class="tag-val-pill" id="t_pe">0</span></td><td>Local:1:I.Data.3 — 3-Wire PNP Sourcing Photoeye → Sinking Input Card</td></tr>
-                  <tr><td>Conv_Run_Cmd</td><td>BOOL</td><td><span class="tag-val-pill v1" id="t_run">1</span></td><td>Alias → Conv_VFD:O.Start (EtherNet/IP Output Assembly)</td></tr>
-                  <tr><td>Conv_VFD:I.OutputFreq</td><td>INT (×0.01)</td><td><span class="tag-val-pill va" id="t_hz">60.0 Hz</span></td><td>UrsaDrive 500 Actual Frequency Feedback over Industrial Ethernet</td></tr>
-                  <tr><td>Conv_VFD:I.OutputCurrent</td><td>REAL</td><td><span class="tag-val-pill va" id="t_amp">4.6 A</span></td><td>UrsaDrive 500 Output Current Feedback (0A = Open, High = Locked)</td></tr>
-                  <tr><td>Conv_VFD:I.DCBusVolts</td><td>INT</td><td><span class="tag-val-pill va" id="t_bus">652 VDC</span></td><td>Rectified 480VAC 3-Phase Bus (~1.35 × Line RMS; spikes on decel)</td></tr>
-                  <tr><td>VFD_Faulted</td><td>BOOL</td><td><span class="tag-val-pill" id="t_vflt">0</span></td><td>Conv_VFD:I.Faulted (Trips on OL-07 Motor Overload)</td></tr>
-                  <tr><td>Jam_Timer.ACC / .DN</td><td>TIMER</td><td><span class="tag-val-pill" id="t_ton">0 ms (DN=0)</span></td><td>TON Preset 4000 ms — Stops conveyor on blocked photoeye jam</td></tr>
-                  <tr><td>Box_Counter.ACC</td><td>COUNTER</td><td><span class="tag-val-pill v1" id="t_ctu">0</span></td><td>CTU Total Packages Counted by PE_01</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+        <a class="progress mono" id="progressStrip" href="./lab/">
+          <span class="dot"></span>
+          <span id="progressText">14 Free Browser Exercises — Zero Install, Runs Live at 10 ms Scan</span>
+        </a>
       </div>
     </section>
 
-    <!-- LATEST SHORTS -->
     <section id="shorts">
       <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker mono">Watch Now on YouTube (@UrsaSys)</div>
-          <h2>Fast Plant-Floor Shorts</h2>
-          <p class="sec-sub">Tight 45–75 second breakdowns designed for busy maintenance techs and controls engineers—zero water, straight signal.</p>
+        <div class="kicker mono">Interactive Challenge Hub</div>
+        <h2>Watch the Short → Fix the Exact Fault</h2>
+        <p class="sub">See the breakdown, then solve the same problem yourself in the Workbench.</p>
+        <div class="grid">
+          <article class="card">
+            <div class="tag mono">SHORT #01 • VFD DIAGNOSTICS</div>
+            <h3>VFD Says 60 Hz, Motor Not Turning</h3>
+            <p>Everyone is blaming the PLC. Work downstream of the drive and find the real open.</p>
+            <div class="actions">
+              <a class="btn" href="https://www.youtube.com/@UrsaSys/shorts" target="_blank" rel="noopener">Watch Short</a>
+              <a class="btn btn-primary" href="./lab/?ex=m3_vfd60hz">Fix This Fault in Lab →</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="tag mono">SHORT #02 • SAFETY CIRCUITS</div>
+            <h3>Why E-Stops Are Wired Dual-Channel NC</h3>
+            <p>One channel opens and the other does not. See why the safety relay refuses to reset.</p>
+            <div class="actions">
+              <a class="btn" href="https://www.youtube.com/@UrsaSys/shorts" target="_blank" rel="noopener">Watch Short</a>
+              <a class="btn btn-primary" href="./lab/?ex=m4_discrepancy">Fix This Fault in Lab →</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="tag mono">SHORT #03 • MOTOR TESTING</div>
+            <h3>NEVER Megger a Motor Before Doing THIS!</h3>
+            <p>Isolate the drive first, or 1,000 VDC goes backward into its IGBTs.</p>
+            <div class="actions">
+              <a class="btn" href="https://www.youtube.com/@UrsaSys/shorts" target="_blank" rel="noopener">Watch Short</a>
+              <a class="btn btn-primary" href="./lab/?ex=m6_irtest">Run IR Test in Lab →</a>
+            </div>
+          </article>
         </div>
-        <div class="grid-3">
-          <div class="card">
-            <div>
-              <span class="badge badge-amber mono">SHORT #01 • VFD DIAGNOSTICS</span>
-              <h3>VFD Says 60 Hz, Motor Not Turning — What Do You Check?</h3>
-              <p>Operations wants an ETA and everyone is already blaming the PLC logic. Spoiler: it’s downstream—here’s the exact 5-step sequence.</p>
-            </div>
-            <a class="card-link mono" href="https://www.youtube.com/@UrsaSys/shorts" target="_blank" rel="noopener">WATCH ON @UrsaSys →</a>
-          </div>
-          <div class="card">
-            <div>
-              <span class="badge badge-cyan mono">SHORT #02 • CONTROLS BASICS</span>
-              <h3>Why E-Stops Are Wired Normally Closed (0 vs. 1 Made Simple)</h3>
-              <p>Normally Open Start = 0 at rest, 1 when pressed. Normally Closed E-Stop = 1 always flowing, drops to 0 if pressed or snapped.</p>
-            </div>
-            <a class="card-link mono" href="https://www.youtube.com/@UrsaSys/shorts" target="_blank" rel="noopener">WATCH ON @UrsaSys →</a>
-          </div>
-          <div class="card">
-            <div>
-              <span class="badge badge-red mono">SHORT #03 • MEGGER &amp; VFD SAFETY</span>
-              <h3>NEVER Megger a Motor Before Doing THIS!</h3>
-              <p>Sending 1,000 VDC backward into a VFD fries its IGBTs instantly—how to isolate, test T1/T2/T3 to frame, and read megohms safely.</p>
-            </div>
-            <a class="card-link mono" href="https://www.youtube.com/@UrsaSys/shorts" target="_blank" rel="noopener">WATCH ON @UrsaSys →</a>
-          </div>
+
+        <h3 class="labs-head">Featured Hands-On Labs</h3>
+        <div class="grid">
+          <a class="card" href="./lab/?ex=m12_sorter_quest">
+            <h3>Mini Barcode Sorter Shift Quest</h3>
+            <p>Chase no-reads, multi-reads and fail-to-divert faults through a shift.</p>
+            <span>Open Lab →</span>
+          </a>
+          <a class="card" href="./lab/?ex=m8_pumptank">
+            <h3>Pump &amp; Tank Level + 1 Hz Flasher</h3>
+            <p>Auto pump-down control with a high-level alarm; the two-timer beacon follows as Exercise 11.</p>
+            <span>Open Lab →</span>
+          </a>
+          <a class="card" href="./lab/?ex=m11_motor_wiring">
+            <h3>3-Phase VFD, Fail-Safe Brake &amp; LOTO Wiring</h3>
+            <p>Wire the motor and brake, then sort out phase reversal safely.</p>
+            <span>Open Lab →</span>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- INTERACTIVE INTERVIEW PREP CHEAT SHEET -->
     <section id="interview-prep">
       <div class="container">
-        <div class="sec-head">
-          <div class="sec-kicker mono">Quick Reference // Controls Tech &amp; Engineer</div>
-          <h2>Most-Asked Controls Interview Questions</h2>
-          <p class="sec-sub">Click any question for the accurate plant-floor answer—then subscribe on <a href="https://www.youtube.com/@UrsaSys" target="_blank" style="color:var(--amber);text-decoration:underline;">YouTube (@UrsaSys)</a> for full Drive-and-Listen prep.</p>
-        </div>
+        <div class="kicker mono">Controls Tech &amp; Engineer</div>
+        <h2>Most-Asked Controls Interview Questions</h2>
+        <p class="sub">Click any question for the plant-floor answer.</p>
         <div class="qa-list">
           <details class="qa" open>
             <summary><span><span class="qtag mono">Q01</span>VFD displays 60 Hz with no faults, but the motor isn’t turning. What do you check?</span><span class="plus">+</span></summary>
@@ -899,674 +235,34 @@
         </div>
       </div>
     </section>
-
-    <!-- BRAND & TOOL REVIEW PARTNER SECTION -->
-    <section id="partners">
-      <div class="container">
-        <div class="partner-box">
-          <div class="partner-grid">
-            <div>
-              <div class="sec-kicker mono">Hardware Reviews &amp; Technical Showcases</div>
-              <h2>Partner With Ursa Systems Automation</h2>
-              <p class="sec-sub" style="margin-bottom: 10px;">
-                We produce honest, 4K technical demonstrations for working maintenance technicians, controls engineers, panel builders, and commercial shops—going far beyond generic tabletop unboxings.
-              </p>
-              <ul class="check-list">
-                <li><span>✓</span><div><strong>Returnable Demo / Refurb Loaners Welcome:</strong> Gear does not need to be brand new, and we are happy to work on a strict 2–3 week return schedule.</div></li>
-                <li><span>✓</span><div><strong>Pre-Planned Real Test Setups:</strong> Tell us the exact model &amp; accessories in advance so we build an authentic control-panel, VFD, metal-tag, or diagnostic rig to showcase every technical feature accurately.</div></li>
-                <li><span>✓</span><div><strong>Multi-Format Reach:</strong> Dedicated 4K long-form walkthroughs + high-retention vertical YouTube Shorts ("Industrial ASMR" &amp; rapid tips).</div></li>
-              </ul>
-              <a class="btn btn-primary" href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a>
-            </div>
-
-            <div class="partner-card">
-              <h4 class="mono">Equipment Categories We Review</h4>
-              <div class="tag-wrap mono">
-                <span class="chip">Multimeters &amp; Clamp Meters</span>
-                <span class="chip">Meggers / Insulation Testers</span>
-                <span class="chip">Thermal Cameras</span>
-                <span class="chip">MOPA Fiber Lasers</span>
-                <span class="chip">Pulsed Laser Cleaners</span>
-                <span class="chip">Industrial Label Makers</span>
-                <span class="chip">PLCs / VFDs / Sensors</span>
-                <span class="chip">VDE Insulated Hand Tools</span>
-                <span class="chip">Field Commissioning Routers</span>
-                <span class="chip">LOTO &amp; Panel Safety Gear</span>
-                <span class="chip">Engineering 3D Printers</span>
-              </div>
-              <div style="font-size:0.84rem; color:var(--muted); border-top:1px solid var(--border); padding-top:13px;">
-                <strong style="color:var(--text);">Production Standard:</strong> 4K visual clarity • Broadcast Shure SM7B voiceover • Strictly safety-compliant (OSHA LOTO, Cat-3/PLd safety &amp; NFPA 70E boundaries respected on camera).
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer>
     <div class="container">
-      <div class="footer-flex">
-        <div class="mono" style="color:var(--text); font-weight:700;">URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" style="color:var(--amber);">@UrsaSys</a></div>
-        <div class="mono"><a href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Systems%20Feedback" style="color:var(--cyan);">Feedback</a> • <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry" style="color:var(--amber);">Commercial &amp; Hiring License</a> • <a href="mailto:sl@ursasystemsautomation.com" style="color:var(--cyan);">sl@ursasystemsautomation.com</a></div>
+      <div class="mono">URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a></div>
+      <div class="foot-links">
+        <a href="./partners.html">Brand &amp; Tool Reviews</a>
+        <a href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Systems%20Feedback">Send Feedback</a>
+        <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">Commercial &amp; Hiring License</a>
       </div>
-      <p class="disclaimer">
-        <strong>License:</strong> Free for individual personal learning and self-study. Commercial, corporate training, onboarding, or technical interview/assessment use requires a separate paid license (contact <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry" style="color:var(--amber);text-decoration:underline;">sl@ursasystemsautomation.com</a>). Independent educational simulator and training platform; not affiliated with or endorsed by Rockwell Automation, Siemens, or any equipment manufacturer or employer. Third-party trademarks mentioned in educational guides belong to their respective owners. Not for engineering design, safety validation, or live-equipment procedures—always follow your facility’s official Lockout/Tagout (LOTO), NFPA 70E arc-flash PPE, laser safety, and OEM procedures.
-      </p>
+      <p class="disclaimer"><strong>License:</strong> Free for individual personal learning and self-study. Commercial, corporate training, onboarding, or technical interview/assessment use requires a separate paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">sl@ursasystemsautomation.com</a>). Independent educational simulator; not affiliated with or endorsed by any manufacturer or employer. Third-party trademarks belong to their respective owners. Not for engineering design, safety validation, or live-equipment procedures — always follow your facility’s Lockout/Tagout (LOTO), NFPA 70E arc-flash PPE, laser safety, and OEM procedures.</p>
     </div>
   </footer>
 
-  <!-- ============================================================
-       LADDER + DUAL-CHANNEL SAFETY + VFD SIMULATOR ENGINE
-       ============================================================ -->
   <script>
     (function () {
-      const canvas = document.getElementById('convCanvas');
-      const ctx = canvas.getContext('2d');
-      const $ = id => document.getElementById(id);
-
-      // Tabs (Ladder vs Controller Tags)
-      document.querySelectorAll('.s-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-          document.querySelectorAll('.s-tab').forEach(t => t.classList.remove('active'));
-          tab.classList.add('active');
-          $('tabLadder').style.display = tab.dataset.tab === 'ladder' ? 'block' : 'none';
-          $('tabTags').style.display = tab.dataset.tab === 'tags' ? 'block' : 'none';
-        });
-      });
-
-      const state = {
-        // Dual-channel E-Stop & Cat-3 Safety Relay
-        estopPressed: false,
-        ch1WireBroken: false,
-        safetyRelayLatched: true, // Requires monitored Reset button once dropped!
-        discrepancyFault: false,
-
-        // Physical Pushbuttons & Ladder Trap
-        pbStopPressed: false,     // Physical NC button: 1 at rest, 0 when pressed
-        pbStartTimer: 0,          // Momentary Start press duration (s)
-        stopUseXIO: false,        // Interactive XIC vs XIO teaching trap!
-
-        // PLC Internal Logic Bits
-        permissivesOk: true,
-        convRunCmd: true,
-        vfdFaulted: false,
-        vfdFaultCode: 'NO FAULT',
-        overloadAccum: 0,
-
-        // TON Jam Timer & CTU Counter
-        jamAccMs: 0,
-        jamPresetMs: 4000,
-        jamDn: false,
-        boxCount: 0,
-        peBlocked: false,
-        pePrev: false,
-
-        // VFD Electrical & Mechanical State
-        fault: null,              // 'open_disc' | 'locked_brake' | 'box_jam' | null
-        targetHz: 60,
-        actualHz: 45,
-        dcBusV: 652,
-        beltOffset: 0,
-        rollerAngle: 0,
-        tickTime: 0,
-
-        boxes: [
-          { x: 95,  w: 72, h: 46, label: 'USA-01' },
-          { x: 320, w: 64, h: 40, label: 'URSA-2' },
-          { x: 560, w: 78, h: 48, label: 'CTRL-9' }
-        ]
-      };
-
-      const PE_X = 505;
-
-      function setBanner(html, isAlert) {
-        const b = $('diagBanner');
-        b.innerHTML = html;
-        b.classList.toggle('alert', !!isAlert);
+      try {
+        const data = JSON.parse(localStorage.getItem('ursaLadder_v1'));
+        const done = Object.entries((data && data.completed) || {})
+          .filter(([id, ok]) => ok && id !== 'free').length;
+        if (done > 0) {
+          document.getElementById('progressText').textContent =
+            'Your Progress: ' + Math.min(done, 14) + ' / 14 Exercises Solved — Continue in Workbench →';
+          document.getElementById('progressStrip').classList.add('active');
+        }
+      } catch (e) {
+        // storage blocked or corrupt: keep the default strip
       }
-
-      function syncFaultBtns() {
-        document.querySelectorAll('.fault-btn[data-fault]').forEach(btn => {
-          const f = btn.dataset.fault;
-          const active = (f === 'ch1_snap' && state.ch1WireBroken) || (state.fault === f);
-          btn.classList.toggle('active', active);
-        });
-        $('btnSwapXio').classList.toggle('active', state.stopUseXIO);
-      }
-
-      // Speed slider
-      $('hzSlider').addEventListener('input', () => {
-        state.targetHz = Number($('hzSlider').value);
-        $('targetHzLbl').textContent = state.targetHz.toFixed(1) + ' Hz';
-      });
-
-      // Momentary Start PB (NO)
-      $('btnStart').addEventListener('click', () => {
-        state.pbStartTimer = 0.45;
-        if (state.jamDn) {
-          state.jamDn = false;
-          state.jamAccMs = 0;
-        }
-        if (state.vfdFaulted && state.fault !== 'locked_brake') {
-          state.vfdFaulted = false;
-          state.vfdFaultCode = 'NO FAULT';
-          state.overloadAccum = 0;
-        }
-        if (!state.safetyRelayLatched) {
-          setBanner('<strong>START BLOCKED BY SAFETY RELAY:</strong> Hardwired VFD Safe Torque Off (STO) is open and <code>Safety_Relay_OK = 0</code>. Restore BOTH E-Stop channels and press <strong>SAFETY RESET</strong> first!', true);
-        } else if (state.stopUseXIO) {
-          setBanner('<strong>XIO TRAP TRIGGERED!</strong> Look at Rung 0: <code>PB_Stop_NC</code> is <strong>1</strong> at rest, so an <strong>XIO —]/ [—</strong> evaluates <strong>FALSE</strong>! Click <code>PB_Stop_NC</code> on Rung 0 to change it back to <strong>XIC —] [—</strong>.', true);
-        } else {
-          setBanner('<strong>START PRESSED:</strong> Rung 1 sealed in <code>Conv_Run_Cmd = 1</code> via OTE → UrsaDrive 500 ramping to ' + state.targetHz.toFixed(1) + ' Hz.', false);
-        }
-      });
-
-      // Momentary Stop PB (NC)
-      $('btnStop').addEventListener('mousedown', () => {
-        state.pbStopPressed = true;
-        setBanner('<strong>PB_STOP (NC) PRESSED:</strong> Physical NC Stop opened (1 → 0) → Rung 0 dropped <code>Permissives_OK</code> → Rung 1 seal-in broke cleanly.', false);
-      });
-      window.addEventListener('mouseup', () => { state.pbStopPressed = false; });
-      $('btnStop').addEventListener('click', () => {
-        state.convRunCmd = false;
-      });
-
-      // Dual-Channel E-Stop Mushroom PB
-      $('btnEstop').addEventListener('click', () => {
-        state.estopPressed = !state.estopPressed;
-        if (state.estopPressed) {
-          state.safetyRelayLatched = false;
-          $('btnEstop').classList.add('tripped');
-          $('btnEstop').textContent = 'E-STOP PRESSED (CH1=0, CH2=0) — PULL OUT';
-          setBanner('<strong>DUAL-CHANNEL E-STOP TRIPPED:</strong> BOTH CH1 (S11-S12) and CH2 (S21-S22) opened → Safety Relay K1/K2 dropped → Hardwired <strong>VFD STO</strong> cut motor torque immediately. Pull out E-Stop, then press <strong>SAFETY RESET</strong>!', true);
-        } else {
-          $('btnEstop').classList.remove('tripped');
-          $('btnEstop').textContent = 'E-STOP (2x NC) — PUSH TO TRIP';
-          setBanner('<strong>E-STOP PULLED OUT (CH1=24V, CH2=24V):</strong> Notice the machine did <em>NOT</em> auto-restart! Press <strong>SAFETY RESET (S33-S34)</strong> to re-energize Safety Relay K1/K2.', false);
-        }
-      });
-
-      // Monitored Safety Reset PB
-      $('btnSafetyReset').addEventListener('click', () => {
-        const ch1Ok = !state.estopPressed && !state.ch1WireBroken;
-        const ch2Ok = !state.estopPressed;
-        if (ch1Ok && ch2Ok) {
-          state.safetyRelayLatched = true;
-          state.discrepancyFault = false;
-          setBanner('<strong>SAFETY RELAY RESET OK!</strong> Both channels verified (CH1=24V, CH2=24V) → K1/K2 energized → VFD STO closed &amp; <code>Safety_Relay_OK = 1</code>. Press <strong>PB_START</strong> to resume.', false);
-        } else {
-          setBanner('<strong>SAFETY RESET REJECTED:</strong> Cannot reset while CH1 or CH2 is open! ' + (state.ch1WireBroken ? 'CH1 wire is still snapped (Discrepancy Fault).' : 'Pull out the E-Stop first.'), true);
-        }
-      });
-
-      // Toggle XIC <-> XIO on Rung 0 NC Stop Button
-      function toggleStopXio() {
-        state.stopUseXIO = !state.stopUseXIO;
-        syncFaultBtns();
-        if (state.stopUseXIO) {
-          setBanner('<strong>LADDER TRAP ACTIVE (XIO ON NC STOP):</strong> Look at Rung 0! Because physical <code>PB_Stop_NC</code> sends 24V (<code>1</code>) at rest, changing it to <strong>XIO (Examine If Open)</strong> breaks Rung 0 and stops the conveyor!', true);
-        } else {
-          setBanner('<strong>FIXED (XIC ON NC STOP):</strong> Physical NC Stop = 1 at rest → <strong>XIC (Examine If Closed)</strong> evaluates TRUE! Press <strong>PB_START</strong> to run.', false);
-        }
-      }
-      $('btnSwapXio').addEventListener('click', toggleStopXio);
-      $('clickStopInstr').addEventListener('click', toggleStopXio);
-
-      // Fault Injection Buttons
-      document.querySelectorAll('.fault-btn[data-fault]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const f = btn.dataset.fault;
-          if (f === 'ch1_snap') {
-            state.ch1WireBroken = true;
-            state.safetyRelayLatched = false;
-            state.discrepancyFault = true;
-            syncFaultBtns();
-            setBanner('<strong>SINGLE-CHANNEL DISCREPANCY FAULT!</strong> CH1 (S11-S12) snapped to <strong>0V</strong> while CH2 is still <strong>24V</strong>. Cat-3 Safety Relay caught the mismatch, dropped K1/K2 + VFD STO, and locked out Safety Reset until CH1 is repaired!', true);
-            return;
-          }
-          // Restore safety for non-safety faults so user sees the VFD/PLC fault clearly
-          state.ch1WireBroken = false;
-          state.discrepancyFault = false;
-          state.estopPressed = false;
-          state.safetyRelayLatched = true;
-          state.stopUseXIO = false;
-          state.vfdFaulted = false;
-          state.vfdFaultCode = 'NO FAULT';
-          state.overloadAccum = 0;
-          state.jamDn = false;
-          state.jamAccMs = 0;
-          $('btnEstop').classList.remove('tripped');
-          $('btnEstop').textContent = 'E-STOP (2x NC) — PUSH TO TRIP';
-          state.fault = f;
-          state.convRunCmd = true;
-          syncFaultBtns();
-
-          if (f === 'open_disc') {
-            setBanner('<strong>FAULT — OPEN LOCAL DISCONNECT:</strong> Look at Rung 1 (<code>Conv_Run_Cmd = 1</code>) and VFD (<strong>' + state.targetHz.toFixed(1) + ' Hz / NO FAULT</strong>), yet belt is stopped and <strong>OUT AMPS = 0.0 A</strong>! Open circuit downstream of VFD. <em>Spoiler: it’s not the PLC!</em>', true);
-          } else if (f === 'locked_brake') {
-            setBanner('<strong>FAULT — LOCKED MOTOR BRAKE:</strong> VFD outputs 480VAC at ' + state.targetHz.toFixed(1) + ' Hz, belt is stalled, current spikes to <strong>19.2 A (Locked Rotor)</strong>! Watch the VFD trip <strong>OL-07 Motor Overload</strong> and drop Rung 0 in ~4 seconds!', true);
-          } else if (f === 'box_jam') {
-            // Park a box squarely across PE_01
-            state.boxes[0].x = PE_X - 36;
-            setBanner('<strong>FAULT — BOX JAMMED ON PHOTOEYE (PE_01):</strong> Watch <strong>Rung 2 (TON Jam_Timer)</strong>! <code>PE_01_Blocked = 1</code> while running → <code>Jam_Timer.ACC</code> counts to <strong>4,000 ms</strong> → <code>.DN</code> opens Rung 1 and halts the conveyor!', true);
-          }
-        });
-      });
-
-      // Reset All
-      $('btnResetAll').addEventListener('click', () => {
-        state.fault = null;
-        state.ch1WireBroken = false;
-        state.discrepancyFault = false;
-        state.estopPressed = false;
-        state.safetyRelayLatched = true;
-        state.stopUseXIO = false;
-        state.vfdFaulted = false;
-        state.vfdFaultCode = 'NO FAULT';
-        state.overloadAccum = 0;
-        state.jamAccMs = 0;
-        state.jamDn = false;
-        state.convRunCmd = true;
-        $('btnEstop').classList.remove('tripped');
-        $('btnEstop').textContent = 'E-STOP (2x NC) — PUSH TO TRIP';
-        syncFaultBtns();
-        setBanner('<strong>ALL FAULTS CLEARED:</strong> Dual-channel safety healthy, VFD clear, Ladder seal-in active, conveyor back in normal run.', false);
-      });
-
-      function setOn(el, cond, cls = 'on') {
-        el.classList.toggle(cls, !!cond);
-      }
-
-      let lastTs = performance.now();
-      function tick(now) {
-        const dt = Math.min(0.05, (now - lastTs) / 1000);
-        lastTs = now;
-        state.tickTime += dt;
-
-        // 1. Evaluate Dual-Channel Cat-3 Safety Relay
-        const ch1Ok = !state.estopPressed && !state.ch1WireBroken;
-        const ch2Ok = !state.estopPressed;
-        if (!ch1Ok || !ch2Ok) {
-          state.safetyRelayLatched = false;
-          if (ch1Ok !== ch2Ok) state.discrepancyFault = true;
-        }
-        const safetyOk = state.safetyRelayLatched && ch1Ok && ch2Ok;
-
-        // 2. Evaluate PLC Scan Cycle (Top-to-Bottom, Left-to-Right!)
-        if (state.pbStartTimer > 0) state.pbStartTimer = Math.max(0, state.pbStartTimer - dt);
-        const pbStartVal = state.pbStartTimer > 0;
-        const pbStopNcVal = !state.pbStopPressed; // Physical NC = 1 at rest!
-
-        // Rung 0: Safety_Relay_OK (XIC) & PB_Stop_NC (XIC or XIO trap) & VFD_Faulted (XIO) -> Permissives_OK
-        const r0_sr   = safetyOk;
-        const r0_stop = state.stopUseXIO ? !pbStopNcVal : pbStopNcVal;
-        const r0_vflt = !state.vfdFaulted;
-        state.permissivesOk = r0_sr && r0_stop && r0_vflt;
-
-        // Rung 1: Permissives_OK & (PB_Start_NO | Conv_Run_Cmd) & !Jam_Timer.DN -> Conv_Run_Cmd (OTE)
-        const r1_branch = pbStartVal || state.convRunCmd;
-        const r1_notJam = !state.jamDn;
-        state.convRunCmd = state.permissivesOk && r1_branch && r1_notJam;
-
-        // 3. VFD Physics (480VAC -> ~650VDC Bus -> IGBTs, Hardwired STO!)
-        const vfdAllowed = safetyOk && !state.vfdFaulted && state.convRunCmd;
-        const prevHz = state.actualHz;
-        const goalHz = vfdAllowed ? state.targetHz : 0;
-        const rampRate = safetyOk ? 42 : 95; // STO coasts fast
-        if (state.actualHz < goalHz) state.actualHz = Math.min(goalHz, state.actualHz + rampRate * dt);
-        else if (state.actualHz > goalHz) state.actualHz = Math.max(goalHz, state.actualHz - rampRate * dt);
-
-        // Realistic DC Bus voltage: ~650VDC nominal, bumps up toward ~735VDC during deceleration (regen/dynamic braking!)
-        const deceling = (prevHz - state.actualHz) > 0.2 && safetyOk;
-        const targetBus = deceling ? 738 : 652 + Math.sin(now * 0.005) * 3;
-        state.dcBusV += (targetBus - state.dcBusV) * Math.min(1, dt * 6);
-
-        // Motor & Mechanical Belt Motion
-        const locked = state.fault === 'locked_brake';
-        const openDisc = state.fault === 'open_disc';
-        const motorMoving = state.actualHz > 0.5 && !openDisc && !locked;
-        const beltSpeedPx = (motorMoving && state.fault !== 'box_jam') ? (state.actualHz / 60) * 175 : 0;
-
-        state.beltOffset = (state.beltOffset + beltSpeedPx * dt) % 28;
-        if (motorMoving) state.rollerAngle += ((state.actualHz / 60) * 175 / 18) * dt;
-
-        // Move boxes & evaluate Photoeye (PE_01)
-        let peHit = false;
-        state.boxes.forEach((b, idx) => {
-          if (state.fault === 'box_jam' && idx === 0) {
-            b.x = PE_X - b.w * 0.5;
-          } else {
-            b.x += beltSpeedPx * dt;
-            if (b.x > 820) b.x = -b.w - 30;
-          }
-          if (b.x <= PE_X && (b.x + b.w) >= PE_X) peHit = true;
-        });
-        state.peBlocked = peHit;
-
-        // Rung 2: TON Jam_Timer (4000 ms preset)
-        const tonEn = state.convRunCmd && state.peBlocked;
-        if (tonEn) {
-          state.jamAccMs = Math.min(state.jamPresetMs, state.jamAccMs + dt * 1000);
-          if (state.jamAccMs >= state.jamPresetMs && !state.jamDn) {
-            state.jamDn = true;
-            setBanner('<strong>TON JAM TIMER TRIPPED (4,000 ms)!</strong> <code>Jam_Timer.DN</code> went TRUE → XIO on Rung 1 opened → conveyor halted automatically to prevent belt/motor damage!', true);
-          }
-        } else {
-          state.jamAccMs = 0;
-        }
-        const tonTt = tonEn && !state.jamDn;
-
-        // Rung 3: CTU Box_Counter (Rising edge of PE_01_Blocked)
-        if (state.peBlocked && !state.pePrev) {
-          state.boxCount += 1;
-        }
-        state.pePrev = state.peBlocked;
-
-        // VFD Electrical Readouts & OL-07 Overload Trip
-        let outVolts = Math.round((state.actualHz / 60) * 480);
-        let amps = 0.0;
-        let rpm = 0;
-        if (state.actualHz > 0.3) {
-          if (openDisc) {
-            amps = 0.0;
-            rpm = 0;
-          } else if (locked) {
-            amps = 19.2 + Math.sin(now * 0.025) * 0.5;
-            rpm = 0;
-            state.overloadAccum += dt;
-            if (state.overloadAccum >= 4.0 && !state.vfdFaulted) {
-              state.vfdFaulted = true;
-              state.vfdFaultCode = 'OL-07';
-              setBanner('<strong>VFD TRIPPED ON OL-07 (MOTOR OVERLOAD)!</strong> Sustained 19.2 A locked-rotor current tripped the drive → <code>VFD_Faulted = 1</code> opened Rung 0!', true);
-            }
-          } else {
-            amps = 1.5 + (state.actualHz / 60) * 3.1 + Math.sin(now * 0.008) * 0.08;
-            rpm = Math.round((state.actualHz / 60) * 1750);
-          }
-        }
-
-        // --- UPDATE DOM: VFD + SAFETY RELAY ---
-        $('vfdHz').textContent = state.actualHz.toFixed(1) + ' Hz';
-        $('vfdBus').textContent = Math.round(state.dcBusV) + ' VDC';
-        $('vfdVolts').textContent = outVolts + ' VAC';
-        $('vfdAmps').textContent = amps.toFixed(1) + ' A';
-        $('vfdAmps').className = 'vm-v ' + (amps > 12 ? 'danger' : (amps > 0.2 ? 'ok' : ''));
-        $('vfdRpm').textContent = rpm;
-        $('vfdRpm').className = 'vm-v ' + (state.actualHz > 5 && rpm === 0 ? 'danger' : (rpm > 0 ? 'ok' : ''));
-        $('vfdSto').textContent = safetyOk ? 'CLOSED' : 'OPEN!';
-        $('vfdSto').className = 'vm-v ' + (safetyOk ? 'ok' : 'danger');
-        $('boxCount').textContent = state.boxCount;
-
-        $('vfdFltLbl').textContent = state.vfdFaulted ? state.vfdFaultCode : (!safetyOk ? 'SAFE OFF' : 'NO FAULT');
-        $('vfdFltLbl').className = 'vfd-fault-code' + ((state.vfdFaulted || !safetyOk) ? ' flt' : '');
-
-        // Safety Relay indicators
-        $('ch1Val').textContent = ch1Ok ? '24V' : '0V';
-        $('ch1Val').className = 'ch-val ' + (ch1Ok ? 'ok' : 'err');
-        $('ch2Val').textContent = ch2Ok ? '24V' : '0V';
-        $('ch2Val').className = 'ch-val ' + (ch2Ok ? 'ok' : 'err');
-        $('stoVal').textContent = safetyOk ? 'OK' : 'OPEN';
-        $('stoVal').className = 'ch-val ' + (safetyOk ? 'ok' : 'err');
-        $('auxVal').textContent = safetyOk ? '1' : '0';
-        $('auxVal').className = 'ch-val ' + (safetyOk ? 'ok' : 'err');
-
-        if (state.discrepancyFault) {
-          $('srState').textContent = 'CH1/CH2 DISCREPANCY!';
-          $('srState').style.color = '#ef4444';
-        } else if (!safetyOk) {
-          $('srState').textContent = (ch1Ok && ch2Ok) ? 'AWAITING RESET' : 'TRIPPED (K1/K2 OPEN)';
-          $('srState').style.color = (ch1Ok && ch2Ok) ? '#22d3ee' : '#ef4444';
-        } else {
-          $('srState').textContent = 'K1/K2 ENERGIZED';
-          $('srState').style.color = '#22c55e';
-        }
-        $('btnSafetyReset').classList.toggle('pulse', !safetyOk && ch1Ok && ch2Ok);
-
-        // Topbar LEDs
-        $('ledSto').className = 'led ' + (safetyOk ? 'on-g' : 'on-r');
-        $('ledRun').className = 'led ' + (state.actualHz > 1 ? 'on-g' : '');
-        $('ledFault').className = 'led ' + ((state.vfdFaulted || !safetyOk || state.jamDn) ? 'on-r' : (openDisc ? 'on-a' : ''));
-
-        // --- UPDATE LIVE LADDER RUNG GREEN HIGHLIGHTING ---
-        // Rung 0
-        setOn($('i_sr'), r0_sr);
-        setOn($('w0_1'), r0_sr);
-        $('i_stop').textContent = state.stopUseXIO ? ']/ [' : '] [';
-        $('i_stop_sub').textContent = state.stopUseXIO ? 'XIO (TRAP!)' : 'XIC (NC=1)';
-        $('i_stop').className = 'i-sym' + (r0_stop ? ' on' : (state.stopUseXIO ? ' warn-xio' : ''));
-        setOn($('w0_2'), r0_sr && r0_stop);
-        setOn($('i_vflt'), r0_vflt);
-        setOn($('w0_3'), state.permissivesOk);
-        setOn($('i_perm'), state.permissivesOk);
-        setOn($('w0_4'), state.permissivesOk);
-
-        // Rung 1
-        setOn($('i_perm1'), state.permissivesOk);
-        setOn($('w1_1'), state.permissivesOk);
-        setOn($('br_seal'), state.permissivesOk && r1_branch);
-        setOn($('w1_b1a'), state.permissivesOk);
-        setOn($('i_start'), pbStartVal);
-        setOn($('w1_b1b'), state.permissivesOk && pbStartVal);
-        setOn($('w1_b2a'), state.permissivesOk);
-        setOn($('i_seal'), state.convRunCmd);
-        setOn($('w1_b2b'), state.permissivesOk && state.convRunCmd);
-        setOn($('w1_2'), state.permissivesOk && r1_branch);
-        setOn($('i_jamdn'), r1_notJam);
-        setOn($('w1_3'), state.convRunCmd);
-        setOn($('i_runote'), state.convRunCmd);
-        setOn($('w1_4'), state.convRunCmd);
-
-        // Rung 2 (TON)
-        setOn($('i_run2'), state.convRunCmd);
-        setOn($('w2_1'), state.convRunCmd);
-        setOn($('i_pe2'), state.peBlocked);
-        setOn($('w2_2'), tonEn);
-        setOn($('w2_3'), tonEn);
-        $('fb_ton').className = 'fb-box' + (state.jamDn ? ' done' : (tonEn ? ' on' : ''));
-        $('tonAcc').textContent = Math.round(state.jamAccMs) + ' ms';
-        $('tonEn').className = 'fb-bit' + (tonEn ? ' on' : '');
-        $('tonTt').className = 'fb-bit' + (tonTt ? ' on' : '');
-        $('tonDn').className = 'fb-bit' + (state.jamDn ? ' dn-red' : '');
-
-        // Rung 3 (CTU)
-        setOn($('i_pe3'), state.peBlocked);
-        setOn($('w3_1'), state.peBlocked);
-        setOn($('w3_2'), state.peBlocked);
-        $('fb_ctu').className = 'fb-box' + (state.peBlocked ? ' on' : '');
-        $('ctuAcc').textContent = state.boxCount;
-        $('ctuCu').className = 'fb-bit' + (state.peBlocked ? ' on' : '');
-        $('ctuDn').className = 'fb-bit' + (state.boxCount >= 100 ? ' on' : '');
-
-        // Controller Tags Monitor Table
-        $('t_sr').textContent = safetyOk ? '1' : '0';
-        $('t_sr').className = 'tag-val-pill ' + (safetyOk ? 'v1' : 'v0r');
-        $('t_stop').textContent = pbStopNcVal ? '1' : '0';
-        $('t_stop').className = 'tag-val-pill ' + (pbStopNcVal ? 'v1' : 'v0r');
-        $('t_start').textContent = pbStartVal ? '1' : '0';
-        $('t_start').className = 'tag-val-pill ' + (pbStartVal ? 'v1' : '');
-        $('t_pe').textContent = state.peBlocked ? '1' : '0';
-        $('t_pe').className = 'tag-val-pill ' + (state.peBlocked ? 'va' : '');
-        $('t_run').textContent = state.convRunCmd ? '1' : '0';
-        $('t_run').className = 'tag-val-pill ' + (state.convRunCmd ? 'v1' : '');
-        $('t_hz').textContent = state.actualHz.toFixed(1) + ' Hz';
-        $('t_amp').textContent = amps.toFixed(1) + ' A';
-        $('t_amp').className = 'tag-val-pill ' + (amps > 12 ? 'v0r' : 'va');
-        $('t_bus').textContent = Math.round(state.dcBusV) + ' VDC';
-        $('t_vflt').textContent = state.vfdFaulted ? '1 (' + state.vfdFaultCode + ')' : '0';
-        $('t_vflt').className = 'tag-val-pill ' + (state.vfdFaulted ? 'v0r' : '');
-        $('t_ton').textContent = Math.round(state.jamAccMs) + ' ms (DN=' + (state.jamDn ? '1' : '0') + ')';
-        $('t_ton').className = 'tag-val-pill ' + (state.jamDn ? 'v0r' : (tonEn ? 'va' : ''));
-        $('t_ctu').textContent = state.boxCount;
-
-        drawCanvas(ch1Ok, ch2Ok, safetyOk, motorMoving, amps);
-        requestAnimationFrame(tick);
-      }
-
-      const LOG_W = 800, LOG_H = 265;
-      let cssW = 800, cssH = 265, dpr = window.devicePixelRatio || 1;
-      function syncHomeCanvas() {
-        const rect = canvas.getBoundingClientRect();
-        if (rect.width < 40 || rect.height < 40) return;
-        cssW = rect.width; cssH = rect.height; dpr = window.devicePixelRatio || 1;
-        const tw = Math.round(cssW * dpr), th = Math.round(cssH * dpr);
-        if (canvas.width !== tw || canvas.height !== th) { canvas.width = tw; canvas.height = th; }
-      }
-      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncHomeCanvas).observe(canvas);
-      window.addEventListener('resize', syncHomeCanvas);
-      syncHomeCanvas();
-
-      function drawCanvas(ch1Ok, ch2Ok, safetyOk, motorMoving, amps) {
-        syncHomeCanvas();
-        const w = LOG_W, h = LOG_H;
-        ctx.save();
-        ctx.scale(dpr, dpr);
-        ctx.clearRect(0, 0, cssW, cssH);
-        const sc = Math.min(cssW / LOG_W, cssH / LOG_H);
-        ctx.translate((cssW - LOG_W * sc) * 0.5, (cssH - LOG_H * sc) * 0.5);
-        ctx.scale(sc, sc);
-
-        // Engineering Grid
-        ctx.strokeStyle = 'rgba(148,163,184,0.055)';
-        ctx.lineWidth = 1;
-        for (let gx = 0; gx < w; gx += 32) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
-        for (let gy = 0; gy < h; gy += 32) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
-
-        // --- TOP: DUAL-CHANNEL SAFETY LOOP (CH1 & CH2) ---
-        ctx.font = 'bold 11px Consolas, monospace';
-        // Channel 1 wire (y=22)
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillText('E-STOP CH1 (NC):', 16, 26);
-        if (state.ch1WireBroken) {
-          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(132, 22); ctx.lineTo(222, 22); ctx.lineTo(230, 15); ctx.stroke();
-          ctx.strokeStyle = '#475569';
-          ctx.beginPath(); ctx.moveTo(250, 29); ctx.lineTo(258, 22); ctx.lineTo(355, 22); ctx.stroke();
-          for (let k = 0; k < 6; k++) {
-            const a = state.tickTime * 12 + k * 1.05;
-            ctx.strokeStyle = k % 2 ? '#f59e0b' : '#ef4444'; ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(240 + Math.cos(a)*4, 22 + Math.sin(a)*4);
-            ctx.lineTo(240 + Math.cos(a)*13, 22 + Math.sin(a)*13);
-            ctx.stroke();
-          }
-          ctx.fillStyle = '#ef4444'; ctx.fillText('CH1 SNAPPED (0V)', 366, 26);
-        } else {
-          ctx.strokeStyle = ch1Ok ? '#22c55e' : '#ef4444'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(132, 22); ctx.lineTo(355, 22); ctx.stroke();
-          if (ch1Ok) {
-            const dx = 132 + ((state.tickTime * 135) % 220);
-            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(dx, 22, 3, 0, Math.PI*2); ctx.fill();
-          }
-          ctx.fillStyle = ch1Ok ? '#22c55e' : '#ef4444';
-          ctx.fillText(ch1Ok ? '24VDC OK' : 'OPEN (0V)', 366, 26);
-        }
-
-        // Channel 2 wire (y=44)
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillText('E-STOP CH2 (NC):', 16, 48);
-        ctx.strokeStyle = ch2Ok ? '#22c55e' : '#ef4444'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(132, 44); ctx.lineTo(355, 44); ctx.stroke();
-        if (ch2Ok) {
-          const dx2 = 132 + (((state.tickTime * 135) + 110) % 220);
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(dx2, 44, 3, 0, Math.PI*2); ctx.fill();
-        }
-        ctx.fillStyle = ch2Ok ? '#22c55e' : '#ef4444';
-        ctx.fillText(ch2Ok ? '24VDC OK' : 'OPEN (0V)', 366, 48);
-
-        // Safety Relay status pill top-right
-        ctx.fillStyle = safetyOk ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.18)';
-        ctx.strokeStyle = safetyOk ? '#22c55e' : '#ef4444';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.roundRect(535, 11, 248, 42, 8); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = safetyOk ? '#22c55e' : '#fca5a5';
-        ctx.fillText(safetyOk ? 'SAFETY RELAY: K1/K2 CLOSED' : (state.discrepancyFault ? 'DISCREPANCY FAULT -> STO!' : 'SAFETY RELAY: STO OPEN!'), 548, 28);
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '10px Consolas, monospace';
-        ctx.fillText('HARDWIRED STO TO VFD S1/S2', 548, 44);
-
-        // --- PHOTOEYE (PE_01) ---
-        ctx.font = 'bold 11px Consolas, monospace';
-        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.5;
-        ctx.fillRect(PE_X - 11, 72, 22, 22); ctx.strokeRect(PE_X - 11, 72, 22, 22);
-        ctx.strokeStyle = state.peBlocked ? '#f59e0b' : '#ef4444';
-        ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
-        ctx.beginPath(); ctx.moveTo(PE_X, 94); ctx.lineTo(PE_X, state.peBlocked ? 132 : 184); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = state.peBlocked ? '#f59e0b' : '#64748b';
-        ctx.fillText(state.peBlocked ? 'PE_01: BLOCKED (1)' : 'PE_01: CLEAR (0)', PE_X + 16, 86);
-        if (state.jamAccMs > 50) {
-          // Live Jam Timer bar right above PE_01!
-          const pct = state.jamAccMs / state.jamPresetMs;
-          ctx.fillStyle = '#1e293b'; ctx.fillRect(PE_X + 16, 94, 140, 8);
-          ctx.fillStyle = pct >= 1 ? '#ef4444' : '#f59e0b'; ctx.fillRect(PE_X + 16, 94, 140 * pct, 8);
-        }
-
-        // --- CONVEYOR FRAME, BELT & ROLLERS ---
-        const beltY = 184;
-        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(24, beltY, w - 48, 36, 18); ctx.fill(); ctx.stroke();
-
-        // Moving belt treads
-        ctx.strokeStyle = (motorMoving && state.fault !== 'box_jam') ? '#22d3ee' : '#475569';
-        ctx.lineWidth = 2;
-        for (let bx = 42 + state.beltOffset; bx < w - 42; bx += 28) {
-          ctx.beginPath(); ctx.moveTo(bx, beltY + 3); ctx.lineTo(bx + 7, beltY + 11); ctx.stroke();
-        }
-
-        // Rollers
-        for (let rx = 48; rx <= w - 48; rx += 58) {
-          ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(rx, beltY + 18, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = motorMoving ? '#f59e0b' : '#475569';
-          ctx.beginPath();
-          ctx.moveTo(rx, beltY + 18);
-          ctx.lineTo(rx + Math.cos(state.rollerAngle) * 9, beltY + 18 + Math.sin(state.rollerAngle) * 9);
-          ctx.stroke();
-        }
-
-        // Boxes
-        state.boxes.forEach((b, idx) => {
-          const by = beltY - b.h;
-          const jammed = (state.fault === 'box_jam' && idx === 0);
-          ctx.fillStyle = jammed ? '#3b1515' : '#292218';
-          ctx.strokeStyle = jammed ? '#ef4444' : '#f59e0b';
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.roundRect(b.x, by, b.w, b.h, 5); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#f8fafc'; ctx.fillRect(b.x + 8, by + 8, b.w - 16, 12);
-          ctx.fillStyle = '#0f172a'; ctx.font = 'bold 9px Consolas, monospace';
-          ctx.fillText(jammed ? 'JAMMED!' : b.label, b.x + 11, by + 17);
-        });
-
-        // --- BOTTOM MOTOR / DISCONNECT TELEMETRY STRIP ---
-        ctx.font = 'bold 11.5px Consolas, monospace';
-        const sy = 246;
-        if (state.fault === 'open_disc' && state.actualHz > 1) {
-          ctx.fillStyle = '#f59e0b';
-          ctx.fillText('LOCAL MOTOR DISCONNECT: [ OPEN ]  |  VFD: ' + state.actualHz.toFixed(1) + 'Hz  |  OUT AMPS: 0.0A  |  MOTOR: 0 RPM', 24, sy);
-        } else if (state.fault === 'locked_brake' && state.actualHz > 1) {
-          ctx.fillStyle = '#ef4444';
-          ctx.fillText('MOTOR BRAKE RECTIFIER: [ LOCKED ]  |  LOCKED ROTOR: ' + amps.toFixed(1) + 'A  |  OVERLOAD TRIPPING...', 24, sy);
-        } else if (state.vfdFaulted) {
-          ctx.fillStyle = '#ef4444';
-          ctx.fillText('VFD FAULTED (' + state.vfdFaultCode + ')  |  RUNG 0 OPENED  |  CLEAR CAUSE & PRESS RESET', 24, sy);
-        } else if (!safetyOk) {
-          ctx.fillStyle = '#ef4444';
-          ctx.fillText('HARDWIRED VFD STO OPEN (CAT-3 SAFETY RELAY)  |  MOTOR COASTING TO SAFE STOP', 24, sy);
-        } else if (state.jamDn) {
-          ctx.fillStyle = '#ef4444';
-          ctx.fillText('CONVEYOR STOPPED BY PLC JAM TIMER (Jam_Timer.DN = 1)  |  CLEAR JAM & PRESS START', 24, sy);
-        } else if (motorMoving) {
-          ctx.fillStyle = '#22c55e';
-          ctx.fillText('3-PHASE MOTOR: ' + Math.round((state.actualHz/60)*1750) + ' RPM  |  DISCONNECT: CLOSED  |  BRAKE: RELEASED  |  DC BUS: ' + Math.round(state.dcBusV) + 'VDC', 24, sy);
-        } else {
-          ctx.fillStyle = '#94a3b8';
-          ctx.fillText('CONVEYOR STOPPED  |  VFD READY (480VAC / 650VDC BUS)  |  PRESS PB_START TO RUN', 24, sy);
-        }
-        ctx.restore();
-      }
-
-      requestAnimationFrame(tick);
     })();
   </script>
 </body>
