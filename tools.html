@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLC &amp; Controls Field Calculators: 4–20 mA Scaling, VFD RPM &amp; Subnet | Ursa Systems</title>
+  <meta name="description" content="Free instant plant-floor calculators for controls technicians and PLC engineers: 4-20 mA analog scaling &amp; raw PLC counts (NAMUR NE43), 3-phase motor VFD RPM/slip/DC bus, and EtherNet/IP subnet checker." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/tools" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PLC &amp; Controls Field Calculators: 4–20 mA Scaling, VFD RPM &amp; Subnet | Ursa Systems" />
+  <meta property="og:description" content="Free instant plant-floor calculators: 4–20 mA scaling and PLC raw counts, VFD RPM/slip/DC bus, and an EtherNet/IP subnet checker." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/tools" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="PLC &amp; Controls Field Calculators | Ursa Systems" />
+  <meta name="twitter:description" content="Free instant plant-floor calculators: 4–20 mA scaling and PLC raw counts, VFD RPM/slip/DC bus, and an EtherNet/IP subnet checker." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Ursa Systems Industrial Controls Field Calculators",
+    "url": "https://ursasystemsautomation.com/tools",
+    "description": "4-20 mA analog scaling, 3-phase motor VFD RPM/slip/DC bus and EtherNet/IP IPv4 subnet calculators.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "publisher": { "@type": "Organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f1115; --panel: #15181e; --card: #1b1f27; --border: #262b36; --border-strong: #343b48;
+      --text: #e5e7eb; --muted: #8b95a5;
+      --green: #22c55e; --amber: #eab308; --red: #ef4444; --accent: #60a5fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+
+    header { background: var(--panel); border-bottom: 1px solid var(--border); }
+    .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.92rem; }
+    .brand small { display: block; color: var(--muted); font-size: 0.64rem; letter-spacing: 0.18em; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 0.86rem; }
+    nav > a:not(.btn) { color: var(--muted); padding: 6px 0; border-bottom: 2px solid transparent; }
+    nav > a:not(.btn):hover { color: var(--text); }
+    nav > a[aria-current="page"]:not(.btn) { color: var(--text); border-bottom-color: var(--accent); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; background: var(--card); border: 1px solid var(--border-strong); text-align: center; color: var(--text); font-family: inherit; cursor: pointer; }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .btn-primary:hover { border-color: var(--green); }
+
+    section { padding: 30px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 8px; }
+    h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.15; margin-bottom: 10px; }
+    h2 { font-size: clamp(1.15rem, 3vw, 1.45rem); margin-bottom: 6px; }
+    h3 { font-size: 1rem; margin-bottom: 8px; }
+    .kicker { color: var(--accent); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+    .sub { color: var(--muted); max-width: 720px; font-size: 0.93rem; }
+    .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+    .calc { display: grid; gap: 14px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: 16px; align-items: start; }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-width: 0; }
+    .fields { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wide { grid-column: 1 / -1; }
+    label { display: block; color: var(--muted); font-size: 0.76rem; font-weight: 600; margin-bottom: 4px; }
+    input, select { width: 100%; min-width: 0; background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); border-radius: 6px; padding: 9px 10px; font: inherit; font-size: 16px; }
+    input[type="range"] { padding: 0; border: 0; background: transparent; accent-color: var(--accent); height: 28px; }
+    input:focus-visible, select:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .presets { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 12px; }
+    .presets .btn { font-size: 0.78rem; padding: 8px 6px; }
+
+    .badge { padding: 11px 14px; border-radius: 6px; font-weight: 700; font-size: 0.86rem; border: 1px solid var(--border-strong); background: var(--card); margin-bottom: 12px; overflow-wrap: anywhere; }
+    .badge.ok { background: rgba(34, 197, 94, 0.13); border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    .badge.warn { background: rgba(234, 179, 8, 0.13); border-color: rgba(234, 179, 8, 0.45); color: #fde047; }
+    .badge.bad { background: rgba(239, 68, 68, 0.13); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .outs { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .out { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; min-width: 0; }
+    .out span { display: block; color: var(--muted); font-size: 0.72rem; }
+    .out output { display: block; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+    .note { color: var(--muted); font-size: 0.8rem; margin-top: 12px; overflow-wrap: anywhere; }
+    .note.alert { color: #fde047; }
+    .cta { margin-top: 14px; width: 100%; }
+
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin-top: 16px; }
+    .card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; min-width: 0; }
+    .card p, .card li { color: var(--muted); font-size: 0.86rem; }
+    .card ul { padding-left: 18px; margin-bottom: 14px; }
+    .card li { margin-bottom: 5px; }
+    .card li strong, .card p strong { color: var(--text); }
+    .card .btn { margin-top: auto; }
+    .card.safety { border-left: 3px solid var(--amber); }
+
+    footer { padding: 26px 0 40px; color: var(--muted); font-size: 0.82rem; }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 14px; }
+    .foot-links a, .disclaimer a { color: var(--accent); }
+    .disclaimer { font-size: 0.76rem; max-width: 860px; overflow-wrap: anywhere; }
+
+    @media (max-width: 820px) { .calc { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 420px) {
+      .container { padding: 0 14px; }
+      .panel { padding: 13px; }
+      .out { padding: 9px 10px; }
+      .out output { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="/" class="brand">
+        <svg width="36" height="36" viewBox="0 0 100 100" fill="none" aria-label="Ursa Systems Automation Emblem">
+          <rect width="100" height="100" rx="20" fill="#1b1f27" stroke="#262b36" stroke-width="2"/>
+          <path d="M22 30 L32 22 L40 28 L60 28 L68 22 L78 30 L74 44 L80 56 L68 74 L50 82 L32 74 L20 56 L26 44 Z" stroke="#eab308" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M34 45 L44 50 L50 66 L56 50 L66 45" stroke="#60a5fa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M50 28 L50 46 M38 62 L50 72 L62 62" stroke="#60a5fa" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="38" cy="46" r="3.2" fill="#eab308"/>
+          <circle cx="62" cy="46" r="3.2" fill="#eab308"/>
+          <circle cx="50" cy="66" r="3.5" fill="#60a5fa"/>
+          <circle cx="50" cy="28" r="2.6" fill="#60a5fa"/>
+        </svg>
+        <span>URSA SYSTEMS<small class="mono">AUTOMATION</small></span>
+      </a>
+      <nav>
+        <a href="/lab/">Workbench</a>
+        <a href="/tools" aria-current="page">Field Tools</a>
+        <a href="/#shorts">Shorts</a>
+        <a href="/#interview-prep">Interview Prep</a>
+        <a class="btn" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Subscribe @UrsaSys</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="container">
+        <div class="kicker mono">Field Calculators &amp; Reference Hub</div>
+        <h1>Industrial Controls Field Calculators</h1>
+        <p class="sub">Instant answers at the panel: analog scaling, motor and VFD speed, and EtherNet/IP addressing. Everything runs in your browser; nothing you type is sent anywhere.</p>
+        <div class="jump">
+          <a class="btn" href="#analog">4–20 mA Scaling</a>
+          <a class="btn" href="#motor">VFD &amp; Motor RPM</a>
+          <a class="btn" href="#subnet">Subnet Checker</a>
+          <a class="btn" href="#reference">Reference Cards</a>
+        </div>
+        <noscript><p class="badge warn" style="margin-top:14px">Enable JavaScript to use the calculators. The reference cards below work without it.</p></noscript>
+      </div>
+    </section>
+
+    <!-- Calculator 1 -->
+    <section id="analog">
+      <div class="container">
+        <div class="kicker mono">Calculator 01</div>
+        <h2>4–20 mA Analog Scaling &amp; PLC Raw Counts</h2>
+        <div class="calc">
+          <div class="panel">
+            <div class="fields">
+              <div class="wide">
+                <label for="ma">Loop current (mA, 0–24)</label>
+                <input type="number" id="ma" min="0" max="24" step="0.01" value="12.00" inputmode="decimal" />
+                <input type="range" id="maRange" min="0" max="24" step="0.01" value="12" aria-label="Loop current slider" />
+              </div>
+              <div><label for="lrv">LRV (value at 4 mA)</label><input type="number" id="lrv" step="any" value="0" /></div>
+              <div><label for="urv">URV (value at 20 mA)</label><input type="number" id="urv" step="any" value="100" /></div>
+              <div class="wide"><label for="units">Engineering units</label><input type="text" id="units" value="PSI" maxlength="12" autocomplete="off" /></div>
+            </div>
+            <div class="presets">
+              <button type="button" class="btn" data-ma="3.2">3.2 mA Fault</button>
+              <button type="button" class="btn" data-ma="4">4.0 mA 0%</button>
+              <button type="button" class="btn" data-ma="12">12.0 mA 50%</button>
+              <button type="button" class="btn" data-ma="20">20.0 mA 100%</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="badge mono" id="neBadge" role="status">—</div>
+            <div class="outs mono">
+              <div class="out"><span>Scaled engineering value</span><output id="eng">—</output></div>
+              <div class="out"><span>% of span</span><output id="pct">—</output></div>
+              <div class="out"><span>Raw 0–32,767 (15-bit)</span><output id="c15">—</output></div>
+              <div class="out"><span>Raw 0–27,648 (normalized)</span><output id="c27">—</output></div>
+              <div class="out"><span>Raw 0–4,095 (12-bit)</span><output id="c12">—</output></div>
+              <div class="out"><span>Scaled int 4,000–20,000 (µA)</span><output id="cua">—</output></div>
+            </div>
+            <p class="note mono" id="formula"></p>
+            <p class="note">Counts assume the card maps 4–20 mA across the full range shown and are clamped at its limits. Real modules differ (some report negative or over-range codes), so confirm against the module manual.</p>
+            <a class="btn btn-primary cta" href="/lab/?ex=m7_analog420">Troubleshoot 4–20 mA Broken Loop in Lab →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calculator 2 -->
+    <section id="motor">
+      <div class="container">
+        <div class="kicker mono">Calculator 02</div>
+        <h2>3-Phase Motor &amp; VFD RPM, Slip &amp; DC Bus</h2>
+        <div class="calc">
+          <div class="panel">
+            <div class="fields">
+              <div>
+                <label for="volts">Supply voltage (VAC)</label>
+                <select id="volts">
+                  <option value="480" selected>480</option>
+                  <option value="240">240</option>
+                  <option value="208">208</option>
+                  <option value="575">575</option>
+                </select>
+              </div>
+              <div>
+                <label for="poles">Motor poles</label>
+                <select id="poles">
+                  <option value="2">2</option>
+                  <option value="4" selected>4</option>
+                  <option value="6">6</option>
+                  <option value="8">8</option>
+                </select>
+              </div>
+              <div class="wide"><label for="fla">Nameplate full-load RPM (60 Hz)</label><input type="number" id="fla" min="1" step="1" value="1750" inputmode="numeric" /></div>
+              <div class="wide">
+                <label for="hz">VFD command frequency (Hz, 0–90)</label>
+                <input type="number" id="hz" min="0" max="90" step="0.1" value="60.0" inputmode="decimal" />
+                <input type="range" id="hzRange" min="0" max="90" step="0.1" value="60" aria-label="VFD frequency slider" />
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="badge mono" id="motorBadge" role="status">—</div>
+            <div class="outs mono">
+              <div class="out"><span>Synchronous RPM @ 60 Hz</span><output id="sync60">—</output></div>
+              <div class="out"><span>Synchronous RPM @ VFD Hz</span><output id="syncHz">—</output></div>
+              <div class="out"><span>Full-load slip RPM</span><output id="slip">—</output></div>
+              <div class="out"><span>% slip</span><output id="slipPct">—</output></div>
+              <div class="out"><span>Est. shaft RPM @ VFD Hz</span><output id="shaft">—</output></div>
+              <div class="out"><span>Expected V/Hz motor voltage</span><output id="vhz">—</output></div>
+              <div class="out wide"><span>Nominal rectified VFD DC bus (≈1.35 × line VAC)</span><output id="bus">—</output></div>
+            </div>
+            <p class="note mono">Sync RPM = 120 × Hz ÷ Poles • V/Hz assumes a linear curve to 60 Hz base, flat above it.</p>
+            <p class="note">Shaft speed is an estimate at full load (constant slip RPM); a lightly loaded motor runs closer to synchronous speed. DC bus capacitors hold lethal voltage after power-off: wait the drive maker’s discharge time and verify with a meter.</p>
+            <a class="btn btn-primary cta" href="/vfd">Troubleshoot 60 Hz / 0 RPM VFD Fault in Lab →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calculator 3 -->
+    <section id="subnet">
+      <div class="container">
+        <div class="kicker mono">Calculator 03</div>
+        <h2>EtherNet/IP IPv4 Subnet &amp; Conflict Checker</h2>
+        <div class="calc">
+          <div class="panel">
+            <div class="fields">
+              <div class="wide"><label for="ipPc">Engineering laptop IP</label><input type="text" id="ipPc" class="mono" value="192.168.1.99" inputmode="decimal" autocomplete="off" spellcheck="false" /></div>
+              <div class="wide"><label for="ipPlc">Target PLC / VFD IP</label><input type="text" id="ipPlc" class="mono" value="192.168.1.10" inputmode="decimal" autocomplete="off" spellcheck="false" /></div>
+              <div class="wide"><label for="mask">Subnet mask</label><input type="text" id="mask" class="mono" value="255.255.255.0" inputmode="decimal" autocomplete="off" spellcheck="false" /></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="badge mono" id="netBadge" role="status">—</div>
+            <div class="outs mono">
+              <div class="out"><span>CIDR prefix</span><output id="cidr">—</output></div>
+              <div class="out"><span>Usable host count</span><output id="hosts">—</output></div>
+              <div class="out"><span>Network ID (target)</span><output id="netId">—</output></div>
+              <div class="out"><span>Broadcast IP (target)</span><output id="bcast">—</output></div>
+              <div class="out wide"><span>Usable host range (target subnet)</span><output id="range">—</output></div>
+            </div>
+            <p class="note" id="netNote"></p>
+            <p class="note">This checks the addresses you type, not the live network. A duplicate IP on another device will not show here.</p>
+            <a class="btn btn-primary cta" href="/lab/?ex=m2_network">Practice EtherNet/IP Commissioning in Lab →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reference cards -->
+    <section id="reference">
+      <div class="container">
+        <div class="kicker mono">Quick Plant-Floor Reference</div>
+        <h2>Wiring, Insulation &amp; Safety Cheat Sheet</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>PNP Sourcing vs. NPN Sinking Wiring</h3>
+            <ul>
+              <li><strong>3-wire colors (IEC):</strong> Brown = +24 VDC, Blue = 0 V, Black = signal output.</li>
+              <li><strong>PNP (sourcing):</strong> black switches to <strong>+24 V</strong>. Load sits between black and 0 V. Pairs with a sinking input card (common to 0 V).</li>
+              <li><strong>NPN (sinking):</strong> black switches to <strong>0 V</strong>. Load sits between +24 V and black. Pairs with a sourcing input card (common to +24 V).</li>
+              <li><strong>Why PNP is common:</strong> a signal wire shorted to grounded metal does not create a false ON.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>IEEE 43 Motor Insulation Resistance (IR) Megohm Guide</h3>
+            <ul>
+              <li><strong>Minimum, 1-minute reading corrected to 40°C:</strong> 5 MΩ for most windings below 1 kV (random-wound); 100 MΩ for most form-wound windings made after about 1970; kV + 1 MΩ for older windings.</li>
+              <li><strong>Test voltage:</strong> IEEE 43 lists 500 VDC for windings rated under 1 kV. Follow the motor maker and site procedure.</li>
+              <li><strong>Temperature:</strong> IR roughly halves for every 10°C rise, so record winding temperature and trend results.</li>
+              <li><strong>Before testing:</strong> LOTO, verify zero voltage, disconnect the VFD from the motor leads, and discharge windings afterward.</li>
+            </ul>
+            <a class="btn" href="/megger">Run Safe IR Test Lab →</a>
+          </article>
+          <article class="card safety">
+            <h3>Dual-Channel Cat-3 Safety Relay Terminals</h3>
+            <ul>
+              <li><strong class="mono">A1 / A2:</strong> relay supply (+24 V / 0 V on DC models).</li>
+              <li><strong class="mono">S11–S12, S21–S22:</strong> E-Stop NC channel 1 and channel 2.</li>
+              <li><strong class="mono">S33–S34:</strong> monitored reset button, with contactor NC feedback in series.</li>
+              <li><strong class="mono">13–14, 23–24:</strong> NO safety outputs (STO or contactor coils).</li>
+              <li><strong class="mono">41–42:</strong> NC auxiliary for PLC status only, never a safety function.</li>
+              <li>Designations are typical only and vary by model. Wire from the relay’s own manual; the terminals alone do not establish a Category 3 rating.</li>
+            </ul>
+            <a class="btn" href="/estop">Open E-Stop Discrepancy Lab →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="mono">URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a></div>
+      <div class="foot-links">
+        <a href="/partners">Brand &amp; Tool Reviews</a>
+        <a href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Systems%20Feedback">Send Feedback</a>
+        <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">Commercial &amp; Hiring License</a>
+      </div>
+      <p class="disclaimer"><strong>License:</strong> Free for individual personal learning and self-study. Commercial, corporate training, onboarding, or technical interview/assessment use requires a separate paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">sl@ursasystemsautomation.com</a>). Independent educational tool; not affiliated with or endorsed by any manufacturer or employer. Third-party trademarks belong to their respective owners. Not for engineering design, safety validation, or live-equipment procedures — always follow your facility’s Lockout/Tagout (LOTO), NFPA 70E arc-flash PPE, laser safety, and OEM procedures.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const set = (id, text) => { $(id).textContent = text; };
+      const num = (id) => { const v = $(id).value.trim(); return v === '' ? NaN : Number(v); };
+      const fmt = (v, d) => v.toLocaleString('en-US', { maximumFractionDigits: d });
+      const badge = (id, cls, text) => { const el = $(id); el.className = 'badge mono ' + cls; el.textContent = text; };
+      const blank = (ids) => ids.forEach((id) => set(id, '—'));
+
+      /* Keep a number box and its slider in step */
+      function link(boxId, rangeId, update) {
+        $(boxId).addEventListener('input', () => {
+          if ($(boxId).value !== '') $(rangeId).value = $(boxId).value;
+          update();
+        });
+        $(rangeId).addEventListener('input', () => { $(boxId).value = $(rangeId).value; update(); });
+      }
+
+      /* 1: analog scaling */
+      function analog() {
+        const ma = num('ma'), lrv = num('lrv'), urv = num('urv');
+        const units = $('units').value.trim();
+        if (!(ma >= 0 && ma <= 24)) {
+          badge('neBadge', '', 'ENTER A CURRENT FROM 0 TO 24 mA');
+          blank(['eng', 'pct', 'c15', 'c27', 'c12', 'cua']);
+          set('formula', '');
+          return;
+        }
+        if (ma < 3.6) badge('neBadge', 'bad', 'WIRE BREAK / UNDERRANGE FAULT (< 3.6 mA)');
+        else if (ma < 4) badge('neBadge', 'warn', 'UNDERRANGE (3.6–4.0 mA)');
+        else if (ma <= 20) badge('neBadge', 'ok', 'HEALTHY LIVE-ZERO (4.0–20.0 mA)');
+        else if (ma <= 21) badge('neBadge', 'warn', 'OVERRANGE (20.0–21.0 mA)');
+        else badge('neBadge', 'bad', 'OVERRANGE FAULT (> 21.0 mA)');
+
+        const frac = (ma - 4) / 16;
+        const count = (max) => fmt(Math.round(Math.min(1, Math.max(0, frac)) * max), 0);
+        set('pct', fmt(frac * 100, 2) + ' %');
+        set('c15', count(32767));
+        set('c27', count(27648));
+        set('c12', count(4095));
+        set('cua', fmt(Math.round(ma * 1000), 0));
+
+        if (!Number.isFinite(lrv) || !Number.isFinite(urv)) {
+          set('eng', '—');
+          set('formula', 'Enter both LRV and URV to scale.');
+          return;
+        }
+        const eng = lrv + frac * (urv - lrv);
+        set('eng', (fmt(eng, 3) + ' ' + units).trim());
+        set('formula', 'Value = (' + ma + ' − 4) ÷ 16 × (' + urv + ' − ' + lrv + ') + ' + lrv + ' = ' + fmt(eng, 3) +
+          (lrv === urv ? ' (span is zero: LRV equals URV)' : '') +
+          (ma < 3.6 || ma > 21 ? ' (loop faulted: do not trust this value)' : ''));
+      }
+      link('ma', 'maRange', analog);
+      ['lrv', 'urv', 'units'].forEach((id) => $(id).addEventListener('input', analog));
+      document.querySelectorAll('[data-ma]').forEach((b) => b.addEventListener('click', () => {
+        $('ma').value = Number(b.dataset.ma).toFixed(2);
+        $('maRange').value = b.dataset.ma;
+        analog();
+      }));
+
+      /* 2: motor & VFD */
+      function motor() {
+        const v = num('volts'), poles = num('poles'), fla = num('fla'), hz = num('hz');
+        const sync60 = 120 * 60 / poles;
+        set('sync60', fmt(sync60, 0) + ' RPM');
+        set('bus', '~' + fmt(v * 1.35, 0) + ' VDC');
+
+        const hzOk = hz >= 0 && hz <= 90;
+        const syncHz = 120 * hz / poles;
+        set('syncHz', hzOk ? fmt(syncHz, 1) + ' RPM' : '—');
+        set('vhz', hzOk ? fmt(v * Math.min(hz, 60) / 60, 1) + ' VAC' : '—');
+
+        const slip = sync60 - fla;
+        const flaOk = fla > 0 && slip > 0;
+        set('slip', flaOk ? fmt(slip, 0) + ' RPM' : '—');
+        set('slipPct', flaOk ? fmt(slip / sync60 * 100, 2) + ' %' : '—');
+        set('shaft', flaOk && hzOk ? fmt(Math.max(0, syncHz - slip), 0) + ' RPM' : '—');
+
+        if (!hzOk) badge('motorBadge', '', 'ENTER A FREQUENCY FROM 0 TO 90 Hz');
+        else if (!flaOk) badge('motorBadge', 'bad', 'NAMEPLATE RPM MUST BE ABOVE 0 AND BELOW ' + sync60 + ' FOR ' + poles + ' POLES');
+        else if (slip / sync60 > 0.1) badge('motorBadge', 'warn', 'HIGH SLIP: CHECK POLE COUNT AND NAMEPLATE RPM');
+        else if (hz > 60) badge('motorBadge', 'warn', 'ABOVE BASE SPEED: TORQUE FALLS OFF. CHECK MOTOR & LOAD RATINGS');
+        else badge('motorBadge', 'ok', 'NAMEPLATE PLAUSIBLE FOR ' + poles + '-POLE MOTOR');
+      }
+      link('hz', 'hzRange', motor);
+      ['volts', 'poles', 'fla'].forEach((id) => $(id).addEventListener('input', motor));
+
+      /* 3: subnet checker */
+      function parseIp(text) {
+        const parts = text.trim().split('.');
+        if (parts.length !== 4 || !parts.every((p) => /^\d{1,3}$/.test(p) && Number(p) <= 255)) return null;
+        return parts.reduce((acc, p) => acc * 256 + Number(p), 0);
+      }
+      const ipText = (n) => [24, 16, 8, 0].map((s) => (n >>> s) & 255).join('.');
+      /* 0.x, loopback 127.x, multicast and reserved (224+) are not assignable to a device */
+      const assignable = (n) => { const a = n >>> 24; return a !== 0 && a !== 127 && a < 224; };
+
+      function invalid(reason) {
+        badge('netBadge', 'bad', 'INVALID IP / MASK');
+        blank(['cidr', 'hosts', 'netId', 'bcast', 'range']);
+        set('netNote', reason);
+      }
+
+      function subnet() {
+        const pc = parseIp($('ipPc').value), plc = parseIp($('ipPlc').value), mask = parseIp($('mask').value);
+        if (pc === null) return invalid('Laptop IP must be four numbers from 0 to 255.');
+        if (plc === null) return invalid('PLC / VFD IP must be four numbers from 0 to 255.');
+        if (mask === null) return invalid('Subnet mask must be four numbers from 0 to 255.');
+
+        const hostBits = (~mask) >>> 0;
+        /* a contiguous mask has host bits of the form 2^n - 1 */
+        if ((hostBits & (hostBits + 1)) !== 0) return invalid('Mask bits must be contiguous (for example 255.255.255.0).');
+        const prefix = 32 - hostBits.toString(2).replace(/0/g, '').length;
+        if (prefix < 1 || prefix > 30) return invalid('Use a mask from /1 to /30 for a device network.');
+        if (!assignable(pc) || !assignable(plc)) return invalid('0.x, 127.x and 224.x or higher cannot be assigned to a device.');
+
+        const net = (plc & mask) >>> 0;
+        const bcast = (net | hostBits) >>> 0;
+        set('cidr', '/' + prefix);
+        set('hosts', fmt(hostBits - 1, 0));
+        set('netId', ipText(net));
+        set('bcast', ipText(bcast));
+        set('range', ipText(net + 1) + ' – ' + ipText(bcast - 1));
+
+        const reserved = (ip) => { const h = (ip & hostBits) >>> 0; return h === 0 || h === hostBits; };
+        if (reserved(pc) || reserved(plc)) {
+          badge('netBadge', 'bad', 'INVALID IP / MASK');
+          set('netNote', (reserved(plc) ? 'PLC / VFD' : 'Laptop') + ' IP is the network or broadcast address for this mask.');
+        } else if (pc === plc) {
+          badge('netBadge', 'bad', 'IP ADDRESS CONFLICT!');
+          set('netNote', 'Laptop and target have the same address. Give the laptop an unused one.');
+        } else if (((pc & mask) >>> 0) !== net) {
+          badge('netBadge', 'warn', 'SUBNET MISMATCH — UNREACHABLE WITHOUT GATEWAY');
+          set('netNote', 'Laptop is on ' + ipText((pc & mask) >>> 0) + '/' + prefix + ', target is on ' + ipText(net) + '/' + prefix + '. Set the laptop to an unused address in the target range.');
+        } else {
+          badge('netBadge', 'ok', 'SAME SUBNET — DIRECT ETHERNET/IP OK');
+          set('netNote', 'Assumes both devices use this mask.');
+        }
+      }
+      ['ipPc', 'ipPlc', 'mask'].forEach((id) => $(id).addEventListener('input', subnet));
+
+      function all() { analog(); motor(); subnet(); }
+      all();
+      /* browsers may restore form values on back/forward */
+      window.addEventListener('pageshow', () => {
+        $('maRange').value = $('ma').value;
+        $('hzRange').value = $('hz').value;
+        all();
+      });
+    })();
+  </script>
+</body>
+</html>

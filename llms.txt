@@ -1,0 +1,32 @@
+# Ursa Systems Automation (@UrsaSys)
+
+> Free interactive browser-based Industrial Controls, North-American PLC Ladder Logic, VFD Troubleshooting, Cat-3 Dual-Channel Safety, and EtherNet/IP Commissioning Platform — plus daily plant-floor field calculators and Controls Technician / Controls Engineer interview prep.
+
+- Website: https://ursasystemsautomation.com/
+- Interactive PLC & Controls Simulator (14 Labs): https://ursasystemsautomation.com/lab/
+- Industrial Controls Field Calculators (4-20mA, VFD RPM/Slip, Subnet): https://ursasystemsautomation.com/tools
+- Brand & Hardware Review Media Kit: https://ursasystemsautomation.com/partners
+- YouTube Channel: https://www.youtube.com/@UrsaSys
+- Contact & Commercial/Hiring Licensing: mailto:sl@ursasystemsautomation.com
+
+## Interactive Simulator: UrsaLadder Workbench (`/lab/`)
+Runs 100% client-side in any modern browser at a 10 ms PLC scan cycle with zero installation:
+- **PLC Ladder Logic IDE**: Drag-and-drop `XIC`, `XIO`, `ONS`, `OTE`, `OTL`, `OTU`, `TON`, `TOF`, `CTU`, `RES`, `EQU`, `GRT`, `LES`, `GEQ`, `LEQ`, and parallel `BRANCH` seal-ins; Online/Run edit lock; single-step scan debugger; I/O Force Table with `FORCES ACTIVE` indicator; double-coil cross-reference audit; shareable URL state (`?share=`) and JSON export/import.
+- **5 Live Equipment Scenes**: Top-Down Singulator & 90-Degree Right-Angle Transfer Linear Sorter, Pump & Tank Level Process + 3-Tier Stacklight, Bulk Cart Dumper with Magnetic Gate Interlock & Conveyor Safety Pull-Cord, 3-Phase VFD + Knife Switch LOTO + Fail-Safe Spring Brake Wiring, and Mini Barcode Sorter Shift Quest (`NO-READ`, `MULTI-READ`, `FAIL-TO-DIVERT` -> `JACKPOT`).
+- **Virtual Test Instruments & EtherNet/IP**: True-RMS Multimeter with 240V Proving Unit (Live-Dead-Live), AC/mA Clamp Meter, 500V/1000V Insulation Resistance (IR) Tester (simulates VFD IGBT damage if motor leads are not isolated first), 5-node EtherNet/IP IPv4/Subnet table, Ping, and BootP commissioning.
+
+## Direct Lab Deep Links
+- Commission New Sorter Cell (Hardware -> EtherNet/IP -> Run): https://ursasystemsautomation.com/lab/?ex=m0_commission
+- Fix NC Stop XIC Trap & Seal-In Branch: https://ursasystemsautomation.com/lab/?ex=m1_sealin
+- Program 90-Degree Right-Angle Sorter Transfer: https://ursasystemsautomation.com/lab/?ex=m_divert
+- EtherNet/IP Subnet Mismatch, Ping & Go Online: https://ursasystemsautomation.com/lab/?ex=m2_network
+- VFD Shows 60 Hz, Motor Not Turning (Open Disconnect): https://ursasystemsautomation.com/lab/?ex=m3_vfd60hz
+- Dual-Channel Cat-3 E-Stop Discrepancy Fault: https://ursasystemsautomation.com/lab/?ex=m4_discrepancy
+- Build a 4-Second TON Photoeye Jam Timer: https://ursasystemsautomation.com/lab/?ex=m5_jamtimer
+- Safe Motor Insulation Resistance (IR) Test & LOTO: https://ursasystemsautomation.com/lab/?ex=m6_irtest
+- 4-20 mA Live-Zero Broken Loop Troubleshooting: https://ursasystemsautomation.com/lab/?ex=m7_analog420
+- Auto Pump-Down Tank Control & High-Level Alarm: https://ursasystemsautomation.com/lab/?ex=m8_pumptank
+- Two-Timer 1 Hz Flashing Stacklight Beacon: https://ursasystemsautomation.com/lab/?ex=m9_flasher
+- Bulk Cart Dumper Magnetic Gate & Conveyor Pull-Cord Interlock: https://ursasystemsautomation.com/lab/?ex=m10_safety_dumper
+- 3-Phase VFD, Fail-Safe Motor Brake Wiring & Phase Reversal: https://ursasystemsautomation.com/lab/?ex=m11_motor_wiring
+- Mini Barcode Sorter Shift Quest (No-Read, Multi-Read, Fail-to-Divert): https://ursasystemsautomation.com/lab/?ex=m12_sorter_quest

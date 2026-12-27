@@ -3,8 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UrsaLadder Workbench — Industrial Controls, EtherNet/IP &amp; PLC Simulator</title>
+  <title>Free Online PLC Ladder Logic Simulator &amp; VFD Troubleshooting | UrsaLadder</title>
   <meta name="description" content="Interactive industrial controls workbench: top-down fulfillment singulator and linear sorter cell, hardware wiring & virtual meters, EtherNet/IP commissioning, and drag-and-drop North-American PLC ladder logic." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/lab/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free Online PLC Ladder Logic Simulator &amp; VFD Troubleshooting | UrsaLadder" />
+  <meta property="og:description" content="Practice PLC ladder logic, VFD troubleshooting, E-stop safety circuits, and EtherNet/IP commissioning in your browser. 14 interactive exercises." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/lab/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free Online PLC Ladder Logic Simulator &amp; VFD Troubleshooting | UrsaLadder" />
+  <meta name="twitter:description" content="Practice PLC ladder logic, VFD troubleshooting, E-stop safety circuits, and EtherNet/IP commissioning in your browser. 14 interactive exercises." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://ursasystemsautomation.com/lab/#app",
+        "name": "UrsaLadder Workbench",
+        "url": "https://ursasystemsautomation.com/lab/",
+        "description": "Browser-based PLC ladder logic simulator and industrial controls troubleshooting workbench.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench.png",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "isAccessibleForFree": true
+      },
+      {
+        "@type": "LearningResource",
+        "@id": "https://ursasystemsautomation.com/lab/#learning",
+        "name": "UrsaLadder Industrial Controls & PLC Troubleshooting Exercises",
+        "url": "https://ursasystemsautomation.com/lab/",
+        "description": "14 interactive exercises covering PLC ladder logic, VFD troubleshooting, safety circuits, meters, and EtherNet/IP commissioning.",
+        "learningResourceType": "Interactive Simulation",
+        "educationalLevel": "Beginner to Professional",
+        "isAccessibleForFree": true
+      }
+    ]
+  }
+  </script>
   <link rel="stylesheet" href="./css/lab.css" />
 </head>
 <body>
@@ -20,7 +61,7 @@
         <circle cx="50" cy="66" r="3.2" fill="#60A5FA"/>
       </svg>
       <div class="brand-txt">
-        <span class="brand-name">UrsaLadder Workbench</span>
+        <h1 class="brand-name" style="margin:0;">UrsaLadder Workbench</h1>
         <span class="brand-sub mono">HARDWARE • ETHERNET/IP • PLC LOGIC</span>
       </div>
     </a>
@@ -35,6 +76,7 @@
 
     <div class="top-actions">
       <a class="btn btn-quiet" href="../">← Main Site</a>
+      <a class="btn btn-quiet" href="/tools">Field Tools</a>
       <a class="btn btn-quiet" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">@UrsaSys</a>
     </div>
   </header>
@@ -48,8 +90,9 @@
         <button class="btn btn-sm" id="btnRestartMission" title="Reset current exercise state">↺ Reset</button>
         <button class="btn btn-sm btn-verify" id="btnVerifyMission">✓ Verify Solution</button>
         <button class="btn btn-sm" id="btnShareUrl" title="Copy a shareable URL containing your current ladder logic, scene, and network config">🔗 Share Link</button>
+        <button class="btn btn-sm" id="btnChallengeUrl" title="Copy clean exercise link to challenge a coworker without revealing your ladder solution">⚔ Challenge</button>
         <button class="btn btn-sm btn-verify" id="btnNextMission" style="display:none;">Next Exercise →</button>
-        <span class="ex-prog mono" id="exProgress">0 / 14 Done</span>
+        <span class="ex-prog mono" id="exProgress" style="cursor:pointer;" title="Click to copy your Practice Record summary">0 / 14 Done</span>
       </div>
       <div class="ex-brief" id="missionBrief">
         <span class="ex-stage mono" id="missionStageBadge">SANDBOX</span>
@@ -350,6 +393,27 @@
         <div id="trendViewport" class="trend-viewport"><canvas id="trendCanvas"></canvas></div>
       </div>
     </section>
+
+    <!-- CRAWLABLE EXERCISE INDEX -->
+    <details class="lab-catalog mono">
+      <summary>All 14 Interactive Industrial Controls &amp; PLC Exercises (Curriculum &amp; Direct Links)</summary>
+      <ol>
+        <li><a href="?ex=m0_commission">Commission a New Sorter Cell</a> — Wire 24VDC field sensors, set the VFD IP address, connect remote I/O, and start the conveyor.</li>
+        <li><a href="?ex=m1_sealin">NC Stop Button &amp; Seal-In Circuit</a> — Correct the XIC/XIO choice for a normally closed stop and build a start/stop seal-in branch in ladder logic.</li>
+        <li><a href="?ex=m_divert">Pop-Up Belt Diverter Logic</a> — Program a photoeye-triggered output that diverts parcels into a takeaway chute.</li>
+        <li><a href="?ex=m2_network">EtherNet/IP Subnet &amp; Ping Troubleshooting</a> — Fix a laptop IP address and subnet, ping the PLC, and go online.</li>
+        <li><a href="?ex=m3_vfd60hz">VFD Shows 60 Hz, Motor Not Turning</a> — Use a clamp meter to find an open motor disconnect and restore it with the drive safely stopped.</li>
+        <li><a href="?ex=m4_discrepancy">Dual-Channel E-Stop Discrepancy Fault</a> — Probe both Cat-3 safety relay channels with a multimeter, repair the broken wire, and reset.</li>
+        <li><a href="?ex=m5_jamtimer">4-Second TON Photoeye Jam Stop</a> — Build a non-retentive on-delay timer that stops the conveyor on a continuous jam.</li>
+        <li><a href="?ex=m6_irtest">Safe Motor Insulation Resistance (IR) Test</a> — Practice lockout/tagout, live-dead-live verification, DC bus discharge, and VFD isolation before an IR test.</li>
+        <li><a href="?ex=m7_analog420">4–20 mA Broken Loop Fault</a> — Diagnose an analog underrange alarm using live-zero current and a clamp meter.</li>
+        <li><a href="?ex=m8_pumptank">Pump-Down Tank Control &amp; High-Level Alarm</a> — Program level-switch seal-in logic and a greater-than comparison alarm.</li>
+        <li><a href="?ex=m9_flasher">Two-Timer 1 Hz Flasher</a> — Cascade two TON timers to blink a stacklight beacon.</li>
+        <li><a href="?ex=m10_safety_dumper">Cart Dumper Gate Interlock &amp; Pull-Cord</a> — Reset guarding devices and interlock a dumper raise output behind every permissive.</li>
+        <li><a href="?ex=m11_motor_wiring">3-Phase Motor, Fail-Safe Brake &amp; Phase Reversal</a> — Lock out, land motor and brake leads, and correct rotation direction.</li>
+        <li><a href="?ex=m12_sorter_quest">Barcode Sorter Shift Quest</a> — Diagnose no-read, multi-read, and fail-to-divert defects from a live sorter event log.</li>
+      </ol>
+    </details>
   </main>
 
   <footer class="lab-footer mono">

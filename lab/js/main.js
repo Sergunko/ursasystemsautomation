@@ -67,6 +67,12 @@ document.querySelectorAll('.wb-tab').forEach(btn => {
 });
 
 // Exercise Dropdown & Grader
+function getProgress() {
+  const exercises = MISSIONS.filter(m => m.id !== 'free');
+  const done = exercises.filter(m => sim.mission.completed[m.id]).length;
+  return { done, total: exercises.length };
+}
+
 function renderMissionSelect() {
   const sel = $('missionSelect');
   sel.innerHTML = '';
@@ -79,9 +85,8 @@ function renderMissionSelect() {
     sel.appendChild(opt);
   }
 
-  const exercises = MISSIONS.filter(m => m.id !== 'free');
-  const doneCount = exercises.filter(m => sim.mission.completed[m.id]).length;
-  $('exProgress').textContent = `${doneCount} / ${exercises.length} Done`;
+  const { done, total } = getProgress();
+  $('exProgress').textContent = `${done} / ${total} Done`;
 }
 
 const nextMission = () => MISSIONS[MISSIONS.indexOf(currentMission) + 1];
@@ -153,6 +158,46 @@ $('btnNextMission').addEventListener('click', () => {
 
 // Shareable URL
 let shareFlashTimer = 0;
+let challengeFlashTimer = 0;
+let recordFlashTimer = 0;
+
+const SHORT_SLUGS = { m6_irtest: '/irtest', m3_vfd60hz: '/vfd', m4_discrepancy: '/estop', m12_sorter_quest: '/sorter', m8_pumptank: '/tank' };
+
+// Returns false when the clipboard is unavailable and the manual-copy prompt was shown instead
+async function copyText(text, promptLabel) {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    window.prompt(promptLabel, text);
+    return false;
+  }
+}
+
+// Clean exercise link: carries no ladder logic, so the solution stays private
+$('btnChallengeUrl').addEventListener('click', async () => {
+  const slug = SHORT_SLUGS[currentMission.id];
+  const url = slug
+    ? `${window.location.origin}${slug}`
+    : `${window.location.origin}${window.location.pathname}?ex=${currentMission.id}`;
+  if (!await copyText(url, 'Copy your UrsaLadder challenge link:')) return;
+
+  const btn = $('btnChallengeUrl');
+  btn.textContent = '✓ Challenge Copied!';
+  clearTimeout(challengeFlashTimer);
+  challengeFlashTimer = setTimeout(() => { btn.textContent = '⚔ Challenge'; }, 2200);
+});
+
+$('exProgress').addEventListener('click', async () => {
+  const { done, total } = getProgress();
+  const record = `Practice Record: Solved ${done}/${total} Industrial Controls & PLC Troubleshooting Labs on UrsaLadder Workbench — https://ursasystemsautomation.com/lab/`;
+  if (!await copyText(record, 'Copy your UrsaLadder Practice Record:')) return;
+
+  $('exProgress').textContent = '✓ Record Copied!';
+  clearTimeout(recordFlashTimer);
+  recordFlashTimer = setTimeout(renderMissionSelect, 2000);
+});
 
 $('btnShareUrl').addEventListener('click', async () => {
   const code = encodeShareState(sim);
@@ -162,13 +207,7 @@ $('btnShareUrl').addEventListener('click', async () => {
   }
   const url = `${window.location.origin}${window.location.pathname}?share=${code}`;
 
-  try {
-    if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-    await navigator.clipboard.writeText(url);
-  } catch {
-    window.prompt('Copy your shareable UrsaLadder URL:', url);
-    return;
-  }
+  if (!await copyText(url, 'Copy your shareable UrsaLadder URL:')) return;
 
   const btn = $('btnShareUrl');
   btn.textContent = '✓ Link Copied!';

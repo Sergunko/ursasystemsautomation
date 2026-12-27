@@ -1,0 +1,20 @@
+User-agent: *
+Allow: /
+
+# Explicitly welcome AI search & real-time citation crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://ursasystemsautomation.com/sitemap.xml

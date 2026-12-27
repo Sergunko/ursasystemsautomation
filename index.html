@@ -3,8 +3,49 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ursa Systems Automation (@UrsaSys) — Real Industrial Controls. Zero Textbook Fluff.</title>
+  <title>Free PLC Simulator &amp; Controls Tech Interview Questions | Ursa Systems Automation</title>
   <meta name="description" content="14 free browser-based industrial controls exercises: ladder logic, VFD faults, dual-channel E-stops, motor testing and EtherNet/IP, plus controls interview prep." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="Free PLC Simulator &amp; Controls Tech Interview Questions | Ursa Systems Automation" />
+  <meta property="og:description" content="14 free browser-based industrial controls exercises: ladder logic, VFD faults, dual-channel E-stops, motor testing and EtherNet/IP, plus controls interview prep." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="UrsaLadder Workbench, a free online PLC and VFD simulator" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free PLC Simulator &amp; Controls Tech Interview Questions | Ursa Systems Automation" />
+  <meta name="twitter:description" content="14 free browser-based industrial controls exercises: ladder logic, VFD faults, dual-channel E-stops, motor testing and EtherNet/IP, plus controls interview prep." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://ursasystemsautomation.com/#organization",
+        "name": "Ursa Systems Automation",
+        "url": "https://ursasystemsautomation.com/",
+        "logo": "https://ursasystemsautomation.com/favicon.svg",
+        "sameAs": ["https://www.youtube.com/@UrsaSys"],
+        "email": "sl@ursasystemsautomation.com"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://ursasystemsautomation.com/#website",
+        "name": "Ursa Systems Automation",
+        "url": "https://ursasystemsautomation.com/",
+        "publisher": { "@id": "https://ursasystemsautomation.com/#organization" }
+      }
+    ]
+  }
+  </script>
   <style>
     :root {
       --bg: #0f1115; --panel: #15181e; --card: #1b1f27; --border: #262b36; --border-strong: #343b48;
@@ -44,6 +85,16 @@
     .dot { flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--accent); }
     .progress.active .dot { background: var(--green); }
 
+    .showcase { margin-top: 18px; background: var(--panel); border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
+    .showcase-link { display: block; }
+    .showcase-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; padding: 10px 14px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--muted); }
+    .showcase-caption strong { color: var(--accent); }
+    .showcase:has(.showcase-link:hover) { border-color: var(--accent); }
+    .quick { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); list-style: none; margin-top: 10px; }
+    .quick a { display: block; height: 100%; padding: 9px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; font-size: 0.8rem; }
+    .quick a:hover { border-color: var(--accent); }
+    .quick b { display: block; color: var(--amber); font-size: 0.72rem; }
+
     .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin-top: 18px; }
     .card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
     .card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
@@ -68,6 +119,11 @@
     .foot-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 14px; }
     .foot-links a, .disclaimer a { color: var(--accent); }
     .disclaimer { font-size: 0.76rem; max-width: 860px; overflow-wrap: anywhere; }
+
+    @media (max-width: 480px) {
+      nav { width: 100%; justify-content: space-between; gap: 6px 10px; font-size: 0.82rem; }
+      nav > .btn { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -87,7 +143,8 @@
         <span>URSA SYSTEMS<small class="mono">AUTOMATION</small></span>
       </a>
       <nav>
-        <a href="./lab/">Workbench</a>
+        <a href="/lab/">Workbench</a>
+        <a href="/tools">Field Tools</a>
         <a href="#shorts">Shorts</a>
         <a href="#interview-prep">Interview Prep</a>
         <a class="btn" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Subscribe @UrsaSys</a>
@@ -108,6 +165,23 @@
           <span class="dot"></span>
           <span id="progressText">14 Free Browser Exercises — Zero Install, Runs Live at 10 ms Scan</span>
         </a>
+
+        <figure class="showcase">
+          <a class="showcase-link" href="/lab/">
+            <img src="/assets/workbench-preview.png" alt="UrsaLadder Workbench — Free Online Top-Down Linear Sorter and North-American PLC Ladder Logic Simulator" width="1200" height="690" style="width:100%; height:auto; display:block;" />
+          </a>
+          <figcaption class="showcase-caption mono">
+            <span>UrsaLadder Workbench • Top-down sorter + live ladder logic</span>
+            <strong>Click to launch →</strong>
+          </figcaption>
+        </figure>
+        <ul class="quick mono" aria-label="Quick launch">
+          <li><a href="/vfd"><b>/vfd</b>60 Hz / 0 RPM Fault</a></li>
+          <li><a href="/estop"><b>/estop</b>Cat-3 E-Stop Discrepancy</a></li>
+          <li><a href="/megger"><b>/megger</b>Safe Motor IR Test</a></li>
+          <li><a href="/sorter"><b>/sorter</b>Barcode Sorter Shift Quest</a></li>
+          <li><a href="/tools"><b>/tools</b>4–20 mA &amp; VFD Calculators</a></li>
+        </ul>
       </div>
     </section>
 
@@ -241,7 +315,8 @@
     <div class="container">
       <div class="mono">URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a></div>
       <div class="foot-links">
-        <a href="./partners.html">Brand &amp; Tool Reviews</a>
+        <a href="/tools">Field Calculators</a>
+        <a href="/partners">Brand &amp; Tool Reviews</a>
         <a href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Systems%20Feedback">Send Feedback</a>
         <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">Commercial &amp; Hiring License</a>
       </div>

@@ -278,7 +278,7 @@ export const MISSIONS = [
     num: '08',
     title: 'Safe Motor Insulation Resistance (IR) Test',
     stage: 'SAFETY + METERS',
-    brief: 'Suspected wet motor windings! 1) Stop drive -> Open Main 480V Disconnect -> Apply LOTO Lock. 2) Multimeter Live-Dead-Live: Proving Unit -> Main L1-L2 (0V) & DC Bus (<10V) -> Proving Unit. 3) Unhook Motor Leads from VFD! 4) IR Tester (500V/1000V) on Motor Box.',
+    brief: 'Suspected wet motor windings! 1) Stop drive -> Open Main 480V Disconnect -> Apply LOTO Lock. 2) Multimeter Live-Dead-Live: Proving Unit -> Main L1-L2 (0V) & DC Bus (<10V) -> Proving Unit. 3) Unhook Motor Leads from VFD! 4) IR Tester (500V/1000V) on Motor Box. (Abbreviated L1-L2 check here; on real 3Φ gear verify L1-L2, L2-L3, L1-L3 & phase-to-ground.)',
     setup(sim) {
       resetCellClean(sim);
       sim.elec.motorWindingHealthMOhm = 1.8;
