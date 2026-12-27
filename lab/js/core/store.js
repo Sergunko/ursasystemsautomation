@@ -64,6 +64,8 @@ export function createDefaultCellProgram() {
 const OFFLINE_DROP_BITS = [
   'Conv_Run_Cmd', 'Divert_Sol_Cmd', 'Pump_Run_Cmd', 'Tank_High_Alarm',
   'Beacon_Light', 'Dumper_Raise_Cmd', 'Permissives_OK',
+  'CRAH_1_Run_Cmd', 'CRAH_2_Run_Cmd', 'DC_High_Temp_Alarm', 'Tower_Makeup_Valve',
+  'Tower_Fan_High_Cmd', 'Reject_Sol_Cmd', 'Batch_Done_Lamp',
 ];
 const TREND_PERIOD_MS = 100;
 
@@ -105,12 +107,30 @@ export function createSimulationStore() {
         Cart_In_Place_PE: true,
         Raise_Dumper_PB: false,
         Dumper_Raise_Cmd: false,
+        // Data center cooling
+        CRAH_1_Airflow_OK: true,
+        CRAH_1_Fault: false,
+        CRAH_1_Run_Cmd: true,
+        CRAH_2_Run_Cmd: false,
+        DC_High_Temp_Alarm: false,
+        Basin_Low_LS: true,
+        Basin_High_LS: false,
+        Tower_Makeup_Valve: false,
+        Tower_Fan_High_Cmd: false,
+        // Discrete manufacturing
+        Part_Present_PE: false,
+        Part_Bad_Flag: false,
+        Part_Good_Pulse: false,
+        Reject_Sol_Cmd: false,
+        Batch_Done_Lamp: false,
       },
-      reals: { Tank_Level_Pct: 52.0 },
+      reals: { Tank_Level_Pct: 52.0, Supply_Temp_F: 68.5, Condenser_Temp_F: 79.0, Basin_Level_Pct: 55.0 },
       timers: {
         Jam_Timer: { preset: 4000, acc: 0, en: false, tt: false, dn: false },
         Flash_On_Tmr: { preset: 500, acc: 0, en: false, tt: false, dn: false },
         Flash_Off_Tmr: { preset: 500, acc: 0, en: false, tt: false, dn: false },
+        Reject_Hold_Tmr: { preset: 500, acc: 0, en: false, tt: false, dn: false },
+        Airflow_Fail_Tmr: { preset: 1500, acc: 0, en: false, tt: false, dn: false },
       },
       counters: {
         Box_Counter: { preset: 100, acc: 0, cu: false, dn: false, prevIn: false },
@@ -181,8 +201,30 @@ export function createSimulationStore() {
       log: ['Sorter shift active. Click faulty modules on canvas to inspect & repair.'],
       packages: [],
     },
+    // N+1 CRAH units + cooling tower (data center scene)
+    datacenter: {
+      crah1AirflowDamperOpen: true,
+      heatLoadHigh: false,
+      supplyTempF: 68.5,
+      condenserTempF: 79.0,
+      basinLevelPct: 55.0,
+      fanAngle1: 0,
+      fanAngle2: 0,
+      towerFanAngle: 0,
+    },
+    // Vision inspection + pneumatic reject conveyor (manufacturing scene)
+    mfg: {
+      beltOffset: 0,
+      rejectHoldMs: 0,
+      pistonExt: 0,
+      goodShipped: 0,
+      badRejected: 0,
+      badEscaped: 0,
+      nextId: 1,
+      parts: [],
+    },
     ui: {
-      scene: 'sorter', // 'sorter' | 'tank' | 'dumper' | 'wiring' | 'quest'
+      scene: 'sorter', // 'sorter' | 'tank' | 'dumper' | 'wiring' | 'quest' | 'datacenter' | 'manufacturing'
       pbStartHoldMs: 0,
       pbStopPressed: false,
       selectedDevice: 'vfd2',
@@ -276,6 +318,9 @@ export function stepSimulation(sim, dtMs) {
     sim.plc.bools.Raise_Dumper_PB = dumper.raiseBtnHoldMs > 0;
   }
 
+  if (sim.ui.scene === 'datacenter') syncDatacenterInputs(sim);
+  if (sim.ui.scene === 'manufacturing') syncMfgInputs(sim);
+
   // 6. Execute PLC Scan (10ms)
   applyForces(sim); // forced inputs override field sensors
   if (sim.mode === 'RUN') {
@@ -302,6 +347,9 @@ export function stepSimulation(sim, dtMs) {
       dumper.dumpedThisCycle = false;
     }
   }
+
+  if (sim.ui.scene === 'datacenter') stepDatacenter(sim, safetyOk, dt);
+  if (sim.ui.scene === 'manufacturing') stepMfg(sim, safetyOk, dt, dtMs);
 
   // 7. VFD_1 (Singulator) & VFD_2 (Main Sorter) Physics
   const v = sim.vfd;
@@ -559,6 +607,99 @@ function stepQuest(q, dt) {
   if (q.packages.length < 4 && q.spawnCooldown === 0 && clear >= needed) {
     spawnQuestParcel(q, QUEST_X.infeed);
     q.spawnCooldown = 0.35;
+  }
+}
+
+// Field devices -> PLC input table for the data center scene
+function syncDatacenterInputs(sim) {
+  const dc = sim.datacenter;
+  const { bools, reals } = sim.plc;
+  bools.CRAH_1_Airflow_OK = Boolean(dc.crah1AirflowDamperOpen && bools.CRAH_1_Run_Cmd);
+  bools.CRAH_1_Fault = !dc.crah1AirflowDamperOpen;
+  bools.Basin_Low_LS = dc.basinLevelPct >= 30.0;
+  bools.Basin_High_LS = dc.basinLevelPct >= 80.0;
+  reals.Supply_Temp_F = Math.round(dc.supplyTempF * 10) / 10;
+  reals.Condenser_Temp_F = Math.round(dc.condenserTempF * 10) / 10;
+  reals.Basin_Level_Pct = Math.round(dc.basinLevelPct * 10) / 10;
+}
+
+function stepDatacenter(sim, safetyOk, dt) {
+  const dc = sim.datacenter;
+  const { bools } = sim.plc;
+  const crah1Delivering = Boolean(safetyOk && bools.CRAH_1_Run_Cmd && dc.crah1AirflowDamperOpen);
+  const crah2Delivering = Boolean(safetyOk && bools.CRAH_2_Run_Cmd);
+  if (crah1Delivering) dc.fanAngle1 += 9 * dt;
+  if (crah2Delivering) dc.fanAngle2 += 9 * dt;
+
+  const supplyTarget = (crah1Delivering || crah2Delivering) ? 68.0 : 88.0;
+  dc.supplyTempF += (supplyTarget - dc.supplyTempF) * Math.min(1, dt * 0.65);
+
+  // Cooling tower: evaporation vs. make-up water, then condenser water temperature
+  dc.basinLevelPct -= (dc.heatLoadHigh ? 3.2 : 1.2) * dt;
+  if (bools.Tower_Makeup_Valve && safetyOk) dc.basinLevelPct += 11.0 * dt;
+  dc.basinLevelPct = Math.max(0, Math.min(100, dc.basinLevelPct));
+
+  const fanHigh = Boolean(bools.Tower_Fan_High_Cmd && safetyOk);
+  const condenserTarget = fanHigh ? 76.0 : (dc.heatLoadHigh ? 92.0 : 81.0);
+  dc.condenserTempF += (condenserTarget - dc.condenserTempF) * Math.min(1, dt * 0.7);
+  if (fanHigh) dc.towerFanAngle += 9 * dt;
+}
+
+const MFG = {
+  infeedX: 30, exitX: 855, spacing: 300, speed: 130,
+  visionMin: 313, visionMax: 327, rejectMin: 368, rejectMax: 416,
+};
+
+function spawnMfgPart(mfg, x) {
+  const id = mfg.nextId++;
+  mfg.parts.push({ id, x, bad: id % 3 === 0 });
+}
+
+function syncMfgInputs(sim) {
+  const mfg = sim.mfg;
+  if (mfg.parts.length === 0) {
+    for (let i = 2; i >= 0; i--) spawnMfgPart(mfg, MFG.infeedX + i * MFG.spacing);
+  }
+  const inView = mfg.parts.filter(p => p.x >= MFG.visionMin && p.x <= MFG.visionMax);
+  sim.plc.bools.Part_Present_PE = inView.length > 0;
+  sim.plc.bools.Part_Bad_Flag = inView.some(p => p.bad);
+  sim.plc.bools.Part_Good_Pulse = inView.some(p => !p.bad);
+}
+
+function stepMfg(sim, safetyOk, dt, dtMs) {
+  const mfg = sim.mfg;
+  const { bools } = sim.plc;
+
+  if (safetyOk && bools.Conv_Run_Cmd) {
+    mfg.beltOffset = (mfg.beltOffset + MFG.speed * dt) % 26;
+    for (const p of mfg.parts) p.x += MFG.speed * dt;
+  }
+
+  // A one-scan solenoid pulse barely moves the rod; it must be held to complete the stroke
+  const firing = Boolean(bools.Reject_Sol_Cmd && safetyOk);
+  mfg.rejectHoldMs = firing ? mfg.rejectHoldMs + dtMs : 0;
+  mfg.pistonExt = firing
+    ? Math.min(1, mfg.pistonExt + 6 * dt)
+    : Math.max(0, mfg.pistonExt - 8 * dt);
+
+  let removed = 0;
+  mfg.parts = mfg.parts.filter(p => {
+    if (mfg.pistonExt >= 0.75 && p.x >= MFG.rejectMin && p.x <= MFG.rejectMax) {
+      if (p.bad) mfg.badRejected += 1;
+    } else if (p.x >= MFG.exitX) {
+      if (p.bad) mfg.badEscaped += 1;
+      else mfg.goodShipped += 1;
+    } else {
+      return true;
+    }
+    removed += 1;
+    return false;
+  });
+
+  // Replacements queue behind the last part so the spacing stays even
+  for (let i = 0; i < removed; i++) {
+    const rearX = Math.min(...mfg.parts.map(p => p.x));
+    spawnMfgPart(mfg, Math.min(MFG.infeedX, rearX - MFG.spacing));
   }
 }
 

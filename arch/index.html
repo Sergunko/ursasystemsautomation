@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Center Architecture &amp; Redundancy Simulator (2N Power, CRAH &amp; BMS/EPMS) | Ursa Systems</title>
+  <meta name="description" content="Free interactive data center architecture designer: build 2N power, a chilled-water plant with thermal ride-through, and BMS/EPMS OT networks, then break them with chaos faults." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/arch/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#0f1115" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="Data Center Architecture &amp; Redundancy Simulator (2N Power, CRAH &amp; BMS/EPMS) | Ursa Systems" />
+  <meta property="og:description" content="Design 2N power, chilled-water cooling and BMS/EPMS networks, then stress them with chaos faults. Free in your browser." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/arch/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Data Center Architecture &amp; Redundancy Simulator | Ursa Systems" />
+  <meta name="twitter:description" content="Design 2N power, chilled-water cooling and BMS/EPMS networks, then stress them with chaos faults. Free in your browser." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://ursasystemsautomation.com/arch/#app",
+        "name": "UrsaArch Data Center Architecture Lab",
+        "url": "https://ursasystemsautomation.com/arch/",
+        "description": "Interactive data center architecture and redundancy designer with chaos fault simulation.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench.png",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "isAccessibleForFree": true
+      },
+      {
+        "@type": "LearningResource",
+        "@id": "https://ursasystemsautomation.com/arch/#learning",
+        "name": "Data Center Redundancy Design Exercises",
+        "url": "https://ursasystemsautomation.com/arch/",
+        "description": "Three interactive scenarios covering 2N critical power, chilled-water plant ride-through, and BMS/EPMS OT network segmentation.",
+        "learningResourceType": "Interactive Simulation",
+        "educationalLevel": "Beginner to Professional",
+        "isAccessibleForFree": true
+      }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="./css/arch.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand" title="Back to Ursa Systems Automation">
+      <svg width="32" height="32" viewBox="0 0 100 100" fill="none" role="img" aria-label="Ursa Systems Automation">
+        <rect width="100" height="100" rx="18" fill="#161920" stroke="#2A303C" stroke-width="3"/>
+        <path d="M22 30 L32 22 L40 28 L60 28 L68 22 L78 30 L74 44 L80 56 L68 74 L50 82 L32 74 L20 56 L26 44 Z" stroke="#D97706" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M34 45 L44 50 L50 66 L56 50 L66 45" stroke="#60A5FA" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="38" cy="46" r="3" fill="#D97706"/>
+        <circle cx="62" cy="46" r="3" fill="#D97706"/>
+        <circle cx="50" cy="66" r="3.2" fill="#60A5FA"/>
+      </svg>
+      <div class="brand-txt">
+        <h1 class="brand-name">Data Center Architecture Lab</h1>
+        <span class="brand-sub mono">2N POWER • CHILLED WATER • BMS / EPMS</span>
+      </div>
+    </a>
+    <nav class="top-actions" aria-label="Site">
+      <a class="btn btn-quiet" href="/lab/">PLC Workbench</a>
+      <a class="btn btn-quiet" href="/tools">Field Tools</a>
+      <a class="btn btn-quiet" href="/">Main Site</a>
+      <a class="btn btn-quiet" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">@UrsaSys</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="bar" aria-label="Scenario and actions">
+      <div class="scenarios" id="scenarios" role="group" aria-label="Scenario"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="btnReset">↺ Reset Starter</button>
+        <button type="button" class="btn btn-amber" id="btnSolve">💡 Show Working Architecture</button>
+        <button type="button" class="btn btn-verify" id="btnVerify">✓ Verify All Chaos Scenarios</button>
+      </div>
+    </section>
+
+    <section class="goal" id="goal"></section>
+    <section class="grade" id="grade" aria-live="polite" hidden></section>
+
+    <section class="panel" aria-label="Chaos fault simulator">
+      <h2 class="panel-title mono">CHAOS FAULT SIMULATOR</h2>
+      <div class="faults" id="faults" role="group" aria-label="Fault"></div>
+      <div class="fault-detail" id="faultDetail" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-label="Architecture diagram">
+      <h2 class="panel-title mono">LOGICAL ARCHITECTURE</h2>
+      <div class="toolbar">
+        <div class="modes" id="modes" role="group" aria-label="Editing mode">
+          <button type="button" class="pill" data-mode="inspect">🔍 Inspect ("Why?" Pop-Up)</button>
+          <button type="button" class="pill" data-mode="place">🧩 Place Equipment</button>
+          <button type="button" class="pill" data-mode="connect">🔌 Connect / Disconnect Wires</button>
+          <button type="button" class="pill" data-mode="remove">✕ Remove Part</button>
+        </div>
+        <div class="chips" id="partChips" hidden></div>
+        <p class="hint" id="hint" aria-live="polite"></p>
+      </div>
+      <div class="board" id="board">
+        <svg class="wires" id="wires" aria-hidden="true"></svg>
+        <div class="tiers" id="tiers"></div>
+      </div>
+      <details class="links" open>
+        <summary class="mono">Active Connections (<span id="linkCount">0</span>) · tap to remove</summary>
+        <div class="chips" id="linkList"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="mono" style="max-width:1180px;margin:0 auto;padding:18px 16px 32px;color:#8b95a5;font-size:0.75rem;line-height:1.55;border-top:1px solid #262b36;">
+    <div>URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener" style="color:#60a5fa;">@UrsaSys</a> • <a href="/lab/" style="color:#60a5fa;">PLC Workbench (17 Labs)</a> • <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaArch%20Feedback" style="color:#60a5fa;">Send Feedback</a> • <a href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Commercial%20License%20Inquiry" style="color:#60a5fa;">Commercial &amp; Hiring License</a></div>
+    <div style="margin-top:6px;"><strong>License:</strong> Free for individual personal learning &amp; self-study. Corporate training, technical interviewing, or commercial use requires a paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Commercial%20License%20Inquiry" style="color:#60a5fa;">sl@ursasystemsautomation.com</a>). Independent educational simulator illustrating 2N fault-tolerant and concurrently maintainable concepts; not affiliated with or endorsed by any manufacturer, certification body, or employer. Not for engineering design or live-facility operation.</div>
+  </footer>
+
+  <dialog id="modal" aria-labelledby="mTitle"></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <noscript><p class="goal">This simulator needs JavaScript.</p></noscript>
+
+  <script type="module" src="./js/arch-ui.js"></script>
+</body>
+</html>

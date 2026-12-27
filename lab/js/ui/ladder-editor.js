@@ -36,17 +36,37 @@ const BOOL_TAGS = [
   'Cart_In_Place_PE',
   'Raise_Dumper_PB',
   'Dumper_Raise_Cmd',
+  'CRAH_1_Airflow_OK',
+  'CRAH_1_Fault',
+  'CRAH_1_Run_Cmd',
+  'CRAH_2_Run_Cmd',
+  'DC_High_Temp_Alarm',
+  'Basin_Low_LS',
+  'Basin_High_LS',
+  'Tower_Makeup_Valve',
+  'Tower_Fan_High_Cmd',
+  'Part_Present_PE',
+  'Part_Bad_Flag',
+  'Part_Good_Pulse',
+  'Reject_Sol_Cmd',
+  'Batch_Done_Lamp',
+  'Reject_Hold_Tmr.DN',
+  'Reject_Hold_Tmr.TT',
+  'Part_Counter.DN',
 ];
-const TIMER_TAGS = ['Jam_Timer', 'Delay_Timer', 'Flash_On_Tmr', 'Flash_Off_Tmr'];
+const TIMER_TAGS = ['Jam_Timer', 'Delay_Timer', 'Flash_On_Tmr', 'Flash_Off_Tmr', 'Reject_Hold_Tmr', 'Airflow_Fail_Tmr'];
 const COUNTER_TAGS = ['Box_Counter', 'Part_Counter'];
 const OUTPUT_BOOL_TAGS = [
   'Permissives_OK', 'Conv_Run_Cmd', 'Divert_Sol_Cmd', 'User_Bit_1', 'User_Bit_2',
   'Pump_Run_Cmd', 'Tank_High_Alarm', 'Beacon_Light', 'Dumper_Raise_Cmd',
+  'CRAH_1_Run_Cmd', 'CRAH_2_Run_Cmd', 'DC_High_Temp_Alarm', 'Tower_Makeup_Valve',
+  'Tower_Fan_High_Cmd', 'Reject_Sol_Cmd', 'Batch_Done_Lamp',
 ];
 const NUMERIC_TAGS = [
   'Tank_Level_Pct', 'VFD_2_Hz', 'Analog_mA',
   'Box_Counter.ACC', 'Box_Counter.PRE', 'Part_Counter.ACC',
   'Jam_Timer.ACC', 'Jam_Timer.PRE', 'Delay_Timer.ACC', 'Flash_On_Tmr.ACC', 'Flash_Off_Tmr.ACC',
+  'Supply_Temp_F', 'Condenser_Temp_F', 'Basin_Level_Pct', 'Reject_Hold_Tmr.ACC',
 ];
 const OUTPUT_TYPES = new Set(['OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES']);
 const TYPE_OPTIONS = ['XIC', 'XIO', 'ONS', 'EQU', 'GRT', 'LES', 'GEQ', 'LEQ', 'OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES'];
@@ -54,6 +74,8 @@ const BIT_TYPES = new Set(['XIC', 'XIO', 'OTE', 'OTL', 'OTU']);
 // Rewritten by the I/O scan every cycle, so toggling them would do nothing
 const FIELD_INPUT_TAGS = new Set([
   'Safety_Relay_OK', 'PB_Stop_NC', 'PB_Start_NO', 'PE_01_Blocked', 'PE_02_Blocked', 'VFD_Faulted', 'AI_Underrange',
+  'CRAH_1_Airflow_OK', 'CRAH_1_Fault', 'Basin_Low_LS', 'Basin_High_LS',
+  'Part_Present_PE', 'Part_Bad_Flag', 'Part_Good_Pulse',
 ]);
 const CMP_SYMBOLS = { EQU: '=', GRT: '>', LES: '<', GEQ: '≥', LEQ: '≤' };
 const TAG_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]{0,31}$/;

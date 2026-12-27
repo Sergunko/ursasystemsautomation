@@ -1,18 +1,25 @@
 # Ursa Systems Automation (@UrsaSys)
 
-> Free interactive browser-based Industrial Controls, North-American PLC Ladder Logic, VFD Troubleshooting, Cat-3 Dual-Channel Safety, and EtherNet/IP Commissioning Platform — plus daily plant-floor field calculators and Controls Technician / Controls Engineer interview prep.
+> Free interactive browser-based Industrial Controls, North-American PLC Ladder Logic, VFD Troubleshooting, Cat-3 Dual-Channel Safety, Data Center Critical Facility Architecture (2N Power, Chilled Water, BMS vs. EPMS), and EtherNet/IP Commissioning Platform — 100% free with zero paywalls.
 
 - Website: https://ursasystemsautomation.com/
-- Interactive PLC & Controls Simulator (14 Labs): https://ursasystemsautomation.com/lab/
+- Interactive PLC & Controls Simulator (17 Labs across 5 Industry Tracks): https://ursasystemsautomation.com/lab/
+- Data Center Architecture & Redundancy Designer (3 Interactive Topology Scenarios): https://ursasystemsautomation.com/arch/
 - Industrial Controls Field Calculators (4-20mA, VFD RPM/Slip, Subnet): https://ursasystemsautomation.com/tools
 - Brand & Hardware Review Media Kit: https://ursasystemsautomation.com/partners
 - YouTube Channel: https://www.youtube.com/@UrsaSys
 - Contact & Commercial/Hiring Licensing: mailto:sl@ursasystemsautomation.com
 
+## Data Center Architecture & Redundancy Lab (`/arch/`)
+Interactive logical-diagram designer where learners build and stress-test mission-critical facility topologies against live Chaos Faults and click any component for "Why Engineers Design It This Way" pop-ups:
+- **Scenario 1 (`power_2n`)**: 2N Critical Power Topology (Utility + N+1 Diesel Gen -> MSB-A / MSB-B -> Dual-Conversion UPS A / UPS B -> Rack PDUs + Dual MCC-A / MCC-B Cooling Plant Feeds + STS single-cord protection; catches A-to-B bus cross-tie fault-domain traps).
+- **Scenario 2 (`cooling_loop`)**: Chilled-Water Thermal Loop, Waterside Plate-and-Frame Economizer (free cooling), N+1 Chillers/CRAHs, and Thermal Buffer Tank + UPS-backed CHW Pumps to ride through chiller restart gaps after utility transfer.
+- **Scenario 3 (`bms_epms_net`)**: BMS (BACnet/IP mechanical DDC/PLC control) vs. EPMS (Modbus/IEC 61850 power monitoring with PTP/IRIG-B hardware-timestamped Sequence of Events) OT network segmentation across redundant Switch A/B and an OT Firewall / DMZ.
+
 ## Interactive Simulator: UrsaLadder Workbench (`/lab/`)
-Runs 100% client-side in any modern browser at a 10 ms PLC scan cycle with zero installation:
+Runs 100% client-side in any modern browser at a 10 ms PLC scan cycle with zero installation, organized into 5 free Industry Learning Tracks (`?track=core`, `?track=warehouse`, `?track=datacenter`, `?track=manufacturing`, `?track=process`):
 - **PLC Ladder Logic IDE**: Drag-and-drop `XIC`, `XIO`, `ONS`, `OTE`, `OTL`, `OTU`, `TON`, `TOF`, `CTU`, `RES`, `EQU`, `GRT`, `LES`, `GEQ`, `LEQ`, and parallel `BRANCH` seal-ins; Online/Run edit lock; single-step scan debugger; I/O Force Table with `FORCES ACTIVE` indicator; double-coil cross-reference audit; shareable URL state (`?share=`) and JSON export/import.
-- **5 Live Equipment Scenes**: Top-Down Singulator & 90-Degree Right-Angle Transfer Linear Sorter, Pump & Tank Level Process + 3-Tier Stacklight, Bulk Cart Dumper with Magnetic Gate Interlock & Conveyor Safety Pull-Cord, 3-Phase VFD + Knife Switch LOTO + Fail-Safe Spring Brake Wiring, and Mini Barcode Sorter Shift Quest (`NO-READ`, `MULTI-READ`, `FAIL-TO-DIVERT` -> `JACKPOT`).
+- **7 Live Equipment Scenes**: Top-Down Singulator & 90-Degree Right-Angle Transfer Linear Sorter, Pump & Tank Level Process + 3-Tier Stacklight, Bulk Cart Dumper with Magnetic Gate Interlock & Conveyor Safety Pull-Cord, 3-Phase VFD + Knife Switch LOTO + Fail-Safe Spring Brake Wiring, Mini Barcode Sorter Shift Quest (`NO-READ`, `MULTI-READ`, `FAIL-TO-DIVERT` -> `JACKPOT`), Data Center Cold-Aisle N+1 CRAH Units & Evaporative Cooling Tower, and Discrete Manufacturing Machine-Vision Inspection & Pneumatic Reject Conveyor.
 - **Virtual Test Instruments & EtherNet/IP**: True-RMS Multimeter with 240V Proving Unit (Live-Dead-Live), AC/mA Clamp Meter, 500V/1000V Insulation Resistance (IR) Tester (simulates VFD IGBT damage if motor leads are not isolated first), 5-node EtherNet/IP IPv4/Subnet table, Ping, and BootP commissioning.
 
 ## Direct Lab Deep Links
@@ -30,3 +37,6 @@ Runs 100% client-side in any modern browser at a 10 ms PLC scan cycle with zero 
 - Bulk Cart Dumper Magnetic Gate & Conveyor Pull-Cord Interlock: https://ursasystemsautomation.com/lab/?ex=m10_safety_dumper
 - 3-Phase VFD, Fail-Safe Motor Brake Wiring & Phase Reversal: https://ursasystemsautomation.com/lab/?ex=m11_motor_wiring
 - Mini Barcode Sorter Shift Quest (No-Read, Multi-Read, Fail-to-Divert): https://ursasystemsautomation.com/lab/?ex=m12_sorter_quest
+- Data Center CRAH N+1 Lead/Standby Airflow Failover & High-Temp Alarm: https://ursasystemsautomation.com/lab/?ex=m13_crah_failover
+- Cooling Tower Basin Make-Up Hysteresis & Condenser Fan Staging: https://ursasystemsautomation.com/lab/?ex=m14_cooling_tower
+- Machine-Vision Bad-Part Reject 500 ms Pulse Stretcher & Batch Counter: https://ursasystemsautomation.com/lab/?ex=m15_mfg_reject

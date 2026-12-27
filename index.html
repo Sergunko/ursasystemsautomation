@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free PLC Simulator &amp; Controls Tech Interview Questions | Ursa Systems Automation</title>
-  <meta name="description" content="14 free browser-based industrial controls exercises: ladder logic, VFD faults, dual-channel E-stops, motor testing and EtherNet/IP, plus controls interview prep." />
+  <meta name="description" content="17 free browser PLC/VFD/BMS troubleshooting labs plus a new free Data Center Architecture &amp; Redundancy Designer, with controls interview prep." />
   <link rel="canonical" href="https://ursasystemsautomation.com/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Ursa Systems Automation" />
   <meta property="og:title" content="Free PLC Simulator &amp; Controls Tech Interview Questions | Ursa Systems Automation" />
-  <meta property="og:description" content="14 free browser-based industrial controls exercises: ladder logic, VFD faults, dual-channel E-stops, motor testing and EtherNet/IP, plus controls interview prep." />
+  <meta property="og:description" content="17 free browser PLC/VFD/BMS troubleshooting labs plus a new free Data Center Architecture &amp; Redundancy Designer, with controls interview prep." />
   <meta property="og:url" content="https://ursasystemsautomation.com/" />
   <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
   <meta property="og:image:width" content="1200" />
@@ -20,7 +20,7 @@
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Free PLC Simulator &amp; Controls Tech Interview Questions | Ursa Systems Automation" />
-  <meta name="twitter:description" content="14 free browser-based industrial controls exercises: ladder logic, VFD faults, dual-channel E-stops, motor testing and EtherNet/IP, plus controls interview prep." />
+  <meta name="twitter:description" content="17 free browser PLC/VFD/BMS troubleshooting labs plus a new free Data Center Architecture &amp; Redundancy Designer, with controls interview prep." />
   <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
 
   <script type="application/ld+json">
@@ -85,11 +85,6 @@
     .dot { flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--accent); }
     .progress.active .dot { background: var(--green); }
 
-    .showcase { margin-top: 18px; background: var(--panel); border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
-    .showcase-link { display: block; }
-    .showcase-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; padding: 10px 14px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--muted); }
-    .showcase-caption strong { color: var(--accent); }
-    .showcase:has(.showcase-link:hover) { border-color: var(--accent); }
     .quick { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); list-style: none; margin-top: 10px; }
     .quick a { display: block; height: 100%; padding: 9px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; font-size: 0.8rem; }
     .quick a:hover { border-color: var(--accent); }
@@ -103,6 +98,16 @@
     .labs-head { margin-top: 30px; }
     a.card:hover { border-color: var(--accent); }
     a.card span:last-child { margin-top: auto; color: var(--accent); font-size: 0.84rem; font-weight: 600; }
+    a.card.card-highlight { border-color: rgba(234, 179, 8, 0.55); }
+    a.card.card-highlight:hover { border-color: var(--amber); }
+
+    .table-wrap { overflow-x: auto; margin-top: 18px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; text-align: left; }
+    thead th { background: var(--panel); color: var(--accent); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    tbody th { color: var(--text); width: 19%; }
+    td { color: var(--muted); }
+    tbody tr:last-child > * { border-bottom: 0; }
 
     .qa-list { display: grid; gap: 10px; margin-top: 18px; }
     details.qa { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
@@ -144,6 +149,7 @@
       </a>
       <nav>
         <a href="/lab/">Workbench</a>
+        <a href="/arch/">DC Architecture</a>
         <a href="/tools">Field Tools</a>
         <a href="#shorts">Shorts</a>
         <a href="#interview-prep">Interview Prep</a>
@@ -158,30 +164,68 @@
         <h1>Real Industrial Controls. Zero Textbook Fluff.</h1>
         <p class="sub">Troubleshoot ladder logic, VFDs, safety circuits and motors the way they fail on the plant floor. Built for maintenance techs, electricians and aspiring controls engineers.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="./lab/">Open UrsaLadder Workbench (14 Exercises)</a>
+          <a class="btn btn-primary" href="/lab/">Open UrsaLadder Workbench (17 Labs)</a>
+          <a class="btn" style="border-color:rgba(96,165,250,0.55);color:#93c5fd;" href="/arch/">Open DC Architecture Lab (2N / BMS / EPMS)</a>
           <a class="btn" href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">Watch @UrsaSys on YouTube</a>
         </div>
         <a class="progress mono" id="progressStrip" href="./lab/">
           <span class="dot"></span>
-          <span id="progressText">14 Free Browser Exercises — Zero Install, Runs Live at 10 ms Scan</span>
+          <span id="progressText">17 Free PLC &amp; Controls Labs + 3 Data Center Architecture Scenarios — 100% Free, Zero Paywalls</span>
         </a>
-
-        <figure class="showcase">
-          <a class="showcase-link" href="/lab/">
-            <img src="/assets/workbench-preview.png" alt="UrsaLadder Workbench — Free Online Top-Down Linear Sorter and North-American PLC Ladder Logic Simulator" width="1200" height="690" style="width:100%; height:auto; display:block;" />
-          </a>
-          <figcaption class="showcase-caption mono">
-            <span>UrsaLadder Workbench • Top-down sorter + live ladder logic</span>
-            <strong>Click to launch →</strong>
-          </figcaption>
-        </figure>
         <ul class="quick mono" aria-label="Quick launch">
           <li><a href="/vfd"><b>/vfd</b>60 Hz / 0 RPM Fault</a></li>
           <li><a href="/estop"><b>/estop</b>Cat-3 E-Stop Discrepancy</a></li>
-          <li><a href="/megger"><b>/megger</b>Safe Motor IR Test</a></li>
+          <li><a href="/irtest"><b>/irtest</b>Safe Motor IR Test</a></li>
           <li><a href="/sorter"><b>/sorter</b>Barcode Sorter Shift Quest</a></li>
           <li><a href="/tools"><b>/tools</b>4–20 mA &amp; VFD Calculators</a></li>
+          <li><a href="/arch/"><b>/arch</b>2N Data Center Designer</a></li>
         </ul>
+      </div>
+    </section>
+
+    <section id="tracks">
+      <div class="container">
+        <div class="kicker mono">100% Free Curriculum • Zero Paywalls</div>
+        <h2>Choose Your Controls Learning Path by Industry</h2>
+        <p class="sub">Start with universal electrical and PLC fundamentals, or jump straight into your target industry.</p>
+        <div class="grid">
+          <a class="card" href="/lab/?track=core">
+            <div class="tag mono">START HERE • 7 LABS</div>
+            <h3>Core Controls &amp; Electrical</h3>
+            <p>NC stop and seal-in, VFD 60 Hz diagnostics, Cat-3 E-Stop discrepancy, LOTO and IR testing, 4–20 mA live-zero, EtherNet/IP and 3-phase brake-motor wiring.</p>
+            <span data-track-prog="core" class="mono">0 / 7 Solved →</span>
+          </a>
+          <a class="card" href="/lab/?track=warehouse">
+            <div class="tag mono">INTRALOGISTICS • 5 LABS</div>
+            <h3>Warehouse &amp; Material Handling</h3>
+            <p>Cell commissioning, 90° right-angle transfers, TON jam timers, cart dumper pull-cord guarding, and barcode sorter no-read / multi-read / jackpot troubleshooting.</p>
+            <span data-track-prog="warehouse" class="mono">0 / 5 Solved →</span>
+          </a>
+          <a class="card" href="/lab/?track=datacenter">
+            <div class="tag mono">CRITICAL COOLING • 2 LABS</div>
+            <h3>Data Center BMS &amp; Cooling</h3>
+            <p>N+1 CRAH lead/standby airflow failover on ΔP loss, cold-aisle &gt;80°F alarms, and cooling tower basin make-up plus condenser fan staging.</p>
+            <span data-track-prog="datacenter" class="mono">0 / 2 Solved →</span>
+          </a>
+          <a class="card card-highlight" href="/arch/">
+            <div class="tag mono">LOGICAL TOPOLOGY LAB • 3 SCENARIOS</div>
+            <h3>Data Center Architecture &amp; Redundancy Designer</h3>
+            <p>2N critical power with dual MCC-A/MCC-B cooling feeds, chilled-water economizer and thermal buffer ride-through, and BMS vs. EPMS OT network segmentation, with "Why Engineers Design It This Way" pop-ups and live Chaos Faults.</p>
+            <span id="archProgBadge" class="mono">0 / 3 Scenarios Solved →</span>
+          </a>
+          <a class="card" href="/lab/?track=manufacturing">
+            <div class="tag mono">ASSEMBLY &amp; QC • 1 LAB</div>
+            <h3>Discrete Manufacturing</h3>
+            <p>Automated part sensing, machine-vision defect inspection, 500 ms pneumatic reject pulse stretching, and batch counting.</p>
+            <span data-track-prog="manufacturing" class="mono">0 / 1 Solved →</span>
+          </a>
+          <a class="card" href="/lab/?track=process">
+            <div class="tag mono">TANKS &amp; ALARMS • 2 LABS</div>
+            <h3>Process, Water &amp; Utilities</h3>
+            <p>Float-switch pump-down hysteresis, analog high-level alarms, and two-timer 1 Hz stacklight flashers.</p>
+            <span data-track-prog="process" class="mono">0 / 2 Solved →</span>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -227,9 +271,9 @@
             <p>Chase no-reads, multi-reads and fail-to-divert faults through a shift.</p>
             <span>Open Lab →</span>
           </a>
-          <a class="card" href="./lab/?ex=m8_pumptank">
-            <h3>Pump &amp; Tank Level + 1 Hz Flasher</h3>
-            <p>Auto pump-down control with a high-level alarm; the two-timer beacon follows as Exercise 11.</p>
+          <a class="card" href="./lab/?ex=m13_crah_failover">
+            <h3>Data Center CRAH N+1 Airflow Failover</h3>
+            <p>Auto-start the standby cooling unit on a fault or lost airflow and alarm on high temperature.</p>
             <span>Open Lab →</span>
           </a>
           <a class="card" href="./lab/?ex=m11_motor_wiring">
@@ -237,6 +281,52 @@
             <p>Wire the motor and brake, then sort out phase reversal safely.</p>
             <span>Open Lab →</span>
           </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="industries">
+      <div class="container">
+        <div class="kicker mono">Career Field Guide</div>
+        <h2>How Controls Engineering Differs by Industry</h2>
+        <p class="sub">The fundamentals carry over, but equipment, platforms and priorities shift from sector to sector.</p>
+        <div class="table-wrap" role="region" aria-label="Industry comparison table" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Industry Sector</th>
+                <th scope="col">Typical Field Equipment</th>
+                <th scope="col">Typical Platforms &amp; Protocols</th>
+                <th scope="col">Primary Engineering Focus</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Warehouse &amp; Intralogistics</th>
+                <td>High-speed conveyors, singulators, linear/cross-belt/shoe sorters, barcode tunnels, VFDs</td>
+                <td>High-speed PLCs, EtherNet/IP, PROFINET, AS-i / IO-Link</td>
+                <td>Millisecond parcel tracking, throughput, jam recovery &amp; Cat-3 machine guarding</td>
+              </tr>
+              <tr>
+                <th scope="row">Data Center Critical Facilities</th>
+                <td>CRAH/CRAC units, chillers, cooling towers, UPS, STS, PDUs, generators, MV/LV switchgear</td>
+                <td>Dual systems: <strong>BMS</strong> (DDC/PLC controllers over BACnet/IP &amp; Modbus TCP) + <strong>EPMS</strong> (power monitoring over Modbus/IEC 61850 with PTP/IRIG-B hardware-timestamped Sequence of Events)</td>
+                <td>N+1 &amp; 2N fault tolerance, concurrent maintainability, thermal ride-through &amp; zero unplanned downtime</td>
+              </tr>
+              <tr>
+                <th scope="row">Discrete Manufacturing</th>
+                <td>Indexing/assembly cells, machine-vision cameras, pneumatic &amp; servo actuators, robotics, CNCs</td>
+                <td>High-speed PLCs &amp; motion controllers, EtherNet/IP, EtherCAT, PROFINET</td>
+                <td>Deterministic cycle time, pulse stretching, Poka-Yoke quality interlocks, OEE &amp; traceability</td>
+              </tr>
+              <tr>
+                <th scope="row">Chemical, Pharma &amp; Utilities</th>
+                <td>Reactors, blending/storage tanks, modulating control valves, metering pumps, boilers, water treatment</td>
+                <td><strong>Distributed Control Systems (DCS)</strong> (typically Emerson DeltaV, Siemens PCS 7, or Honeywell Experion) plus PLC skids, HART 4–20 mA, Foundation Fieldbus, OPC UA</td>
+                <td>Continuous PID loop stability, ISA-88 batch recipes, alarm management, SIL/SIS process safety &amp; regulatory validation</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -315,6 +405,7 @@
     <div class="container">
       <div class="mono">URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a></div>
       <div class="foot-links">
+        <a href="/arch/">DC Architecture Lab</a>
         <a href="/tools">Field Calculators</a>
         <a href="/partners">Brand &amp; Tool Reviews</a>
         <a href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Systems%20Feedback">Send Feedback</a>
@@ -326,17 +417,42 @@
 
   <script>
     (function () {
-      try {
-        const data = JSON.parse(localStorage.getItem('ursaLadder_v1'));
-        const done = Object.entries((data && data.completed) || {})
-          .filter(([id, ok]) => ok && id !== 'free').length;
-        if (done > 0) {
-          document.getElementById('progressText').textContent =
-            'Your Progress: ' + Math.min(done, 14) + ' / 14 Exercises Solved — Continue in Workbench →';
-          document.getElementById('progressStrip').classList.add('active');
+      const TRACKS = {
+        core: ['m1_sealin', 'm2_network', 'm3_vfd60hz', 'm4_discrepancy', 'm6_irtest', 'm7_analog420', 'm11_motor_wiring'],
+        warehouse: ['m0_commission', 'm_divert', 'm5_jamtimer', 'm10_safety_dumper', 'm12_sorter_quest'],
+        datacenter: ['m13_crah_failover', 'm14_cooling_tower'],
+        manufacturing: ['m15_mfg_reject'],
+        process: ['m8_pumptank', 'm9_flasher']
+      };
+      const ARCH = ['power_2n', 'cooling_loop', 'bms_epms_net'];
+
+      // Blocked or corrupt storage counts as nothing solved.
+      function completed(key) {
+        try {
+          const data = JSON.parse(localStorage.getItem(key));
+          return (data && data.completed) || {};
+        } catch (e) {
+          return {};
         }
-      } catch (e) {
-        // storage blocked or corrupt: keep the default strip
+      }
+
+      const lab = completed('ursaLadder_v1');
+      const arch = completed('ursaArch_v1');
+      let labDone = 0;
+      Object.entries(TRACKS).forEach(([track, ids]) => {
+        const n = ids.filter((id) => lab[id]).length;
+        labDone += n;
+        const el = document.querySelector('[data-track-prog="' + track + '"]');
+        if (el) el.textContent = n + ' / ' + ids.length + ' Solved →';
+      });
+      const archDone = ARCH.filter((id) => arch[id]).length;
+      document.getElementById('archProgBadge').textContent =
+        archDone + ' / ' + ARCH.length + ' Scenarios Solved →';
+
+      if (labDone + archDone > 0) {
+        document.getElementById('progressText').textContent =
+          'Your Progress: ' + labDone + ' / 17 PLC Labs & ' + archDone + ' / 3 DC Architecture Scenarios Solved — Continue →';
+        document.getElementById('progressStrip').classList.add('active');
       }
     })();
   </script>

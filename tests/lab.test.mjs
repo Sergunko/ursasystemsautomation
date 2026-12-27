@@ -345,6 +345,103 @@ test('Exercise 14 (Sorter Shift Quest): all three faults repaired and two parcel
   assert.equal(m.grade(sim).passed, true);
 });
 
+test('Exercise 15 (CRAH N+1 Failover): fails initially, passes with standby branch + high-temp alarm', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m13_crah_failover');
+  m.setup(sim);
+  assert.equal(sim.ui.scene, 'datacenter');
+  assert.equal(m.grade(sim).passed, false);
+
+  sim.rungs[0].nodes.unshift({ type: 'XIO', tag: 'CRAH_1_Fault' });
+  sim.rungs[1].nodes = [
+    {
+      type: 'BRANCH',
+      legs: [
+        [{ type: 'XIC', tag: 'CRAH_1_Fault' }],
+        [{ type: 'XIO', tag: 'CRAH_1_Airflow_OK' }],
+      ],
+    },
+    { type: 'OTE', tag: 'CRAH_2_Run_Cmd' },
+  ];
+  sim.rungs[2].nodes = [
+    { type: 'GRT', tag: 'Supply_Temp_F', sourceB: 80 },
+    { type: 'OTE', tag: 'DC_High_Temp_Alarm' },
+  ];
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Exercise 16 (Cooling Tower): fails initially, passes with basin and fan hysteresis', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m14_cooling_tower');
+  m.setup(sim);
+  assert.equal(sim.ui.scene, 'datacenter');
+  assert.equal(m.grade(sim).passed, false);
+
+  sim.rungs[0].nodes = [
+    {
+      type: 'BRANCH',
+      legs: [
+        [{ type: 'XIO', tag: 'Basin_Low_LS' }],
+        [{ type: 'XIC', tag: 'Tower_Makeup_Valve' }],
+      ],
+    },
+    { type: 'XIO', tag: 'Basin_High_LS' },
+    { type: 'OTE', tag: 'Tower_Makeup_Valve' },
+  ];
+  sim.rungs[1].nodes = [
+    {
+      type: 'BRANCH',
+      legs: [
+        [{ type: 'GRT', tag: 'Condenser_Temp_F', sourceB: 85 }],
+        [{ type: 'XIC', tag: 'Tower_Fan_High_Cmd' }, { type: 'GEQ', tag: 'Condenser_Temp_F', sourceB: 80 }],
+      ],
+    },
+    { type: 'OTE', tag: 'Tower_Fan_High_Cmd' },
+  ];
+  assert.equal(m.grade(sim).passed, true);
+});
+
+test('Exercise 17 (Reject Pulse Stretcher + Batch Counter): fails initially, passes with TOF or OTL/TON/OTU, and physically ejects bad parts', () => {
+  const sim = createSimulationStore();
+  const m = getMission('m15_mfg_reject');
+  m.setup(sim);
+  assert.equal(sim.ui.scene, 'manufacturing');
+  assert.equal(m.grade(sim).passed, false);
+
+  // Unstretched direct OTE fails to eject bad parts in live belt physics
+  sim.rungs[0].nodes.push({ type: 'OTE', tag: 'Conv_Run_Cmd' });
+  for (let i = 0; i < 650; i++) stepSimulation(sim, 20);
+  assert.equal(sim.mfg.badRejected, 0);
+  assert.ok(sim.mfg.badEscaped >= 1);
+
+  // 500 ms TOF solution both passes grader AND physically ejects bad parts into Reject Bin
+  m.setup(sim);
+  sim.rungs[0].nodes.push({ type: 'OTE', tag: 'Conv_Run_Cmd' });
+  sim.rungs[1].nodes.push({ type: 'TOF', tag: 'Reject_Hold_Tmr', preset: 500 });
+  sim.rungs[2].nodes.push({ type: 'CTU', tag: 'Part_Counter', preset: 5 });
+  sim.rungs[3].nodes = [
+    { type: 'XIC', tag: 'Reject_Hold_Tmr.DN' },
+    { type: 'OTE', tag: 'Reject_Sol_Cmd' },
+  ];
+  assert.equal(m.grade(sim).passed, true);
+  for (let i = 0; i < 650; i++) stepSimulation(sim, 20);
+  assert.ok(sim.mfg.badRejected >= 1);
+  assert.equal(sim.mfg.badEscaped, 0);
+  assert.ok(sim.mfg.goodShipped >= 2);
+
+  // Latch / timer / unlatch solution also passes grader AND physically ejects bad parts
+  m.setup(sim);
+  sim.rungs[0].nodes.push({ type: 'OTE', tag: 'Conv_Run_Cmd' });
+  sim.rungs[1].nodes = [{ type: 'XIC', tag: 'Part_Bad_Flag' }, { type: 'OTL', tag: 'Reject_Sol_Cmd' }];
+  sim.rungs[2].nodes.push({ type: 'CTU', tag: 'Part_Counter', preset: 5 });
+  sim.rungs[3].nodes = [{ type: 'XIC', tag: 'Reject_Sol_Cmd' }, { type: 'TON', tag: 'Reject_Hold_Tmr', preset: 500 }];
+  sim.rungs.push({ id: 'rung4', nodes: [{ type: 'XIC', tag: 'Reject_Hold_Tmr.DN' }, { type: 'OTU', tag: 'Reject_Sol_Cmd' }] });
+  assert.equal(m.grade(sim).passed, true);
+  for (let i = 0; i < 650; i++) stepSimulation(sim, 20);
+  assert.ok(sim.mfg.badRejected >= 1);
+  assert.equal(sim.mfg.badEscaped, 0);
+});
+
 test('OFFLINE/EDIT drops non-retentive outputs & Scan Debugger pause/single-step', () => {
   const sim = createSimulationStore();
   stepSimulation(sim, 20);

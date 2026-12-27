@@ -6,7 +6,7 @@ const MAX_ENCODED_LENGTH = 24000;
 const MAX_RUNGS = 100;
 const MAX_NODES = 100;
 const MAX_LEGS = 20;
-const SCENES = ['sorter', 'tank', 'dumper', 'wiring', 'quest'];
+const SCENES = ['sorter', 'tank', 'dumper', 'wiring', 'quest', 'datacenter', 'manufacturing'];
 const DEVICE_IDS = ['plc', 'rio', 'vfd1', 'vfd2'];
 const NODE_TYPES = new Set([
   'XIC', 'XIO', 'ONS', 'OTE', 'OTL', 'OTU', 'TON', 'TOF', 'CTU', 'RES',

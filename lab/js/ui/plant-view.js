@@ -5,6 +5,8 @@ import {
   drawDumperScene, getDumperHitboxes,
   drawWiringScene, getWiringHitboxes,
   drawSorterQuestScene, getQuestHitboxes,
+  drawDatacenterScene, getDatacenterHitboxes,
+  drawMfgScene, getMfgHitboxes,
 } from './scenes-extra.js';
 
 // Logical CAD Plan View space: 1000 x 260 (rendered with 1:1 uniform isotropic scale -> NEVER squishes!)
@@ -37,9 +39,25 @@ const SCENES = {
     title: 'CELL 01 — MINI BARCODE SORTER SHIFT QUEST',
     hint: '(Watch the event log • Click a faulted module to repair it)',
   },
+  datacenter: {
+    option: 'Data Center Cooling', device: 'dc_hall',
+    title: 'CELL 01 — DATA CENTER COOLING: N+1 CRAH UNITS + COOLING TOWER',
+    hint: '(Break the CRAH_1 belt, raise heat load or drain the basin • Click devices to inspect)',
+  },
+  manufacturing: {
+    option: 'Vision Reject Line', device: 'mfg_vision',
+    title: 'CELL 01 — VISION INSPECTION + PNEUMATIC REJECT CONVEYOR',
+    hint: '(Watch good vs defect parts • Click devices to inspect)',
+  },
 };
-const EXTRA_HITBOXES = { dumper: getDumperHitboxes, wiring: getWiringHitboxes, quest: getQuestHitboxes };
-const EXTRA_DRAW = { dumper: drawDumperScene, wiring: drawWiringScene, quest: drawSorterQuestScene };
+const EXTRA_HITBOXES = {
+  dumper: getDumperHitboxes, wiring: getWiringHitboxes, quest: getQuestHitboxes,
+  datacenter: getDatacenterHitboxes, manufacturing: getMfgHitboxes,
+};
+const EXTRA_DRAW = {
+  dumper: drawDumperScene, wiring: drawWiringScene, quest: drawSorterQuestScene,
+  datacenter: drawDatacenterScene, manufacturing: drawMfgScene,
+};
 
 export function initPlantView(sim, onStateChanged) {
   const $ = id => document.getElementById(id);
@@ -192,6 +210,11 @@ export function initPlantView(sim, onStateChanged) {
     for (const [value, scene] of Object.entries(SCENES)) select.add(new Option(scene.option, value));
     document.querySelector('.scene-switch').replaceChildren(select);
   }
+  // Add any registered scene the page's static dropdown doesn't list
+  for (const [value, scene] of Object.entries(SCENES)) {
+    const select = $('sceneSelect');
+    if (![...select.options].some(o => o.value === value)) select.add(new Option(scene.option, value));
+  }
 
   function syncSceneUi() {
     const scene = SCENES[sim.ui.scene] || SCENES.sorter;
@@ -200,9 +223,10 @@ export function initPlantView(sim, onStateChanged) {
     $('cellHintTxt').textContent = scene.hint;
   }
   function setScene(scene) {
-    sim.ui.scene = scene;
+    const key = SCENES[scene] ? scene : 'sorter';
+    sim.ui.scene = key;
     if (drag) { drag.box.held = false; drag = null; }
-    sim.ui.selectedDevice = SCENES[scene].device;
+    sim.ui.selectedDevice = SCENES[key].device;
     syncSceneUi();
     updateCursor();
     onStateChanged();
@@ -409,6 +433,23 @@ export function initPlantView(sim, onStateChanged) {
     } else if (sel === 'safety') {
       title = 'Cat-3 Safety Relay';
       detail = `CH1=${stepInfo.ch1Ok ? '24V' : '0V'} CH2=${stepInfo.ch2Ok ? '24V' : '0V'} • STO=${stepInfo.safetyOk ? 'CLOSED' : 'OPEN'}`;
+    } else if (sel.startsWith('dc_') || sel.startsWith('mfg_')) {
+      const b = sim.plc.bools;
+      const dc = sim.datacenter;
+      const mfg = sim.mfg;
+      const n = tag => `${tag}=${b[tag] ? 1 : 0}`;
+      [title, detail] = {
+        dc_crah1: ['CRAH_1 (Lead)', `${n('CRAH_1_Run_Cmd')} • ${n('CRAH_1_Airflow_OK')} • ${n('CRAH_1_Fault')}`],
+        dc_crah2: ['CRAH_2 (Standby N+1)', n('CRAH_2_Run_Cmd')],
+        dc_hall: ['Data Hall Cold Aisle', `Supply ${dc.supplyTempF.toFixed(1)} °F • ${n('DC_High_Temp_Alarm')}`],
+        dc_load: ['IT Heat Load', dc.heatLoadHigh ? 'PEAK' : 'NORMAL'],
+        dc_basin: ['Tower Water Basin', `Level ${dc.basinLevelPct.toFixed(1)}% • ${n('Basin_Low_LS')} • ${n('Basin_High_LS')} • ${n('Tower_Makeup_Valve')}`],
+        dc_tower: ['Evaporative Cooling Tower', `Condenser ${dc.condenserTempF.toFixed(1)} °F • ${n('Tower_Fan_High_Cmd')} • Basin ${dc.basinLevelPct.toFixed(1)}%`],
+        mfg_vision: ['Vision Camera Tunnel', `${n('Part_Present_PE')} • ${n('Part_Bad_Flag')} • ${n('Part_Good_Pulse')}`],
+        mfg_reject: ['Pneumatic Reject Cylinder', `${n('Reject_Sol_Cmd')} • Stroke ${Math.round(mfg.pistonExt * 100)}% • Rejected ${mfg.badRejected}`],
+        mfg_belt: ['Indexing Belt', `${n('Conv_Run_Cmd')} • Parts ${mfg.parts.length}`],
+        mfg_chute: ['Good Chute', `Good ${mfg.goodShipped} • Escaped Bad ${mfg.badEscaped}`],
+      }[sel] || [title, detail];
     }
     $('inspectorTitle').textContent = title;
     $('inspectorDetail').textContent = detail;
@@ -419,6 +460,7 @@ export function initPlantView(sim, onStateChanged) {
     syncCanvasSize();
     if (sim.ui.scene !== lastSyncedScene) {
       lastSyncedScene = sim.ui.scene;
+      sim.ui.selectedDevice = (SCENES[sim.ui.scene] || SCENES.sorter).device;
       syncSceneUi();
     }
     const e = sim.elec;

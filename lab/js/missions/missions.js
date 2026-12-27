@@ -1,4 +1,4 @@
-// 14 Progressive Interconnected Controls Exercises (Hardware -> Ethernet/IP -> PLC Ladder)
+// 17 Progressive Interconnected Controls Exercises (Hardware -> Ethernet/IP -> PLC Ladder)
 import {
   createStarterBrokenSealInProgram,
   cloneRungs,
@@ -36,7 +36,6 @@ function resetCellClean(sim) {
   sim.plc.bools.Tank_High_Alarm = false;
   sim.plc.bools.Alarm_Active = false;
   sim.plc.bools.Beacon_Light = false;
-  sim.plc.reals = { Tank_Level_Pct: 52.0 };
   sim.plc.timers.Flash_On_Tmr = { preset: 500, acc: 0, en: false, tt: false, dn: false };
   sim.plc.timers.Flash_Off_Tmr = { preset: 500, acc: 0, en: false, tt: false, dn: false };
   const fresh = createSimulationStore();
@@ -46,6 +45,21 @@ function resetCellClean(sim) {
   for (const tag of ['Gate_Closed_OK', 'PullCord_OK', 'Cart_In_Place_PE', 'Raise_Dumper_PB', 'Dumper_Raise_Cmd']) {
     sim.plc.bools[tag] = fresh.plc.bools[tag];
   }
+  // Data center + manufacturing
+  sim.datacenter = fresh.datacenter;
+  sim.mfg = fresh.mfg;
+  for (const tag of [
+    'CRAH_1_Airflow_OK', 'CRAH_1_Fault', 'CRAH_1_Run_Cmd', 'CRAH_2_Run_Cmd', 'DC_High_Temp_Alarm',
+    'Basin_Low_LS', 'Basin_High_LS', 'Tower_Makeup_Valve', 'Tower_Fan_High_Cmd',
+    'Part_Present_PE', 'Part_Bad_Flag', 'Part_Good_Pulse', 'Reject_Sol_Cmd', 'Batch_Done_Lamp',
+  ]) {
+    sim.plc.bools[tag] = fresh.plc.bools[tag];
+  }
+  // Assign in place so live read-only reals mapped by the ladder editor survive a reset
+  Object.assign(sim.plc.reals, fresh.plc.reals);
+  sim.plc.timers.Reject_Hold_Tmr = fresh.plc.timers.Reject_Hold_Tmr;
+  sim.plc.timers.Airflow_Fail_Tmr = fresh.plc.timers.Airflow_Fail_Tmr;
+  delete sim.plc.counters.Part_Counter;
 }
 
 export const MISSIONS = [
@@ -59,7 +73,7 @@ export const MISSIONS = [
       resetCellClean(sim);
     },
     grade() {
-      return { passed: false, hint: 'Free Sandbox Mode — select Exercise 01–14 in the top bar to test a commissioning or troubleshooting scenario.' };
+      return { passed: false, hint: 'Free Sandbox Mode — select Exercise 01–17 in the top bar to test a commissioning or troubleshooting scenario.' };
     },
   },
   {
@@ -535,6 +549,204 @@ export const MISSIONS = [
       if (q.scannerFault) return { passed: false, hint: 'Log shows NO-READ: click the Scanner Tunnel and clean the dirty lens.' };
       if (q.sortedL1 + q.sortedL2 < 2) return { passed: false, hint: 'All faults repaired! Watch at least 2 parcels sort into Lanes 1 & 2, then Verify.' };
       return { passed: true, hint: 'EXERCISE 14 PASSED! All three defects repaired and parcels are sorting cleanly to ATL and DAL.' };
+    },
+  },
+  {
+    id: 'm13_crah_failover',
+    num: '15',
+    title: 'CRAH N+1 Lead/Standby Airflow Failover & High-Temp Alarm',
+    stage: 'DATA CENTER BMS',
+    brief: 'Data Hall cooling! (Ladder concept practice — real BMS often uses DDC/Function Blocks over BACnet.) Switch to OFFLINE EDIT: 1) Rung 0: Keep Lead CRAH_1_Run_Cmd ON when not faulted (XIO CRAH_1_Fault). 2) Rung 1: Auto-start Standby CRAH_2_Run_Cmd when CRAH_1_Fault is 1 OR CRAH_1_Airflow_OK is 0 (parallel branch). 3) Rung 2: GRT Supply_Temp_F > 80 -> OTE DC_High_Temp_Alarm. Switch to ONLINE RUN and Verify!',
+    setup(sim) {
+      resetCellClean(sim);
+      sim.ui.scene = 'datacenter';
+      sim.rungs = [
+        {
+          id: 'rung0',
+          comment: 'EXERCISE 15: Lead unit runs while healthy -> CRAH_1_Run_Cmd',
+          nodes: [{ type: 'OTE', tag: 'CRAH_1_Run_Cmd' }],
+        },
+        {
+          id: 'rung1',
+          comment: 'EXERCISE 15: Standby starts on lead fault OR lost airflow -> CRAH_2_Run_Cmd',
+          nodes: [{ type: 'XIC', tag: 'CRAH_1_Fault' }],
+        },
+        {
+          id: 'rung2',
+          comment: 'EXERCISE 15: Supply air above 80 F -> DC_High_Temp_Alarm',
+          nodes: [],
+        },
+      ];
+    },
+    grade(sim) {
+      if (sim.mode !== 'RUN') return { passed: false, hint: 'Switch back to ONLINE / RUN mode before verifying!' };
+      const rungs = cloneRungs(sim.rungs);
+      const st = {
+        bools: { CRAH_1_Fault: false, CRAH_1_Airflow_OK: true, CRAH_1_Run_Cmd: false, CRAH_2_Run_Cmd: false, DC_High_Temp_Alarm: false },
+        reals: { Supply_Temp_F: 70 },
+        timers: {}, counters: {},
+      };
+      prescanProgram(rungs, st);
+      // Two scans per step so outputs settle regardless of rung order
+      const scan = (fault, airflowOk, tempF) => {
+        st.bools.CRAH_1_Fault = fault;
+        st.bools.CRAH_1_Airflow_OK = airflowOk;
+        st.reals.Supply_Temp_F = tempF;
+        evalProgram(rungs, st, 20);
+        evalProgram(rungs, st, 20);
+      };
+      scan(false, true, 70);
+      if (!st.bools.CRAH_1_Run_Cmd) return { passed: false, hint: 'Lead CRAH_1_Run_Cmd is OFF while healthy. Rung 0: XIO CRAH_1_Fault -> OTE CRAH_1_Run_Cmd.' };
+      if (st.bools.CRAH_2_Run_Cmd) return { passed: false, hint: 'Standby CRAH_2 runs while the lead is healthy.' };
+      if (st.bools.DC_High_Temp_Alarm) return { passed: false, hint: 'DC_High_Temp_Alarm is ON at 70 F! Use GRT Supply_Temp_F > 80.' };
+      scan(true, true, 70);
+      if (st.bools.CRAH_1_Run_Cmd) return { passed: false, hint: 'CRAH_1_Run_Cmd stays ON while faulted. Add XIO CRAH_1_Fault on Rung 0.' };
+      if (!st.bools.CRAH_2_Run_Cmd) return { passed: false, hint: 'Standby did not start on CRAH_1_Fault = 1.' };
+      scan(false, false, 70);
+      if (!st.bools.CRAH_2_Run_Cmd) return { passed: false, hint: 'Standby did not start when CRAH_1_Airflow_OK = 0. Add a parallel branch with XIO CRAH_1_Airflow_OK.' };
+      scan(false, true, 70);
+      if (st.bools.CRAH_2_Run_Cmd) return { passed: false, hint: 'Standby stayed ON after the lead recovered — drive CRAH_2_Run_Cmd with a non-latching OTE.' };
+      scan(false, true, 84);
+      if (!st.bools.DC_High_Temp_Alarm) return { passed: false, hint: 'No alarm at 84 F. Rung 2: GRT Supply_Temp_F > 80 -> OTE DC_High_Temp_Alarm.' };
+      scan(false, true, 70);
+      if (st.bools.DC_High_Temp_Alarm) return { passed: false, hint: 'Alarm did not clear when supply air returned to 70 F.' };
+      return { passed: true, hint: 'EXERCISE 15 PASSED! Standby CRAH picks up on fault or lost airflow, and the high-temp alarm tracks supply air.' };
+    },
+  },
+  {
+    id: 'm14_cooling_tower',
+    num: '16',
+    title: 'Cooling Tower Basin Make-Up & Condenser Fan Hysteresis',
+    stage: 'DATA CENTER BMS',
+    brief: 'Evaporative cooling tower! Switch to OFFLINE EDIT: 1) Rung 0: Basin fill hysteresis — open Tower_Makeup_Valve when Basin_Low_LS is 0 (XIO), seal in Tower_Makeup_Valve, and stop when Basin_High_LS reaches 1 (XIO). 2) Rung 1: Condenser fan hysteresis — start Tower_Fan_High_Cmd when GRT Condenser_Temp_F > 85, seal in, and keep running while GEQ Condenser_Temp_F >= 80 (or XIO LES < 80). Switch to ONLINE RUN and Verify!',
+    setup(sim) {
+      resetCellClean(sim);
+      sim.ui.scene = 'datacenter';
+      sim.datacenter.heatLoadHigh = true;
+      sim.datacenter.basinLevelPct = 35.0;
+      sim.rungs = [
+        {
+          id: 'rung0',
+          comment: 'EXERCISE 16: Basin make-up seal-in -> Tower_Makeup_Valve',
+          nodes: [{ type: 'XIO', tag: 'Basin_Low_LS' }],
+        },
+        {
+          id: 'rung1',
+          comment: 'EXERCISE 16: Condenser fan on above 85 F, off below 80 F -> Tower_Fan_High_Cmd',
+          nodes: [{ type: 'GRT', tag: 'Condenser_Temp_F', sourceB: 85 }],
+        },
+      ];
+    },
+    grade(sim) {
+      if (sim.mode !== 'RUN') return { passed: false, hint: 'Switch back to ONLINE / RUN mode before verifying!' };
+      const rungs = cloneRungs(sim.rungs);
+      const st = {
+        bools: { Basin_Low_LS: true, Basin_High_LS: false, Tower_Makeup_Valve: false, Tower_Fan_High_Cmd: false },
+        reals: { Condenser_Temp_F: 75 },
+        timers: {}, counters: {},
+      };
+      prescanProgram(rungs, st);
+      const scan = (low, high, tempF) => {
+        st.bools.Basin_Low_LS = low;
+        st.bools.Basin_High_LS = high;
+        st.reals.Condenser_Temp_F = tempF;
+        evalProgram(rungs, st, 20);
+        evalProgram(rungs, st, 20);
+      };
+      // Basin fill hysteresis
+      scan(true, false, 75);
+      if (st.bools.Tower_Makeup_Valve) return { passed: false, hint: 'Make-up valve opened before the basin dropped below Basin_Low_LS.' };
+      scan(false, false, 75);
+      if (!st.bools.Tower_Makeup_Valve) return { passed: false, hint: 'Valve did not open with Basin_Low_LS = 0. Rung 0: XIO Basin_Low_LS -> OTE Tower_Makeup_Valve.' };
+      scan(true, false, 75);
+      if (!st.bools.Tower_Makeup_Valve) return { passed: false, hint: 'Valve closed as soon as the low switch made. Seal it in with a parallel XIC Tower_Makeup_Valve branch.' };
+      scan(true, true, 75);
+      if (st.bools.Tower_Makeup_Valve) return { passed: false, hint: 'Valve keeps filling at Basin_High_LS! Put XIO Basin_High_LS in series.' };
+      scan(true, false, 75);
+      if (st.bools.Tower_Makeup_Valve) return { passed: false, hint: 'Valve reopened just below the high switch — only Basin_Low_LS = 0 should start a fill.' };
+      // Condenser fan hysteresis
+      scan(true, false, 82);
+      if (st.bools.Tower_Fan_High_Cmd) return { passed: false, hint: 'Fan started at 82 F on the way up — it should wait for more than 85 F.' };
+      scan(true, false, 86);
+      if (!st.bools.Tower_Fan_High_Cmd) return { passed: false, hint: 'Fan did not start at 86 F. Rung 1: GRT Condenser_Temp_F > 85 -> OTE Tower_Fan_High_Cmd.' };
+      scan(true, false, 82);
+      if (!st.bools.Tower_Fan_High_Cmd) return { passed: false, hint: 'Fan dropped at 82 F. Seal it in with XIC Tower_Fan_High_Cmd and GEQ Condenser_Temp_F >= 80.' };
+      scan(true, false, 79);
+      if (st.bools.Tower_Fan_High_Cmd) return { passed: false, hint: 'Fan still running at 79 F. The seal-in leg needs GEQ Condenser_Temp_F >= 80.' };
+      return { passed: true, hint: 'EXERCISE 16 PASSED! Basin make-up and condenser fan hysteresis both verified.' };
+    },
+  },
+  {
+    id: 'm15_mfg_reject',
+    num: '17',
+    title: 'Machine-Vision Bad-Part Reject Pulse Stretcher & Batch Counter',
+    stage: 'MANUFACTURING',
+    brief: 'A 10 ms scan pulse is too brief for a pneumatic reject cylinder! Switch to OFFLINE EDIT: 1) Rung 0: Safety_Relay_OK -> OTE Conv_Run_Cmd. 2) Rung 1: Stretch XIC Part_Bad_Flag for 500 ms (using TOF Reject_Hold_Tmr 500 ms -> Reject_Hold_Tmr.DN -> OTE Reject_Sol_Cmd, or OTL + 500 ms TON + OTU) so the cylinder holds long enough to eject defects! 3) Rung 2: XIC Part_Good_Pulse -> CTU Part_Counter (preset 5). Switch to ONLINE RUN and Verify!',
+    setup(sim) {
+      resetCellClean(sim);
+      sim.ui.scene = 'manufacturing';
+      sim.plc.bools.Conv_Run_Cmd = false;
+      sim.rungs = [
+        {
+          id: 'rung0',
+          comment: 'EXERCISE 17: Run the inspection conveyor -> Conv_Run_Cmd',
+          nodes: [{ type: 'XIC', tag: 'Safety_Relay_OK' }],
+        },
+        {
+          id: 'rung1',
+          comment: 'EXERCISE 17: Stretch the bad-part pulse to 500 ms',
+          nodes: [{ type: 'XIC', tag: 'Part_Bad_Flag' }],
+        },
+        {
+          id: 'rung2',
+          comment: 'EXERCISE 17: Count good parts (Part_Counter, preset 5)',
+          nodes: [{ type: 'XIC', tag: 'Part_Good_Pulse' }],
+        },
+        {
+          id: 'rung3',
+          comment: 'EXERCISE 17: Spare rung for the reject solenoid logic',
+          nodes: [],
+        },
+      ];
+    },
+    grade(sim) {
+      if (sim.mode !== 'RUN') return { passed: false, hint: 'Switch back to ONLINE / RUN mode before verifying!' };
+      const rungs = cloneRungs(sim.rungs);
+      const st = {
+        bools: { Safety_Relay_OK: true, Part_Bad_Flag: false, Part_Good_Pulse: false, Conv_Run_Cmd: false, Reject_Sol_Cmd: false },
+        timers: {}, counters: {},
+      };
+      prescanProgram(rungs, st);
+      const run = (ms) => {
+        for (let t = 0; t < ms; t += 10) evalProgram(rungs, st, 10);
+      };
+      run(20);
+      if (!st.bools.Conv_Run_Cmd) return { passed: false, hint: 'Conveyor is not running. Rung 0: XIC Safety_Relay_OK -> OTE Conv_Run_Cmd.' };
+      if (st.bools.Reject_Sol_Cmd) return { passed: false, hint: 'Reject_Sol_Cmd fires with no bad part in view.' };
+
+      // 40 ms bad-part pulse, then check the stretch at 300 ms and 900 ms
+      st.bools.Part_Bad_Flag = true;
+      run(40);
+      st.bools.Part_Bad_Flag = false;
+      run(260);
+      if (!st.bools.Reject_Sol_Cmd) return { passed: false, hint: 'Reject_Sol_Cmd is OFF 300 ms after the bad part. Stretch the pulse with a 500 ms TOF (or OTL + TON + OTU).' };
+      run(600);
+      if (st.bools.Reject_Sol_Cmd) return { passed: false, hint: 'Reject_Sol_Cmd is still ON 900 ms later. Use a 500 ms preset and release the solenoid.' };
+
+      const count = () => st.counters.Part_Counter?.acc || 0;
+      if (count() !== 0) return { passed: false, hint: 'Part_Counter counted a bad part — count XIC Part_Good_Pulse only.' };
+      const goodPart = () => {
+        st.bools.Part_Good_Pulse = true;
+        run(40);
+        st.bools.Part_Good_Pulse = false;
+        run(40);
+      };
+      for (let i = 0; i < 4; i++) goodPart();
+      if (count() !== 4) return { passed: false, hint: 'Part_Counter did not count each good part once. Rung 2: XIC Part_Good_Pulse -> CTU Part_Counter.' };
+      if (st.counters.Part_Counter.dn) return { passed: false, hint: 'Part_Counter.DN set too early — the batch preset is 5.' };
+      goodPart();
+      if (!st.counters.Part_Counter.dn) return { passed: false, hint: 'Part_Counter.DN did not set on the 5th good part — set the preset to 5.' };
+      return { passed: true, hint: 'EXERCISE 17 PASSED! Reject pulse stretched to 500 ms and good parts counted toward the batch of 5.' };
     },
   },
 ];

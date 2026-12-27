@@ -491,3 +491,208 @@ export function drawSorterQuestScene(ctx, sim) {
   });
   outline(ctx, sim, getQuestHitboxes(sim));
 }
+
+// ---------------------------------------------------------------------------
+// 4. DATA CENTER COOLING: N+1 CRAH UNITS + EVAPORATIVE COOLING TOWER
+// ---------------------------------------------------------------------------
+function fan(ctx, x, y, r, angle, color) {
+  ctx.strokeStyle = C.steel;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.stroke();
+  for (let i = 0; i < 4; i++) {
+    const a = angle + i * Math.PI / 2;
+    line(ctx, [[x, y], [x + Math.cos(a) * (r - 4), y + Math.sin(a) * (r - 4)]], color, 4);
+  }
+  dot(ctx, x, y, 3.5, C.text);
+}
+
+export function getDatacenterHitboxes(sim) {
+  const dc = sim.datacenter;
+  return [
+    hit({ id: 'safety' }, 18, 14, 178, 40),
+    hit({ id: 'dc_crah1', action: () => { dc.crah1AirflowDamperOpen = !dc.crah1AirflowDamperOpen; } }, 18, 62, 178, 40),
+    hit({ id: 'dc_load', action: () => { dc.heatLoadHigh = !dc.heatLoadHigh; } }, 18, 110, 178, 40),
+    hit({ id: 'dc_basin', action: () => { dc.basinLevelPct = Math.max(15, dc.basinLevelPct - 25); } }, 18, 158, 178, 38),
+    hit({ id: 'dc_crah1' }, 222, 36, 170, 92),
+    hit({ id: 'dc_crah2' }, 222, 138, 170, 92),
+    hit({ id: 'dc_hall' }, 402, 36, 180, 194),
+    hit({ id: 'dc_tower' }, 612, 14, 366, 224),
+  ];
+}
+
+export function drawDatacenterScene(ctx, sim, stepInfo) {
+  const dc = sim.datacenter;
+  const { bools, reals } = sim.plc;
+  const ok = stepInfo.safetyOk;
+  const needsReset = !ok && stepInfo.ch1Ok && stepInfo.ch2Ok;
+
+  // Left: safety status + field controls
+  box(ctx, 18, 14, 178, 40, ok ? C.green : C.red);
+  dot(ctx, 30, 28, 4, ok ? C.green : C.red);
+  text(ctx, 'CAT-3 SAFETY RELAY', 40, 31, C.text);
+  text(ctx, ok ? 'K1/K2 ON • STO OK' : (needsReset ? 'PRESS SAFETY RESET' : 'TRIPPED • STO OPEN'),
+    30, 46, ok ? C.green : (needsReset ? C.amber : C.red), 9.5);
+
+  const button = (y, h, label, color) => {
+    box(ctx, 18, y, 178, h, color);
+    dot(ctx, 31, y + h / 2, 4, color);
+    text(ctx, label, 42, y + h / 2 + 4, C.text);
+  };
+  const damper = dc.crah1AirflowDamperOpen;
+  button(62, 40, `CRAH_1 AIRFLOW: ${damper ? 'OK' : 'BELT BROKEN'}`, damper ? C.green : C.red);
+  button(110, 40, `IT HEAT LOAD: ${dc.heatLoadHigh ? 'PEAK' : 'NORMAL'}`, dc.heatLoadHigh ? C.amber : C.green);
+  button(158, 38, 'DRAIN BASIN (-25%)', C.blue);
+
+  // Center: data hall cold aisle
+  box(ctx, 214, 14, 376, 224, C.edge, C.deep);
+  text(ctx, 'DATA HALL — COLD AISLE', 222, 29, C.text, 11);
+
+  const crah = (y, name, running, spinning, angle, proofText, proofColor, fault) => {
+    box(ctx, 222, y, 170, 92, fault ? C.red : (spinning ? C.green : C.steel));
+    text(ctx, name, 230, y + 15, C.text);
+    fan(ctx, 258, y + 52, 26, angle, spinning ? C.green : C.off);
+    text(ctx, `Run_Cmd=${running ? 1 : 0}`, 292, y + 42, running ? C.green : C.dim, 9.5);
+    text(ctx, proofText, 292, y + 58, proofColor, 9.5);
+    text(ctx, spinning ? 'SUPPLY AIR →' : 'NO AIRFLOW', 292, y + 76, spinning ? C.hi : C.off, 9.5);
+  };
+  const air1 = Boolean(ok && bools.CRAH_1_Run_Cmd && damper);
+  const air2 = Boolean(ok && bools.CRAH_2_Run_Cmd);
+  crah(36, 'CRAH_1 LEAD', bools.CRAH_1_Run_Cmd, air1, dc.fanAngle1,
+    `ΔP Airflow_OK=${bools.CRAH_1_Airflow_OK ? 1 : 0}`, bools.CRAH_1_Airflow_OK ? C.green : C.red, bools.CRAH_1_Fault);
+  crah(138, 'CRAH_2 STANDBY N+1', bools.CRAH_2_Run_Cmd, air2, dc.fanAngle2,
+    air2 ? 'BACKUP ACTIVE' : 'STANDING BY', air2 ? C.amber : C.dim, false);
+
+  const hot = bools.DC_High_Temp_Alarm;
+  box(ctx, 402, 36, 180, 194, hot ? C.red : C.steel);
+  text(ctx, 'SERVER RACK COLD AISLE', 492, 52, C.text, 10, 'center');
+  for (let r = 0; r < 4; r++) {
+    const x = 414 + r * 40;
+    box(ctx, x, 62, 34, 92, C.edge, C.deep);
+    for (let u = 0; u < 8; u++) {
+      line(ctx, [[x + 5, 71 + u * 11], [x + 22, 71 + u * 11]], C.steel, 3);
+      dot(ctx, x + 28, 71 + u * 11, 1.8, hot ? C.red : (dc.heatLoadHigh ? C.amber : C.green));
+    }
+  }
+  text(ctx, `${reals.Supply_Temp_F.toFixed(1)} °F`, 492, 183, hot ? C.red : C.hi, 22, 'center');
+  text(ctx, 'Supply_Temp_F', 492, 197, C.dim, 9.5, 'center');
+  text(ctx, `DC_High_Temp_Alarm=${hot ? 1 : 0}`, 492, 219, hot ? C.red : C.dim, 10, 'center');
+
+  // Right: evaporative cooling tower + sump basin
+  box(ctx, 612, 14, 366, 224, C.edge, C.deep);
+  text(ctx, 'EVAPORATIVE COOLING TOWER', 620, 29, C.text, 11);
+  const fanHigh = Boolean(bools.Tower_Fan_High_Cmd && ok);
+  box(ctx, 634, 80, 140, 90, C.steel, C.panel, 2);
+  fan(ctx, 704, 56, 22, dc.towerFanAngle, fanHigh ? C.green : C.off);
+  for (let y = 92; y < 128; y += 9) line(ctx, [[642, y], [766, y]], '#252c38', 3);
+  for (let i = 0; i < 9; i++) {
+    const k = (sim.ui.tickTime * 1.4 + i * 0.37) % 1;
+    dot(ctx, 648 + i * 14, 130 + k * 36, 1.8, C.hi);
+  }
+
+  const level = Math.max(0, Math.min(100, reals.Basin_Level_Pct));
+  const depth = 56 * level / 100;
+  ctx.fillStyle = C.blue;
+  ctx.fillRect(634, 232 - depth, 140, depth);
+  box(ctx, 634, 176, 140, 56, C.steel, 'transparent', 2);
+  for (const pct of [80, 30]) {
+    const y = 232 - 56 * pct / 100;
+    line(ctx, [[634, y], [786, y]], '#cbd5e1', 1);
+  }
+  text(ctx, `${level.toFixed(0)}%`, 704, 214, '#f8fafc', 16, 'center');
+
+  text(ctx, `Condenser_Temp_F ${reals.Condenser_Temp_F.toFixed(1)} °F`, 800, 54,
+    reals.Condenser_Temp_F >= 85 ? C.amber : C.text);
+  text(ctx, `Tower_Fan_High_Cmd=${bools.Tower_Fan_High_Cmd ? 1 : 0}`, 800, 74, fanHigh ? C.green : C.dim);
+  text(ctx, `Basin_Level_Pct ${level.toFixed(1)}%`, 800, 104, C.text);
+  text(ctx, `Basin_High_LS (80%)=${bools.Basin_High_LS ? 1 : 0}`, 800, 190, bools.Basin_High_LS ? C.amber : C.dim);
+  text(ctx, `Basin_Low_LS (30%)=${bools.Basin_Low_LS ? 1 : 0}`, 800, 218, bools.Basin_Low_LS ? C.amber : C.red);
+
+  // Make-up water line into the basin
+  const makeup = Boolean(bools.Tower_Makeup_Valve && ok);
+  line(ctx, [[970, 130], [786, 130], [786, 184], [774, 184]], makeup ? C.blue : C.steel, 4);
+  box(ctx, 868, 121, 18, 18, makeup ? C.green : C.steel);
+  text(ctx, `Tower_Makeup_Valve=${bools.Tower_Makeup_Valve ? 1 : 0}`, 800, 155, makeup ? C.green : C.dim);
+
+  outline(ctx, sim, getDatacenterHitboxes(sim));
+}
+
+// ---------------------------------------------------------------------------
+// 5. DISCRETE MANUFACTURING: VISION INSPECTION + PNEUMATIC REJECT
+// ---------------------------------------------------------------------------
+export function getMfgHitboxes() {
+  return [
+    hit({ id: 'mfg_vision' }, 296, 76, 48, 112),
+    hit({ id: 'mfg_reject' }, 344, 36, 104, 214),
+    hit({ id: 'mfg_belt' }, 36, 126, 809, 56),
+    hit({ id: 'mfg_chute' }, 852, 120, 126, 68),
+  ];
+}
+
+export function drawMfgScene(ctx, sim, stepInfo) {
+  const mfg = sim.mfg;
+  const { bools } = sim.plc;
+  const ok = stepInfo.safetyOk;
+  const running = Boolean(ok && bools.Conv_Run_Cmd);
+  const firing = Boolean(bools.Reject_Sol_Cmd && ok);
+
+  text(ctx, 'VISION INSPECTION + PNEUMATIC REJECT CONVEYOR', 36, 24, C.text, 12);
+  text(ctx, `INDEXING BELT ${running ? 'RUNNING' : 'STOPPED'} • STO ${ok ? 'OK' : 'OPEN'}`, 36, 42,
+    running ? C.green : (ok ? C.dim : C.red));
+
+  // Indexing belt
+  box(ctx, 36, 126, 809, 56, C.steel, C.deep, 2);
+  for (let x = 42 + mfg.beltOffset; x < 840; x += 26) {
+    line(ctx, [[x, 131], [x, 177]], running ? 'rgba(96, 165, 250, 0.35)' : '#222733', 1.5);
+  }
+
+  // Good chute at the discharge end
+  box(ctx, 852, 120, 126, 68, C.green, '#10251a');
+  text(ctx, 'GOOD CHUTE', 915, 138, C.green, 11, 'center');
+  text(ctx, `GOOD: ${mfg.goodShipped}`, 915, 158, C.text, 11, 'center');
+  text(ctx, `ESCAPED BAD: ${mfg.badEscaped}`, 915, 176, mfg.badEscaped ? C.red : C.dim, 10, 'center');
+
+  // Reject bin below the cylinder
+  box(ctx, 344, 190, 104, 60, C.red, '#261215');
+  text(ctx, 'REJECT BIN', 396, 214, C.red, 11, 'center');
+  text(ctx, `REJECTED: ${mfg.badRejected}`, 396, 234, C.text, 11, 'center');
+
+  // Parts (x = centre), hidden while still queued upstream or once inside the chute
+  for (const p of mfg.parts) {
+    if (p.x < 54 || p.x > 850) continue;
+    const color = p.bad ? C.red : C.green;
+    box(ctx, p.x - 18, 138, 36, 32, color, p.bad ? '#3a1618' : '#163524', 2);
+    if (p.bad) {
+      ctx.fillStyle = C.deep;
+      ctx.beginPath();
+      ctx.moveTo(p.x + 3, 137);
+      ctx.lineTo(p.x + 10, 148);
+      ctx.lineTo(p.x + 17, 137);
+      ctx.fill();
+    }
+    text(ctx, p.bad ? 'DEFECT' : 'GOOD', p.x, 164, color, 9, 'center');
+  }
+
+  // Vision camera tunnel (drawn over the belt so parts pass through)
+  const seen = bools.Part_Present_PE;
+  box(ctx, 296, 76, 48, 112, seen ? C.amber : C.hi, 'rgba(21, 25, 34, 0.3)', 2);
+  box(ctx, 308, 84, 24, 16, C.steel);
+  dot(ctx, 320, 100, 4, bools.Part_Bad_Flag ? C.red : (seen ? C.green : C.off));
+  if (seen) line(ctx, [[320, 104], [302, 134], [338, 134], [320, 104]], 'rgba(234, 179, 8, 0.7)', 1.2);
+  text(ctx, 'VISION CAM', 320, 70, C.text, 10, 'center');
+  text(ctx, `Part_Present_PE=${seen ? 1 : 0}`, 290, 204, seen ? C.amber : C.dim, 9.5, 'right');
+  text(ctx, `Part_Bad_Flag=${bools.Part_Bad_Flag ? 1 : 0}`, 290, 220, bools.Part_Bad_Flag ? C.red : C.dim, 9.5, 'right');
+  text(ctx, `Part_Good_Pulse=${bools.Part_Good_Pulse ? 1 : 0}`, 290, 236, bools.Part_Good_Pulse ? C.green : C.dim, 9.5, 'right');
+
+  // Pneumatic reject cylinder: rod strokes down across the belt
+  const stroke = 58 * Math.max(0, Math.min(1, mfg.pistonExt));
+  box(ctx, 374, 54, 44, 66, firing ? C.amber : C.steel, C.panel, 2);
+  line(ctx, [[396, 96], [396, 122 + stroke]], '#cbd5e1', 7);
+  ctx.fillStyle = firing ? C.amber : C.off;
+  ctx.fillRect(376, 118 + stroke, 40, 7);
+  text(ctx, 'REJECT CYL', 396, 48, C.text, 10, 'center');
+  text(ctx, `Reject_Sol_Cmd=${bools.Reject_Sol_Cmd ? 1 : 0}`, 428, 74, firing ? C.amber : C.dim);
+
+  outline(ctx, sim, getMfgHitboxes(sim));
+}

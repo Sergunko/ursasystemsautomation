@@ -10,12 +10,12 @@
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Free Online PLC Ladder Logic Simulator &amp; VFD Troubleshooting | UrsaLadder" />
-  <meta property="og:description" content="Practice PLC ladder logic, VFD troubleshooting, E-stop safety circuits, and EtherNet/IP commissioning in your browser. 14 interactive exercises." />
+  <meta property="og:description" content="Practice PLC ladder logic, VFD troubleshooting, E-stop safety circuits, and EtherNet/IP commissioning in your browser. 17 interactive exercises." />
   <meta property="og:url" content="https://ursasystemsautomation.com/lab/" />
   <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Free Online PLC Ladder Logic Simulator &amp; VFD Troubleshooting | UrsaLadder" />
-  <meta name="twitter:description" content="Practice PLC ladder logic, VFD troubleshooting, E-stop safety circuits, and EtherNet/IP commissioning in your browser. 14 interactive exercises." />
+  <meta name="twitter:description" content="Practice PLC ladder logic, VFD troubleshooting, E-stop safety circuits, and EtherNet/IP commissioning in your browser. 17 interactive exercises." />
   <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
 
   <script type="application/ld+json">
@@ -38,7 +38,7 @@
         "@id": "https://ursasystemsautomation.com/lab/#learning",
         "name": "UrsaLadder Industrial Controls & PLC Troubleshooting Exercises",
         "url": "https://ursasystemsautomation.com/lab/",
-        "description": "14 interactive exercises covering PLC ladder logic, VFD troubleshooting, safety circuits, meters, and EtherNet/IP commissioning.",
+        "description": "17 interactive exercises covering PLC ladder logic, VFD troubleshooting, safety circuits, meters, and EtherNet/IP commissioning.",
         "learningResourceType": "Interactive Simulation",
         "educationalLevel": "Beginner to Professional",
         "isAccessibleForFree": true
@@ -76,6 +76,7 @@
 
     <div class="top-actions">
       <a class="btn btn-quiet" href="../">← Main Site</a>
+      <a class="btn btn-quiet" href="/arch/">DC Architecture</a>
       <a class="btn btn-quiet" href="/tools">Field Tools</a>
       <a class="btn btn-quiet" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">@UrsaSys</a>
     </div>
@@ -85,6 +86,8 @@
     <!-- COMPACT EXERCISE BAR -->
     <section class="exercise-bar">
       <div class="ex-controls">
+        <label for="trackSelect" class="ex-label mono">TRACK</label>
+        <select id="trackSelect" class="ex-select mono" style="width:auto; min-width:175px; max-width:230px;"></select>
         <label for="missionSelect" class="ex-label mono">EXERCISE</label>
         <select id="missionSelect" class="ex-select mono"></select>
         <button class="btn btn-sm" id="btnRestartMission" title="Reset current exercise state">↺ Reset</button>
@@ -92,7 +95,7 @@
         <button class="btn btn-sm" id="btnShareUrl" title="Copy a shareable URL containing your current ladder logic, scene, and network config">🔗 Share Link</button>
         <button class="btn btn-sm" id="btnChallengeUrl" title="Copy clean exercise link to challenge a coworker without revealing your ladder solution">⚔ Challenge</button>
         <button class="btn btn-sm btn-verify" id="btnNextMission" style="display:none;">Next Exercise →</button>
-        <span class="ex-prog mono" id="exProgress" style="cursor:pointer;" title="Click to copy your Practice Record summary">0 / 14 Done</span>
+        <span class="ex-prog mono" id="exProgress" style="cursor:pointer;" title="Click to copy your Practice Record summary">0 / 17 Done</span>
       </div>
       <div class="ex-brief" id="missionBrief">
         <span class="ex-stage mono" id="missionStageBadge">SANDBOX</span>
@@ -112,6 +115,8 @@
             <option value="dumper">Cart Dumper &amp; Pull-Cord Safety</option>
             <option value="wiring">VFD, Motor &amp; Fail-Safe Brake Wiring</option>
             <option value="quest">Barcode Sorter (Shift Quest)</option>
+            <option value="datacenter">Data Center CRAH &amp; Cooling Tower</option>
+            <option value="manufacturing">Vision Inspection &amp; Pneumatic Reject</option>
           </select>
           <span class="cell-hint" id="cellHintTxt">(Click &amp; hold any parcel to jam/drag • Click devices to inspect)</span>
         </div>
@@ -191,6 +196,8 @@
             <button class="pal-btn" data-add="ONS" title="One-Shot Rising — passes power for one scan">[ONS]</button>
             <button class="pal-btn" data-add="GRT" title="Greater Than (A &gt; B)">GRT &gt;</button>
             <button class="pal-btn" data-add="LES" title="Less Than (A &lt; B)">LES &lt;</button>
+            <button class="pal-btn" data-add="GEQ" title="Greater Than or Equal (A &gt;= B)">GEQ &gt;=</button>
+            <button class="pal-btn" data-add="LEQ" title="Less Than or Equal (A &lt;= B)">LEQ &lt;=</button>
             <button class="pal-btn" data-add="EQU" title="Equal (A = B)">EQU =</button>
             <button class="pal-btn" data-add="TON" title="Timer On Delay">TON</button>
             <button class="pal-btn" data-add="TOF" title="Timer Off Delay">TOF</button>
@@ -396,7 +403,7 @@
 
     <!-- CRAWLABLE EXERCISE INDEX -->
     <details class="lab-catalog mono">
-      <summary>All 14 Interactive Industrial Controls &amp; PLC Exercises (Curriculum &amp; Direct Links)</summary>
+      <summary>All 17 Interactive Industrial Controls &amp; PLC Exercises (Curriculum &amp; Direct Links)</summary>
       <ol>
         <li><a href="?ex=m0_commission">Commission a New Sorter Cell</a> — Wire 24VDC field sensors, set the VFD IP address, connect remote I/O, and start the conveyor.</li>
         <li><a href="?ex=m1_sealin">NC Stop Button &amp; Seal-In Circuit</a> — Correct the XIC/XIO choice for a normally closed stop and build a start/stop seal-in branch in ladder logic.</li>
@@ -412,6 +419,9 @@
         <li><a href="?ex=m10_safety_dumper">Cart Dumper Gate Interlock &amp; Pull-Cord</a> — Reset guarding devices and interlock a dumper raise output behind every permissive.</li>
         <li><a href="?ex=m11_motor_wiring">3-Phase Motor, Fail-Safe Brake &amp; Phase Reversal</a> — Lock out, land motor and brake leads, and correct rotation direction.</li>
         <li><a href="?ex=m12_sorter_quest">Barcode Sorter Shift Quest</a> — Diagnose no-read, multi-read, and fail-to-divert defects from a live sorter event log.</li>
+        <li><a href="?ex=m13_crah_failover">CRAH N+1 Lead/Standby Airflow Failover &amp; High-Temp Alarm</a> — Auto-start a standby cooling unit on a fault or lost airflow and alarm on high supply air temperature.</li>
+        <li><a href="?ex=m14_cooling_tower">Cooling Tower Basin Make-Up &amp; Condenser Fan Hysteresis</a> — Program basin fill and condenser fan start/stop bands with seal-in logic and comparisons.</li>
+        <li><a href="?ex=m15_mfg_reject">Machine-Vision Bad-Part Reject Pulse Stretcher &amp; Batch Counter</a> — Stretch a vision fail signal into a pneumatic reject pulse and count good parts.</li>
       </ol>
     </details>
   </main>

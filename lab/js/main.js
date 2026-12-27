@@ -4,6 +4,7 @@ import { cloneRungs } from './core/ladder.js';
 import { encodeShareState, decodeShareState, applyShareState } from './core/share.js';
 import { initTrendView } from './ui/trend-view.js';
 import { MISSIONS } from './missions/missions.js';
+import { INDUSTRY_TRACKS, getTrackForMission } from './core/tracks.js';
 import { initPlantView } from './ui/plant-view.js';
 import { initNetworkView } from './ui/network-view.js';
 import { initLadderEditor } from './ui/ladder-editor.js';
@@ -13,6 +14,7 @@ const sim = createSimulationStore();
 
 let activeTab = 'ladder'; // 'ladder' | 'hardware' | 'network' | 'tags' | 'trend'
 let currentMission = MISSIONS[0];
+let activeTrack = 'all'; // 'all' or an INDUSTRY_TRACKS id
 
 // Progress & edited programs persist across visits (storage may be blocked or corrupt)
 const STORAGE_KEY = 'ursaLadder_v1';
@@ -73,10 +75,41 @@ function getProgress() {
   return { done, total: exercises.length };
 }
 
+const isTrackId = id => INDUSTRY_TRACKS.some(t => t.id === id);
+const missionsInTrack = trackId => MISSIONS.filter(m => getTrackForMission(m.id) === trackId);
+
+// First unsolved exercise in a track, or its first exercise when all are solved
+function pickTrackMission(trackId) {
+  const list = missionsInTrack(trackId);
+  return list.find(m => !sim.mission.completed[m.id]) || list[0];
+}
+
+function renderTrackSelect() {
+  const sel = $('trackSelect');
+  sel.innerHTML = '';
+  const addOption = (value, text) => {
+    const opt = document.createElement('option');
+    opt.value = value;
+    opt.textContent = text;
+    sel.appendChild(opt);
+  };
+
+  const { done, total } = getProgress();
+  addOption('all', `All Tracks (${done}/${total})`);
+  for (const t of INDUSTRY_TRACKS) {
+    const list = missionsInTrack(t.id);
+    const trackDone = list.filter(m => sim.mission.completed[m.id]).length;
+    addOption(t.id, `${t.title} (${trackDone}/${list.length})`);
+  }
+  sel.value = activeTrack;
+}
+
 function renderMissionSelect() {
+  renderTrackSelect();
   const sel = $('missionSelect');
   sel.innerHTML = '';
   for (const m of MISSIONS) {
+    if (activeTrack !== 'all' && m.id !== 'free' && getTrackForMission(m.id) !== activeTrack) continue;
     const opt = document.createElement('option');
     opt.value = m.id;
     const check = sim.mission.completed[m.id] ? '✓ ' : '';
@@ -89,15 +122,34 @@ function renderMissionSelect() {
   $('exProgress').textContent = `${done} / ${total} Done`;
 }
 
-const nextMission = () => MISSIONS[MISSIONS.indexOf(currentMission) + 1];
+// Stays inside the active track while it has a later exercise, then continues down the full list
+function nextMission() {
+  const rest = MISSIONS.slice(MISSIONS.indexOf(currentMission) + 1);
+  const inTrack = activeTrack !== 'all' && rest.find(m => getTrackForMission(m.id) === activeTrack);
+  return inTrack || rest[0];
+}
 
 $('missionSelect').addEventListener('change', (ev) => {
   loadMission(ev.target.value);
 });
 
+$('trackSelect').addEventListener('change', (ev) => {
+  activeTrack = ev.target.value;
+  if (activeTrack === 'all' || getTrackForMission(currentMission.id) === activeTrack) {
+    renderMissionSelect();
+    return;
+  }
+  const picked = pickTrackMission(activeTrack);
+  if (picked) loadMission(picked.id);
+});
+
 function loadMission(id, { fresh = false } = {}) {
   const m = MISSIONS.find(x => x.id === id) || MISSIONS[0];
   currentMission = m;
+  // Never let the track filter hide the loaded exercise
+  if (activeTrack !== 'all' && m.id !== 'free' && getTrackForMission(m.id) !== activeTrack) {
+    activeTrack = getTrackForMission(m.id) || 'all';
+  }
   sim.mission.activeId = m.id;
   m.setup(sim);
   if (fresh) {
@@ -298,12 +350,16 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 
-// Startup URL Loader: ?share=<state> or ?ex=<exercise id>
+// Startup URL Loader: ?share=<state>, ?ex=<exercise id> and/or ?track=<track id>
 function loadFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const shareParam = params.get('share');
   if (!shareParam) {
-    loadMission(params.get('ex') || 'free');
+    const ex = params.get('ex');
+    const track = params.get('track');
+    if (isTrackId(track)) activeTrack = track;
+    const trackPick = !ex && activeTrack !== 'all' ? pickTrackMission(activeTrack) : null;
+    loadMission(ex || trackPick?.id || 'free');
     return;
   }
 
