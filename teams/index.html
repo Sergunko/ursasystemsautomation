@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teams &amp; Hiring: Troubleshooting Screens &amp; Classroom Licensing — Ursa Systems Automation</title>
+  <meta name="description" content="Commercial licensing for hands-on controls troubleshooting: pre-interview skill screens, classroom and plant training access, and sponsored fault labs. Free for individual learners." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/teams" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Verify Troubleshooting Skill Before Day One — Ursa Teams &amp; Hiring" />
+  <meta property="og:description" content="Hands-on troubleshooting screens for hiring teams, classroom licensing and sponsored fault labs. Free for individual learners." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/teams" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Verify Troubleshooting Skill Before Day One — Ursa Teams &amp; Hiring" />
+  <meta name="twitter:description" content="Hands-on troubleshooting screens for hiring teams, classroom licensing and sponsored fault labs. Free for individual learners." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <style>
+    :root {
+      --bg: #0f1115; --panel: #15181e; --card: #1b1f27; --border: #262b36; --border-strong: #343b48;
+      --text: #e5e7eb; --muted: #8b95a5;
+      --green: #22c55e; --amber: #eab308; --accent: #60a5fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+
+    header { background: var(--panel); border-bottom: 1px solid var(--border); }
+    .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+    .nav-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 700; }
+    .brand img { display: block; width: 34px; height: 34px; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; background: var(--card); border: 1px solid var(--border-strong); text-align: center; overflow-wrap: anywhere; }
+    .btn:hover, .btn[aria-current="page"] { border-color: var(--accent); }
+    .btn-primary { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .btn-primary:hover { border-color: var(--green); }
+
+    section { padding: 34px 0; border-bottom: 1px solid var(--border); }
+    .kicker { color: var(--accent); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; margin-bottom: 10px; max-width: 820px; }
+    h2 { font-size: 1.35rem; margin-bottom: 14px; }
+    h3 { font-size: 1rem; margin-bottom: 6px; }
+    .sub { color: var(--muted); max-width: 720px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .free-badge { display: inline-block; margin-top: 16px; padding: 9px 14px; border: 1px solid rgba(34, 197, 94, 0.5); border-radius: 6px; background: rgba(34, 197, 94, 0.08); font-size: 0.88rem; }
+    .free-badge strong { color: #86efac; }
+
+    .report { background: var(--card); border: 1px solid var(--border-strong); border-top: 3px solid var(--amber); border-radius: 8px; padding: 20px; margin-top: 18px; }
+    .sample-badge { display: inline-block; padding: 6px 12px; border-radius: 4px; background: var(--amber); color: #0f1115; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.05em; }
+    .report-meta { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin: 16px 0; }
+    .report-meta dt, .metrics dt { color: var(--muted); font-size: 0.78rem; }
+    .report-meta dd { font-weight: 600; }
+    .metrics { display: grid; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 20px; }
+    .metrics div { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; }
+    .metrics dd { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
+    .metrics .pass { color: #86efac; }
+    @media (max-width: 820px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 420px) { .metrics { grid-template-columns: minmax(0, 1fr); } }
+    .log { list-style: none; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
+    .log li { display: flex; gap: 16px; padding: 10px 14px; font-size: 0.9rem; }
+    .log li + li { border-top: 1px solid var(--border); }
+    .log time { color: var(--accent); font-weight: 700; flex: 0 0 3em; }
+    .disclaimer { margin-top: 14px; padding: 12px 16px; border-left: 3px solid var(--amber); background: var(--panel); font-size: 0.92rem; }
+
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+    .card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
+    .card p { color: var(--muted); font-size: 0.92rem; }
+    .card .price { color: var(--text); font-size: 1.3rem; font-weight: 700; line-height: 1.3; margin-bottom: 10px; }
+    .card .price span { display: block; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+    .card .btn { margin-top: auto; }
+    .card p:last-of-type { margin-bottom: 16px; }
+
+    footer { padding: 24px 0 36px; color: var(--muted); font-size: 0.8rem; }
+    footer a { color: var(--accent); }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34" />Ursa Systems Automation</a>
+      <nav class="nav-group" aria-label="Main">
+        <a class="btn" href="/lab/">Labs</a>
+        <a class="btn" href="/arch/">Data Center</a>
+        <a class="btn" href="/tools">Tools</a>
+        <a class="btn" href="/partners">Partners</a>
+        <a class="btn" href="/teams" aria-current="page">Teams &amp; Hiring</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="container">
+        <p class="kicker">Commercial licensing, hiring screens &amp; classroom access</p>
+        <h1>Verify Troubleshooting Skill Before Day One — Not Just Resume Buzzwords.</h1>
+        <p class="sub">Give candidates and students a realistic fault in the browser, then review how they worked it: what they made safe, what they measured, and in what order.</p>
+        <p class="free-badge"><strong>Individual learners stay 100% FREE forever.</strong> Commercial licensing funds the platform.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Teams%20Pilot%20Inquiry">Request a Pilot Pack →</a>
+          <a class="btn" href="/call/">Try a 60-Second Fault Call →</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="sample-report">
+      <div class="container">
+        <h2>What hiring managers and instructors get</h2>
+        <p class="sub">An example of the report format. The applicant, times and results below are invented for illustration.</p>
+
+        <article class="report" aria-label="Sample candidate report, illustrative mockup">
+          <p class="sample-badge">SAMPLE REPORT — ILLUSTRATIVE MOCKUP</p>
+          <dl class="report-meta">
+            <div><dt>Candidate</dt><dd>Sample Applicant #04 (Controls Tech II)</dd></div>
+            <div><dt>Scenario</dt><dd>Safe Motor Insulation Test + VFD 60 Hz Fault</dd></div>
+          </dl>
+          <dl class="metrics">
+            <div><dt>Safety &amp; LOTO Verdict</dt><dd class="pass">PASS (0 violations)</dd></div>
+            <div><dt>Time to Diagnose</dt><dd>3m 42s</dd></div>
+            <div><dt>Checks Used</dt><dd>4 / 5</dd></div>
+            <div><dt>Root Cause Accuracy</dt><dd>100%</dd></div>
+          </dl>
+          <h3>Step-by-Step Diagnostic Order Log</h3>
+          <ol class="log">
+            <li><time class="mono" datetime="PT18S">0:18</time><span>Opened disconnect + applied LOTO</span></li>
+            <li><time class="mono" datetime="PT49S">0:49</time><span>Live-Dead-Live verified 0V</span></li>
+            <li><time class="mono" datetime="PT1M12S">1:12</time><span>Disconnected T1/T2/T3 from VFD</span></li>
+            <li><time class="mono" datetime="PT2M5S">2:05</time><span>Measured 0.4 MΩ @ 500 VDC (IEEE 43 fail)</span></li>
+            <li><time class="mono" datetime="PT3M42S">3:42</time><span>Diagnosed stator ground fault</span></li>
+          </ol>
+        </article>
+        <p class="disclaimer">Designed as a structured hands-on input to technical interviews — never as an automated sole pass/fail hiring filter.</p>
+      </div>
+    </section>
+
+    <section id="pilots">
+      <div class="container">
+        <h2>Commercial pilot tiers</h2>
+        <div class="grid">
+          <article class="card">
+            <h3>Hiring &amp; Controls Recruiting Pilot</h3>
+            <p class="price">$300–$500 <span>/ 10 candidates</span></p>
+            <p>Pre-interview troubleshooting screens across PLC, VFD, LOTO, safety circuits, and 4–20 mA loops.</p>
+            <a class="btn" href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Teams%20Pilot%20Inquiry%20-%20Hiring">Ask about hiring screens</a>
+          </article>
+          <article class="card">
+            <h3>Technical Colleges, Apprenticeships &amp; Plant Training</h3>
+            <p class="price">$500–$1,500 <span>/ year</span></p>
+            <p>Unlimited classroom/cohort commercial usage license, instructor fault scenarios, and student completion review.</p>
+            <a class="btn" href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Teams%20Pilot%20Inquiry%20-%20Training">Ask about classroom access</a>
+          </article>
+          <article class="card">
+            <h3>OEM / Vendor Sponsored Fault Lab</h3>
+            <p class="price">$1,500–$3,000 <span>per sponsored lab</span></p>
+            <p>Custom labeled interactive browser troubleshooting scenario featuring your hardware category + optional 90-day 4K bench clip licensing.</p>
+            <a class="btn" href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Teams%20Pilot%20Inquiry%20-%20Sponsored%20Lab">Ask about a sponsored lab</a>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">URSA SYSTEMS AUTOMATION • Free for individual learners. Commercial, hiring and classroom use is licensed separately. See the <a href="/LICENSE">LICENSE</a>. Third-party trademarks belong to their respective owners.</div>
+  </footer>
+</body>
+</html>

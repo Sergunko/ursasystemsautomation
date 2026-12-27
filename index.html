@@ -125,9 +125,22 @@
     .foot-links a, .disclaimer a { color: var(--accent); }
     .disclaimer { font-size: 0.76rem; max-width: 860px; overflow-wrap: anywhere; }
 
-    @media (max-width: 480px) {
+    .btn-call { border-color: rgba(96, 165, 250, 0.55); color: #93c5fd; }
+    .nav-cta { display: flex; gap: 8px; }
+    .nav-cta .btn-call { display: none; }
+    .credential { margin-top: 10px; font-size: 0.88rem; color: var(--text); max-width: 640px; }
+    .actions { align-items: center; }
+    .quiet-link { color: var(--muted); font-size: 0.78rem; padding: 6px 2px; }
+    .quiet-link:hover { color: var(--text); text-decoration: underline; }
+    .qa-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+    @media (max-width: 640px) {
       nav { width: 100%; justify-content: space-between; gap: 6px 10px; font-size: 0.82rem; }
-      nav > .btn { width: 100%; }
+      .nav-cta { width: 100%; }
+      .nav-cta .btn { flex: 1 1 0; min-height: 46px; padding: 8px 10px; }
+      .nav-cta .btn-call { display: inline-flex; }
+      .hero .actions .btn { width: 100%; min-height: 48px; }
+      .card .actions .btn, .qa-links .btn { min-height: 44px; }
     }
   </style>
 </head>
@@ -166,12 +179,15 @@
         <span>URSA SYSTEMS<small class="mono">AUTOMATION</small></span>
       </a>
       <nav>
-        <a href="/lab/">Workbench</a>
-        <a href="/arch/">DC Architecture</a>
-        <a href="/tools">Field Tools</a>
-        <a href="#shorts">Shorts</a>
-        <a href="#interview-prep">Interview Prep</a>
-        <a class="btn" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Subscribe @UrsaSys</a>
+        <a href="/lab/">Labs</a>
+        <a href="/arch/">Data Center</a>
+        <a href="/tools">Tools</a>
+        <a href="/partners">Partners</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+        <div class="nav-cta">
+          <a class="btn btn-primary" href="/lab/?ex=m3_vfd60hz">Fix Line 2 Now →</a>
+          <a class="btn btn-call" href="/call/">60-Sec Phone Fault Calls →</a>
+        </div>
       </nav>
     </div>
   </header>
@@ -181,10 +197,12 @@
       <div class="container">
         <h1>Real Industrial Controls. Zero Textbook Fluff.</h1>
         <p class="sub">Troubleshoot ladder logic, VFDs, safety circuits and motors the way they fail on the plant floor. Built for maintenance techs, electricians and aspiring controls engineers.</p>
+        <p class="credential">Built by a working industrial controls engineer (warehouse automation → data center critical facilities).</p>
         <div class="actions">
-          <a class="btn btn-primary" href="/lab/">Open UrsaLadder Workbench (17 Labs)</a>
-          <a class="btn" style="border-color:rgba(96,165,250,0.55);color:#93c5fd;" href="/arch/">Open DC Architecture Lab (2N / BMS / EPMS)</a>
-          <a class="btn" href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">Watch @UrsaSys on YouTube</a>
+          <a class="btn btn-primary" href="/lab/?ex=m3_vfd60hz">Fix Line 2 Now →</a>
+          <a class="btn btn-call" href="/call/">60-Sec Phone Fault Calls →</a>
+          <a class="btn" href="/lab/">Browse All 17 Labs</a>
+          <a class="quiet-link" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>
         </div>
         <a class="progress mono" id="progressStrip" href="./lab/">
           <span class="dot"></span>
@@ -250,16 +268,17 @@
     <section id="shorts">
       <div class="container">
         <div class="kicker mono">Interactive Challenge Hub</div>
-        <h2>Watch the Short → Fix the Exact Fault</h2>
-        <p class="sub">See the breakdown, then solve the same problem yourself in the Workbench.</p>
+        <h2>Saw the Short? Fix the Exact Fault</h2>
+        <p class="sub">Take the 60-second phone call, then work the problem hands-on in the full lab.</p>
         <div class="grid">
           <article class="card">
             <div class="tag mono">SHORT #01 • VFD DIAGNOSTICS</div>
             <h3>VFD Says 60 Hz, Motor Not Turning</h3>
             <p>Everyone is blaming the PLC. Work downstream of the drive and find the real open.</p>
             <div class="actions">
-              <a class="btn" href="https://www.youtube.com/@UrsaSys/shorts" target="_blank" rel="noopener">Watch Short</a>
-              <a class="btn btn-primary" href="./lab/?ex=m3_vfd60hz">Fix This Fault in Lab →</a>
+              <a class="btn btn-primary" href="/call/vfd">60s Phone Call →</a>
+              <a class="btn" href="/lab/?ex=m3_vfd60hz">Full Lab →</a>
+              <a class="quiet-link" href="https://www.youtube.com/@UrsaSys/shorts" target="_blank" rel="noopener">YouTube</a>
             </div>
           </article>
           <article class="card">
@@ -267,17 +286,19 @@
             <h3>Why E-Stops Are Wired Dual-Channel NC</h3>
             <p>One channel opens and the other does not. See why the safety relay refuses to reset.</p>
             <div class="actions">
-              <a class="btn" href="https://www.youtube.com/@UrsaSys/shorts" target="_blank" rel="noopener">Watch Short</a>
-              <a class="btn btn-primary" href="./lab/?ex=m4_discrepancy">Fix This Fault in Lab →</a>
+              <a class="btn btn-primary" href="/call/estop">60s Phone Call →</a>
+              <a class="btn" href="/lab/?ex=m4_discrepancy">Full Lab →</a>
+              <a class="quiet-link" href="https://www.youtube.com/@UrsaSys/shorts" target="_blank" rel="noopener">YouTube</a>
             </div>
           </article>
           <article class="card">
             <div class="tag mono">SHORT #03 • MOTOR TESTING</div>
             <h3>NEVER Megger a Motor Before Doing THIS!</h3>
-            <p>Isolate the drive first, or 1,000 VDC goes backward into its IGBTs.</p>
+            <p>Disconnect the drive first, or the DC test voltage goes backward into its IGBTs.</p>
             <div class="actions">
-              <a class="btn" href="https://www.youtube.com/@UrsaSys/shorts" target="_blank" rel="noopener">Watch Short</a>
-              <a class="btn btn-primary" href="./lab/?ex=m6_irtest">Run IR Test in Lab →</a>
+              <a class="btn btn-primary" href="/call/megger">60s Phone Call →</a>
+              <a class="btn" href="/lab/?ex=m6_irtest">Full Lab →</a>
+              <a class="quiet-link" href="https://www.youtube.com/@UrsaSys/shorts" target="_blank" rel="noopener">YouTube</a>
             </div>
           </article>
         </div>
@@ -340,7 +361,7 @@
               <tr>
                 <th scope="row">Chemical, Pharma &amp; Utilities</th>
                 <td>Reactors, blending/storage tanks, modulating control valves, metering pumps, boilers, water treatment</td>
-                <td><strong>Distributed Control Systems (DCS)</strong> (typically Emerson DeltaV, Siemens PCS 7, or Honeywell Experion) plus PLC skids, HART 4–20 mA, Foundation Fieldbus, OPC UA</td>
+                <td><strong>Distributed Control Systems (DCS)</strong> plus PLC skids, HART 4–20 mA, Foundation Fieldbus, OPC UA</td>
                 <td>Continuous PID loop stability, ISA-88 batch recipes, alarm management, SIL/SIS process safety &amp; regulatory validation</td>
               </tr>
             </tbody>
@@ -355,7 +376,7 @@
         <h2>Most-Asked Controls Interview Questions</h2>
         <p class="sub">Click any question for the plant-floor answer.</p>
         <div class="qa-list">
-          <details class="qa" open>
+          <details class="qa">
             <summary><span><span class="qtag mono">Q01</span>VFD displays 60 Hz with no faults, but the motor isn’t turning. What do you check?</span><span class="plus">+</span></summary>
             <div class="qa-body">
               Because the drive thinks it’s running, your PLC start command and STO safety enable are already good—the fault is <strong>downstream of the VFD</strong>:
@@ -364,6 +385,10 @@
               <br />3. Check local motor disconnect and overload (<strong>always stop the drive before operating an output disconnect</strong>).
               <br />4. Check the motor brake rectifier (spring-applied/power-released brakes lock if unpowered).
               <br />5. Check mechanicals: seized gearbox, sheared shaft key, or broken coupling.
+              <div class="qa-links">
+                <a class="btn btn-primary" href="/lab/?ex=m3_vfd60hz">Fix It in the Lab →</a>
+                <a class="btn" href="/call/vfd">60s Phone Call →</a>
+              </div>
             </div>
           </details>
 
@@ -372,14 +397,22 @@
             <div class="qa-body">
               <strong>Dual-channel redundancy (Cat-3 / PLd / PLe):</strong> Industrial E-Stops use <strong>two separate Normally Closed contacts (CH1 &amp; CH2)</strong> wired into a monitored safety relay or safety PLC. If one contact welds shut or one wire shorts/opens, the safety relay detects the <strong>channel discrepancy</strong> and drops its force-guided <strong>safety output contacts</strong> (cutting hardwired Safe Torque Off / contactor power).
               <br /><br /><strong>Monitored Reset:</strong> Pulling the E-Stop back out does NOT restart the machine—an operator must press a dedicated <strong>Safety Reset</strong> button so equipment never restarts unexpectedly. And remember: the PLC input from a safety relay is strictly a <strong>monitoring auxiliary contact</strong>—safety never depends on standard PLC logic.
+              <div class="qa-links">
+                <a class="btn btn-primary" href="/lab/?ex=m4_discrepancy">Fix It in the Lab →</a>
+                <a class="btn" href="/call/estop">60s Phone Call →</a>
+              </div>
             </div>
           </details>
 
           <details class="qa">
             <summary><span><span class="qtag mono">Q03</span>How do you safely Megger a 3-phase motor?</span><span class="plus">+</span></summary>
             <div class="qa-body">
-              A Megger injects <strong>500–1,000 VDC</strong> to test winding insulation in megohms. Apply LOTO, verify zero voltage, and test each motor phase (T1, T2, T3) to the unpainted metal frame. Healthy dry 480V motors typically read <strong>&gt;100 MΩ</strong>; readings dropping near <strong>5 MΩ</strong> (IEEE 43 low-voltage random-wound baseline at 40°C) indicate degraded or wet insulation. Always let the Megger discharge windings before touching leads.
-              <div class="warn-box"><strong>CRITICAL RULE:</strong> Physically disconnect motor leads from the VFD before meggering—injecting 1,000 VDC backward into a drive can destroy its IGBTs instantly.</div>
+              A Megger applies a DC test voltage to measure winding insulation in megohms. Use <strong>500 VDC</strong> for standard industrial motors rated <strong>&lt; 1,000 V</strong> (e.g., 480 V), and <strong>1,000 VDC</strong> only for <strong>1,000–2,500 V</strong> windings. Always check the motor OEM and IEEE 43 specs. Apply LOTO, verify zero voltage, disconnect the motor leads from the VFD output terminals (T1/T2/T3), then test each motor phase to the unpainted metal frame. Healthy dry 480V motors typically read <strong>&gt;100 MΩ</strong>; readings dropping near <strong>5 MΩ</strong> (IEEE 43 low-voltage random-wound baseline at 40°C) indicate degraded or wet insulation. Always let the Megger discharge windings before touching leads.
+              <div class="warn-box"><strong>CRITICAL RULE:</strong> Physically disconnect motor leads from VFD output terminals T1/T2/T3 before meggering—even 500 VDC injected backward into a drive can destroy its IGBTs instantly.</div>
+              <div class="qa-links">
+                <a class="btn btn-primary" href="/call/megger">60s Phone Call →</a>
+                <a class="btn" href="/tools#megger-ieee43">IEEE 43 Megger Guide →</a>
+              </div>
             </div>
           </details>
 
@@ -396,6 +429,10 @@
             <div class="qa-body">
               <strong>1. Live-Zero Fault Detection:</strong> 4mA represents 0%, so 0mA (or &lt;3.6mA / &gt;21mA per NAMUR NE43) immediately flags a broken wire or dead transmitter—whereas 0V could mean either an empty tank or a cut cable.
               <br /><strong>2. Distance &amp; Noise Immunity:</strong> Voltage sags over long cable runs and picks up VFD noise, while current in a series loop remains identical everywhere in the loop.
+              <div class="qa-links">
+                <a class="btn btn-primary" href="/lab/?ex=m7_analog420">Fix It in the Lab →</a>
+                <a class="btn" href="/tools#analog-420">4–20 mA Calculator →</a>
+              </div>
             </div>
           </details>
 
@@ -408,10 +445,10 @@
           </details>
 
           <details class="qa">
-            <summary><span><span class="qtag mono">Q07</span>Explain the PLC Scan Cycle (and the ControlLogix twist).</span><span class="plus">+</span></summary>
+            <summary><span><span class="qtag mono">Q07</span>Explain the PLC Scan Cycle (and the asynchronous I/O twist).</span><span class="plus">+</span></summary>
             <div class="qa-body">
               Traditional PLCs execute continuously in milliseconds: <strong>1. Input Scan</strong> (read field inputs to memory) → <strong>2. Logic Execution</strong> (top-to-bottom, left-to-right) → <strong>3. Output Scan</strong> (write output image to cards) → <strong>4. Housekeeping</strong> (diagnostics &amp; HMI/network comms).
-              <br /><br /><strong>Pro Bonus Point:</strong> Modern Allen-Bradley ControlLogix / CompactLogix PLCs update I/O <strong>asynchronously</strong> on their own RPI (Requested Packet Interval), so inputs can change mid-scan unless buffered into internal tags first.
+              <br /><br /><strong>Pro Bonus Point:</strong> Many modern tag-based PLCs update I/O <strong>asynchronously</strong> on their own RPI (Requested Packet Interval), so inputs can change mid-scan unless buffered into internal tags first.
             </div>
           </details>
         </div>
@@ -423,6 +460,8 @@
     <div class="container">
       <div class="mono">URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a></div>
       <div class="foot-links">
+        <a href="#shorts">Shorts Challenges</a>
+        <a href="#interview-prep">Interview Prep</a>
         <a href="/arch/">DC Architecture Lab</a>
         <a href="/tools">Field Calculators</a>
         <a href="/partners">Brand &amp; Tool Reviews</a>

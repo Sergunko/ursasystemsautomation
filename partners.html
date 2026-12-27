@@ -58,6 +58,9 @@
     .stats a { color: var(--accent); }
     @media (max-width: 820px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .card p + p { margin-top: 8px; }
+    .card p strong { color: var(--text); }
+    .card .card-link { color: var(--accent); font-weight: 600; }
+    .card .card-link:hover { text-decoration: underline; }
     footer { padding: 24px 0 36px; color: var(--muted); font-size: 0.8rem; }
     button.btn { font-family: inherit; color: inherit; line-height: inherit; cursor: pointer; }
     .stats-note { color: var(--muted); font-size: 0.85rem; margin: -8px 0 14px; }
@@ -105,6 +108,7 @@
       <div class="nav-group">
         <a class="btn" href="/tools">Field Tools</a>
         <a class="btn" href="/arch/">DC Architecture</a>
+        <a class="btn" href="/teams">Teams &amp; Hiring</a>
         <a class="btn" href="/lab/">Open Workbench</a>
         <a class="btn mono" href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a>
       </div>
@@ -116,7 +120,7 @@
       <div class="container">
         <div class="kicker mono">Brand &amp; Hardware Review Media Kit</div>
         <h1>Ursa Systems Automation</h1>
-        <p class="sub">Honest, hands-on technical reviews for maintenance technicians, electricians, controls engineers, panel builders and commercial shops. Gear is shown doing real work, not sitting in a tabletop unboxing.</p>
+        <p class="sub">Hands-on bench testing, interactive branded fault labs and real-world engineering evaluation for controls engineers, maintenance technicians, electricians and panel builders. Gear is shown doing real work, not sitting in a tabletop unboxing.</p>
         <div class="actions">
           <a class="btn btn-primary" href="mailto:sl@ursasystemsautomation.com?subject=Hardware%20Review%20Inquiry">sl@ursasystemsautomation.com</a>
           <button type="button" class="btn" id="btnCopyKit">📋 Copy Media Kit Summary</button>
@@ -129,29 +133,56 @@
     <section>
       <div class="container">
         <h2>Audience &amp; Platform Snapshot</h2>
-        <p class="stats-note">Early-Launch YouTube Studio Analytics (Dec 2026) — Live YouTube Studio screenshots provided on request.</p>
+        <p class="sub" style="margin-bottom: 14px;"><strong>@UrsaSys is a fast-growing early-stage channel</strong> backed by a live interactive controls training platform: 17 PLC/VFD/wiring labs, 3 Data Center scenarios and field calculators. It is built for practicing US/EU industrial controls engineers and technicians (early sample: ages 25–54). View counts are still small, and we would rather tell you that up front.</p>
         <ul class="stats">
           <li>
-            <strong class="mono">~70%</strong>
-            <span>Tier-1 Western Reach</span>
-            <p>59% United States + Germany, Canada &amp; Australia</p>
+            <strong class="mono">17 + 3</strong>
+            <span>Live Interactive Labs</span>
+            <p>17 PLC/VFD/wiring <a href="/lab/">labs</a>, 3 <a href="/arch/">Data Center scenarios</a> &amp; <a href="/tools">field calculators</a></p>
           </li>
           <li>
-            <strong class="mono">100%</strong>
-            <span>Ages 25–54</span>
-            <p>47% 25–34 • 36.5% 35–44 • 16.5% 45–54 working-age demographic</p>
+            <strong class="mono">Early Stage</strong>
+            <span>Fast-Growing Channel</span>
+            <p>Current view and subscriber counts shared openly on request</p>
           </li>
           <li>
-            <strong class="mono">~29%</strong>
-            <span>Desktop Viewers</span>
-            <p>High workstation watch share alongside mobile Shorts discovery</p>
+            <strong class="mono">59%</strong>
+            <span>United States Viewers</span>
+            <p>~70% combined with Germany, Canada &amp; Australia</p>
           </li>
           <li>
-            <strong class="mono">17 Labs + DC Arch</strong>
-            <span>Interactive Platform</span>
-            <p>ursasystemsautomation.com <a href="/lab/">/lab/</a>, <a href="/arch/">/arch/</a> &amp; <a href="/tools">/tools</a> — free controls &amp; critical-facility hub</p>
+            <strong class="mono">25–54</strong>
+            <span>Working-Age Viewers</span>
+            <p>47% 25–34 • 36.5% 35–44 • 16.5% 45–54; ~29% watch on desktop</p>
           </li>
         </ul>
+        <p class="stats-note" style="margin: 12px 0 0;">Percentages: early-launch YouTube Studio analytics (Dec 2026), from a small early sample. Live Studio screenshots provided on request.</p>
+      </div>
+    </section>
+
+    <section id="commercial">
+      <div class="container">
+        <h2>Commercial Licensing &amp; Hiring Teams</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Hiring &amp; Controls Recruiting Teams</h3>
+            <p>Pre-interview interactive troubleshooting screen covering test order, LOTO safety checks, diagnosis and time.</p>
+            <p><strong>Pilot packs starting at $300–$500 / 10 candidates</strong></p>
+            <p><a class="card-link" href="/teams">See hiring screens →</a></p>
+          </div>
+          <div class="card">
+            <h3>Technical Colleges, Apprenticeships &amp; Plant Training</h3>
+            <p>Classroom and team commercial licenses for the interactive troubleshooting labs.</p>
+            <p><strong>$500–$1,500/yr</strong></p>
+            <p><a class="card-link" href="/teams">See team licenses →</a></p>
+          </div>
+          <div class="card">
+            <h3>Hardware &amp; Test-Equipment Vendors</h3>
+            <p>Sponsored interactive fault lab or bench-comparison test, plus an optional 90-day commercial clip license.</p>
+            <p><strong>Loaner + paid licensing, not coupon-only</strong></p>
+            <p><a class="card-link" href="/teams">See commercial options →</a></p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -164,13 +195,13 @@
             <p>Published on <a class="mono" href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a>. Real industrial metal marking, legend plates, control-panel and bench-rig workflows — never generic tabletop unboxings.</p>
           </div>
           <div class="card">
-            <h3>4K Commercial UGC &amp; Ad-Asset Clips Included</h3>
-            <p>3–5 raw 4K English-narrated product demo clips (broadcast Shure SM7B voiceover).</p>
-            <p>Commercial usage rights for brand websites, Amazon listings, direct-factory storefronts and ad creatives.</p>
+            <h3>Paid Add-On: 90-Day Commercial Clip License</h3>
+            <p>3–5 raw 4K product demo clips licensed for brand websites, marketplace listings, storefronts and ad creatives.</p>
+            <p><strong>Quoted per campaign.</strong> Raw footage and ad-usage rights are not included with a loaner, review or referral code. Renewals are quoted separately.</p>
           </div>
           <div class="card">
-            <h3>Flexible Models</h3>
-            <p>Returnable 2–3 week demo/refurb loaners, creator/UGC hardware rates, and zero-risk trackable referral/affiliate codes (<span class="mono">URSASYS</span>) with performance rebates.</p>
+            <h3>Collaboration Models</h3>
+            <p>Returnable 2–3 week demo/refurb loaners, paid sponsored fault labs and bench comparisons, and per-campaign clip licensing. A trackable referral code (<span class="mono">URSASYS</span>) can be added, but does not replace paid licensing.</p>
           </div>
         </div>
       </div>
@@ -190,7 +221,7 @@
           </div>
           <div class="card">
             <h3>Production Standard</h3>
-            <p>4K video with Shure SM7B voiceover, delivered as long-form walkthroughs and vertical YouTube Shorts.</p>
+            <p>Documented bench tests and engineering evaluation, published as narrated 4K long-form walkthroughs and vertical YouTube Shorts.</p>
           </div>
           <div class="card safety">
             <h3>Strict Safety Boundaries</h3>
@@ -207,8 +238,8 @@
           <li>Pre-Shipment Rig Planning</li>
           <li>Bench Verification &amp; OSHA LOTO Setup</li>
           <li>Real-Load Industrial Workflow Testing</li>
-          <li>4K Capture + Shure SM7B / RodeCaster Pro II Audio</li>
-          <li>Evergreen Search Video + Raw 4K Ad/UGC Clip Delivery</li>
+          <li>4K Capture &amp; Documented Findings</li>
+          <li>Evergreen Search Video (Licensed Clip Delivery if Purchased)</li>
         </ol>
       </div>
     </section>
@@ -256,9 +287,14 @@
         'Ursa Systems Automation — industrial controls, maintenance & hardware reviews',
         'Media kit: https://ursasystemsautomation.com/partners',
         'YouTube: @UrsaSys (https://www.youtube.com/@UrsaSys)',
-        'Audience (early-launch YouTube Studio, Dec 2026): ~70% Tier-1 Western, 100% ages 25–54, ~29% desktop',
-        'Platform: 17 free browser PLC/controls labs (/lab/), Data Center Architecture Designer (/arch/), and field calculators (/tools)',
-        'Deliverables: 4K technical review, 3–5 vertical Shorts, 3–5 raw 4K UGC ad clips with commercial usage rights',
+        'Channel: fast-growing and early-stage, built for practicing US/EU industrial controls engineers & technicians (early sample: ages 25–54)',
+        'Audience (early-launch YouTube Studio, Dec 2026, small sample): 59% US, ~70% with Germany, Canada & Australia, ~29% desktop',
+        'Platform: 17 PLC/VFD/wiring labs (/lab/), 3 Data Center scenarios (/arch/), and field calculators (/tools)',
+        'Deliverables: hands-on bench review in 4K + 3–5 vertical Shorts; sponsored interactive fault labs and bench comparisons',
+        'Paid add-on: 90-day commercial license for raw 4K clips / ad usage, quoted per campaign (not included by default)',
+        'Hiring teams: troubleshooting screen pilot packs starting at $300–$500 / 10 candidates',
+        'Colleges, apprenticeships & plant training: classroom/team licenses $500–$1,500/yr',
+        'Teams & licensing: https://ursasystemsautomation.com/teams',
         'Contact: sl@ursasystemsautomation.com'
       ].join('\n');
 
