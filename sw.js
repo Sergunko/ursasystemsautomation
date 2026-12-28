@@ -3,7 +3,7 @@
    are never refreshed inside one CACHE version, so returning visitors keep the old code until it changes. */
 'use strict';
 
-const CACHE = 'ursa-field-v3';
+const CACHE = 'ursa-field-v4';
 
 /* All or nothing: if one of these fails, the install fails and the old worker keeps its old cache */
 const REQUIRED_SHELL = [
@@ -153,7 +153,7 @@ function redirect(path) {
 
 function offlineRedirect(req) {
   const path = new URL(req.url).pathname.replace(/\/$/, '');
-  const call = path.match(/^\/call\/(megger|vfd|estop|crah|loop)$/);
+  const call = path.match(/^\/call\/(megger|vfd|estop|crah|loop|motor|sealin|pnp|subnet|regen)$/);
   if (call) return redirect('/call/?id=' + call[1]);
   return Object.hasOwn(OFFLINE_REDIRECTS, path) ? redirect(OFFLINE_REDIRECTS[path]) : null;
 }

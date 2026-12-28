@@ -4,9 +4,9 @@
 
 - Website: https://ursasystemsautomation.com/
 - 17 PLC/VFD/wiring labs (UrsaLadder Workbench, 5 Industry Tracks): https://ursasystemsautomation.com/lab/
-- 5 60-second phone fault calls: https://ursasystemsautomation.com/call/
+- 10 phone fault calls (60 seconds each): https://ursasystemsautomation.com/call/
 - 3 Data Center Architecture scenarios: https://ursasystemsautomation.com/arch/
-- The Ursa 40 roadmap (40 classic controls faults, 20 linked to live interactive labs): https://ursasystemsautomation.com/ursa40/
+- The Ursa 40 roadmap (40 classic controls faults, 22 linked to live interactive practice): https://ursasystemsautomation.com/ursa40/
 - 3 offline-ready field calculators + IEEE 43 reference (4-20 mA scaling, VFD RPM/slip/DC bus, IPv4 subnet): https://ursasystemsautomation.com/tools
 - Teams & Hiring pilot licensing: https://ursasystemsautomation.com/teams
 - Brand & Hardware Reviews (media kit): https://ursasystemsautomation.com/partners
@@ -21,6 +21,11 @@ Phone-first troubleshooting puzzles: take the radio call, pick test points, avoi
 - E-Stop active, all buttons pulled out: https://ursasystemsautomation.com/call/?id=estop
 - Cold aisle overheating, CRAH shows running: https://ursasystemsautomation.com/call/?id=crah
 - Tank level reads 0% on a 4-20 mA loop: https://ursasystemsautomation.com/call/?id=loop
+- New motor strains backwards and hums: https://ursasystemsautomation.com/call/?id=motor
+- Conveyor only runs while START is held: https://ursasystemsautomation.com/call/?id=sealin
+- Photoeye lights up, PLC input stays dark (PNP vs NPN): https://ursasystemsautomation.com/call/?id=pnp
+- Link light on, VFD comms timed out (subnet mismatch): https://ursasystemsautomation.com/call/?id=subnet
+- VFD trips on overvoltage at every STOP (DC bus regen): https://ursasystemsautomation.com/call/?id=regen
 
 ## Teams & Hiring Pilot Licensing (`/teams`)
 - Hiring & controls recruiting pilot: $300-$500 / 10 candidates.

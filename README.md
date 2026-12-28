@@ -11,8 +11,8 @@
 | Page | What's there |
 | --- | --- |
 | [Home](https://ursasystemsautomation.com/) | Overview and controls interview questions |
-| [Phone Fault Calls](https://ursasystemsautomation.com/call/) | 5 short troubleshooting calls: pick test points, avoid the hazard, call the fault |
-| [The Ursa 40](https://ursasystemsautomation.com/ursa40/) | Roadmap of 40 classic controls faults, 20 linked to live labs |
+| [Phone Fault Calls](https://ursasystemsautomation.com/call/) | 10 phone fault calls, 60 seconds each: pick test points, avoid the hazard, call the fault |
+| [The Ursa 40](https://ursasystemsautomation.com/ursa40/) | Roadmap of 40 classic controls faults, 22 linked to live practice |
 | [UrsaLadder Workbench](https://ursasystemsautomation.com/lab/) | 17 PLC, VFD and wiring labs in 5 industry tracks |
 | [Data Center Architecture](https://ursasystemsautomation.com/arch/) | 3 scenarios: 2N power, chilled water, and BMS/EPMS networks |
 | [Field Calculators](https://ursasystemsautomation.com/tools) | Offline-ready 4–20 mA scaling, VFD speed/slip/DC bus and IPv4 subnet tools |

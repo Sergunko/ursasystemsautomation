@@ -19,13 +19,13 @@
   <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 5 phone fault calls and 3 data center architecture scenarios" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Free PLC Simulator &amp; Controls Interview Questions | Ursa Systems" />
   <meta name="twitter:description" content="Free browser PLC simulator with 17 troubleshooting labs: VFD faults, 4–20 mA loops, E-Stops and data center cooling, plus controls tech interview answers." />
   <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
-  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 5 phone fault calls and 3 data center architecture scenarios" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
 
   <script type="application/ld+json">
   {
@@ -45,7 +45,7 @@
         "@id": "https://ursasystemsautomation.com/#website",
         "name": "Ursa Systems Automation",
         "url": "https://ursasystemsautomation.com/",
-        "description": "17 interactive PLC and controls labs, 5 phone fault calls and 3 data center architecture scenarios, free for individual learners.",
+        "description": "17 interactive PLC and controls labs, 10 phone fault calls and 3 data center architecture scenarios, free for individual learners.",
         "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
         "inLanguage": "en",
         "publisher": { "@id": "https://ursasystemsautomation.com/#organization" }
@@ -55,7 +55,7 @@
         "@id": "https://ursasystemsautomation.com/#software",
         "name": "Ursa Systems Automation Controls Simulators",
         "url": "https://ursasystemsautomation.com/",
-        "description": "Browser-based industrial controls troubleshooting practice: 17 interactive labs, 5 phone fault calls and 3 data center architecture scenarios. Free for individual personal learning and self-study.",
+        "description": "Browser-based industrial controls troubleshooting practice: 17 interactive labs, 10 phone fault calls and 3 data center architecture scenarios. Free for individual personal learning and self-study.",
         "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Any (Web Browser)",
@@ -64,7 +64,7 @@
         "isAccessibleForFree": true,
         "featureList": [
           "17 interactive PLC and controls labs",
-          "5 phone fault calls",
+          "10 phone fault calls",
           "3 data center architecture scenarios"
         ],
         "audience": { "@type": "Audience", "audienceType": "Maintenance techs, electricians and aspiring controls engineers" },
@@ -307,7 +307,7 @@
         <p class="credential">Built by a working industrial controls engineer (warehouse automation → data center critical facilities).</p>
         <div class="actions">
           <a class="btn btn-primary" href="/lab/?ex=m3_vfd60hz">Fix Line 2 Now →</a>
-          <a class="btn btn-call" href="/call/">5 Phone Fault Calls (60 Sec) →</a>
+          <a class="btn btn-call" href="/call/">10 Phone Fault Calls (60 Sec) →</a>
           <a class="btn" href="#tracks">Browse All 17 Labs</a>
           <a class="quiet-link" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>
         </div>
@@ -412,12 +412,17 @@
         <ul class="quick mono" aria-label="More phone fault calls">
           <li><a href="/call/?id=crah"><b>CALL #04</b>Lying Fan (CRAH) →</a></li>
           <li><a href="/call/?id=loop"><b>CALL #05</b>Dead 4–20 mA Loop →</a></li>
+          <li><a href="/call/?id=motor"><b>CALL #06</b>Backwards Motor →</a></li>
+          <li><a href="/call/?id=sealin"><b>CALL #07</b>Seal-In Drop →</a></li>
+          <li><a href="/call/?id=pnp"><b>CALL #08</b>PNP vs NPN →</a></li>
+          <li><a href="/call/?id=subnet"><b>CALL #09</b>Subnet Fault →</a></li>
+          <li><a href="/call/?id=regen"><b>CALL #10</b>DC Bus Regen →</a></li>
         </ul>
         <div class="grid">
           <a class="card card-highlight" href="/ursa40/">
             <div class="tag mono">THE URSA 40 • INTERVIEW FAULT CHECKLIST</div>
             <h3>Track All 40 Controls Faults</h3>
-            <p>Industrial controls and data center interview faults in one checklist. Practice with 17 live labs + 5 phone calls + 3 DC scenarios.</p>
+            <p>Industrial controls and data center interview faults in one checklist. Practice with 17 live labs + 10 phone calls + 3 DC scenarios.</p>
             <span>Open The Ursa 40 →</span>
           </a>
         </div>
@@ -635,12 +640,12 @@
       const nextLab = Object.values(TRACKS).flat().find((id) => !lab[id]);
       strip.href = nextLab ? '/lab/?ex=' + nextLab
         : archDone < 3 ? '/arch/'
-        : callsDone < 5 ? '/call/'
+        : callsDone < 10 ? '/call/'
         : '/ursa40/';
 
       if (labDone + archDone + callsDone > 0) {
         document.getElementById('progressText').textContent =
-          `Your Progress: ${labDone} / 17 PLC Labs • ${archDone} / 3 DC Arch • ${callsDone} / 5 Calls — Continue →`;
+          `Your Progress: ${labDone} / 17 PLC Labs • ${archDone} / 3 DC Arch • ${callsDone} / 10 Calls — Continue →`;
         strip.classList.add('active');
       }
     })();
