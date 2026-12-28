@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#0b1018" />
   <link rel="canonical" href="https://ursasystemsautomation.com/ursa40/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="The Ursa 40: Controls Engineering Fault Checklist" />
@@ -338,7 +339,7 @@
           <h3>First 2 checks</h3><ol>${f.c.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
           <h3>Interview one-liner</h3><blockquote>${esc(f.i)}</blockquote>
           <div class="bar">
-            ${f.call ? `<a class="btn" data-link="call" href="/call/${f.call}/">60s Call</a>` : ''}
+            ${f.call ? `<a class="btn" data-link="call" href="/call/?id=${f.call}">60s Call</a>` : ''}
             ${f.lab ? `<a class="btn go" data-link="lab" href="/lab/?ex=${f.lab}">Full Lab</a>` : ''}
             ${f.arch ? `<a class="btn go" data-link="lab" data-arch="${f.arch}" href="/arch/">DC Arch</a>` : ''}
             ${f.live ? '' : `<span class="badge">Study Guide</span><button class="btn" type="button" data-review="${f.id}">Mark Reviewed</button>`}

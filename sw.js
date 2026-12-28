@@ -1,13 +1,27 @@
 /* Ursa field PWA: network first, cached copy when offline. */
 'use strict';
 
-const CACHE = 'ursa-field-v1';
+const CACHE = 'ursa-field-v2';
 const SHELL = [
   '/', '/index.html',
   '/tools.html', '/tools',
   '/call/', '/call/index.html',
   '/ursa40/', '/ursa40/index.html',
-  '/favicon.svg', '/manifest.webmanifest'
+  '/favicon.svg', '/manifest.webmanifest',
+  '/assets/icon-192.png', '/assets/icon-512.png', '/assets/apple-touch-icon.png',
+
+  /* PLC workbench: page, styles and every module main.js pulls in */
+  '/lab/', '/lab/index.html', '/lab/css/lab.css',
+  '/lab/js/main.js',
+  '/lab/js/core/electrical.js', '/lab/js/core/ladder.js', '/lab/js/core/network.js',
+  '/lab/js/core/share.js', '/lab/js/core/store.js', '/lab/js/core/tracks.js',
+  '/lab/js/missions/missions.js',
+  '/lab/js/ui/ladder-editor.js', '/lab/js/ui/network-view.js', '/lab/js/ui/plant-view.js',
+  '/lab/js/ui/scenes-extra.js', '/lab/js/ui/trend-view.js',
+
+  /* Data center architecture lab */
+  '/arch/', '/arch/index.html', '/arch/css/arch.css',
+  '/arch/js/arch-ui.js', '/arch/js/arch-core.js'
 ];
 /* On a weak signal, stop waiting and use the cached copy (if there is one) after this long */
 const SLOW_MS = 4000;

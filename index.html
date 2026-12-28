@@ -7,6 +7,7 @@
   <meta name="description" content="17 free browser PLC/VFD/BMS troubleshooting labs plus a new free Data Center Architecture &amp; Redundancy Designer, with controls interview prep." />
   <link rel="canonical" href="https://ursasystemsautomation.com/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0b1018">
 
@@ -204,7 +205,7 @@
         <div class="actions">
           <a class="btn btn-primary" href="/lab/?ex=m3_vfd60hz">Fix Line 2 Now →</a>
           <a class="btn btn-call" href="/call/">5 Phone Fault Calls (60 Sec) →</a>
-          <a class="btn" href="/lab/">Browse All 17 Labs</a>
+          <a class="btn" href="#tracks">Browse All 17 Labs</a>
           <a class="quiet-link" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>
         </div>
         <a class="progress mono" id="progressStrip" href="./lab/">
@@ -296,7 +297,7 @@
           </article>
           <article class="card">
             <div class="tag mono">SHORT #03 • MOTOR TESTING</div>
-            <h3>NEVER Megger a Motor Before Doing THIS!</h3>
+            <h3>NEVER Insulation Test a Motor Before Doing THIS!</h3>
             <p>Disconnect the drive first, or the DC test voltage goes backward into its IGBTs.</p>
             <div class="actions">
               <a class="btn btn-primary" href="/call/megger">60s Phone Call →</a>
@@ -420,13 +421,13 @@
           </details>
 
           <details class="qa">
-            <summary><span><span class="qtag mono">Q03</span>How do you safely Megger a 3-phase motor?</span><span class="plus">+</span></summary>
+            <summary><span><span class="qtag mono">Q03</span>How do you safely insulation test a 3-phase motor?</span><span class="plus">+</span></summary>
             <div class="qa-body">
-              A Megger applies a DC test voltage to measure winding insulation in megohms. Use <strong>500 VDC</strong> for standard industrial motors rated <strong>&lt; 1,000 V</strong> (e.g., 480 V), and <strong>1,000 VDC</strong> only for <strong>1,000–2,500 V</strong> windings. Always check the motor OEM and IEEE 43 specs. Apply LOTO, verify zero voltage, disconnect the motor leads from the VFD output terminals (T1/T2/T3), then test each motor phase to the unpainted metal frame. Healthy dry 480V motors typically read <strong>&gt;100 MΩ</strong>; readings dropping near <strong>5 MΩ</strong> (IEEE 43 low-voltage random-wound baseline at 40°C) indicate degraded or wet insulation. Always let the Megger discharge windings before touching leads.
-              <div class="warn-box"><strong>CRITICAL RULE:</strong> Physically disconnect motor leads from VFD output terminals T1/T2/T3 before meggering—even 500 VDC injected backward into a drive can destroy its IGBTs instantly.</div>
+              An insulation resistance tester applies a DC test voltage to measure winding insulation in megohms. Use <strong>500 VDC</strong> for standard industrial motors rated <strong>&lt; 1,000 V</strong> (e.g., 480 V), and <strong>1,000 VDC</strong> only for <strong>1,000–2,500 V</strong> windings. Always check the motor OEM and IEEE 43 specs. Apply LOTO, verify zero voltage, disconnect the motor leads from the VFD output terminals (T1/T2/T3), then test each motor phase to the unpainted metal frame. Healthy dry 480V motors typically read <strong>&gt;100 MΩ</strong>; readings dropping near <strong>5 MΩ</strong> (IEEE 43 low-voltage random-wound baseline at 40°C) indicate degraded or wet insulation. Always let the insulation resistance tester discharge windings before touching leads.
+              <div class="warn-box"><strong>CRITICAL RULE:</strong> Physically disconnect motor leads from VFD output terminals T1/T2/T3 before insulation testing—even 500 VDC injected backward into a drive can destroy its IGBTs instantly.</div>
               <div class="qa-links">
                 <a class="btn btn-primary" href="/call/megger">60s Phone Call →</a>
-                <a class="btn" href="/tools#megger-ieee43">IEEE 43 Megger Guide →</a>
+                <a class="btn" href="/tools#megger-ieee43">IEEE 43 Insulation Test Guide →</a>
               </div>
             </div>
           </details>
@@ -499,14 +500,14 @@
       const ARCH = ['power_2n', 'cooling_loop', 'bms_epms_net'];
 
       // Blocked or corrupt storage counts as nothing solved.
-      function completed(key) {
+      function read(key) {
         try {
-          const data = JSON.parse(localStorage.getItem(key));
-          return (data && data.completed) || {};
+          return JSON.parse(localStorage.getItem(key)) || {};
         } catch (e) {
           return {};
         }
       }
+      const completed = (key) => read(key).completed || {};
 
       const lab = completed('ursaLadder_v1');
       const arch = completed('ursaArch_v1');
@@ -521,10 +522,21 @@
       document.getElementById('archProgBadge').textContent =
         archDone + ' / ' + ARCH.length + ' Scenarios Solved →';
 
-      if (labDone + archDone > 0) {
+      const calls = read('ursaCalls_v1');
+      const callsDone = Array.isArray(calls.solved) ? calls.solved.length : 0;
+
+      // Always link to the next unsolved item; a bare /lab/ opens the empty Sandbox.
+      const strip = document.getElementById('progressStrip');
+      const nextLab = Object.values(TRACKS).flat().find((id) => !lab[id]);
+      strip.href = nextLab ? '/lab/?ex=' + nextLab
+        : archDone < 3 ? '/arch/'
+        : callsDone < 5 ? '/call/'
+        : '/ursa40/';
+
+      if (labDone + archDone + callsDone > 0) {
         document.getElementById('progressText').textContent =
-          'Your Progress: ' + labDone + ' / 17 PLC Labs & ' + archDone + ' / 3 DC Architecture Scenarios Solved — Continue →';
-        document.getElementById('progressStrip').classList.add('active');
+          `Your Progress: ${labDone} / 17 PLC Labs • ${archDone} / 3 DC Arch • ${callsDone} / 5 Calls — Continue →`;
+        strip.classList.add('active');
       }
     })();
 

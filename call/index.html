@@ -7,6 +7,7 @@
   <meta name="description" content="Free 60-second troubleshooting puzzles for maintenance and controls techs. Take the radio call, pick your test points, avoid the hazard, call the fault. No login." />
   <link rel="canonical" href="https://ursasystemsautomation.com/call/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#0b1018" />
 
@@ -154,7 +155,9 @@
     .retry { min-height: 48px; background: none; border: 0; color: var(--accent); font-size: 0.88rem; font-weight: 600; text-decoration: underline; }
 
     footer { margin-top: 22px; color: var(--muted); font-size: 0.75rem; text-align: center; }
-    .toast { position: fixed; left: 14px; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 10; max-width: 532px; margin: 0 auto; padding: 13px 14px; background: #14532d; border: 1px solid var(--green); border-radius: 10px; text-align: center; font-size: 0.9rem; font-weight: 600; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; user-select: text; }
+    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; margin-bottom: 8px; }
+    .links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 0.84rem; font-weight: 600; }
+    .toast { max-height: 60vh; overflow-y: auto; white-space: pre-line; position: fixed; left: 14px; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 10; max-width: 532px; margin: 0 auto; padding: 13px 14px; background: #14532d; border: 1px solid var(--green); border-radius: 10px; text-align: center; font-size: 0.9rem; font-weight: 600; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; user-select: text; }
     .toast.show { opacity: 1; visibility: visible; }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
@@ -245,12 +248,22 @@
       <div class="btns">
         <button class="btn primary" id="next" type="button">Next Fault Call →</button>
         <button class="btn" id="share" type="button">📋 Copy Score &amp; Challenge Coworker</button>
+        <button class="btn" id="report" type="button">📄 Copy Full Diagnostic Report</button>
+        <a class="btn" id="openLab">Open Full Lab →</a>
         <button class="btn" id="send" type="button">Send Full Desktop Lab to My Computer</button>
         <a class="btn quiet" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Watch &amp; Subscribe on YouTube (@UrsaSys)</a>
       </div>
     </section>
 
-    <footer>Training simulation only. Always follow your site's LOTO and electrical safety procedures.</footer>
+    <footer>
+      <nav class="links" aria-label="More from Ursa">
+        <a href="/ursa40/">The Ursa 40</a>
+        <a href="/#tracks">All Labs</a>
+        <a href="/tools">Field Tools</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+      </nav>
+      <p>Training simulation only. Always follow your site's LOTO and electrical safety procedures.</p>
+    </footer>
   </main>
 
   <div class="toast" id="toast" role="status"></div>
@@ -285,7 +298,7 @@
           { id: 'lift', label: 'Disconnect motor leads T1/T2/T3 from VFD output', retryable: true,
             hazard: d => d.has('loto') ? null : LOTO,
             read: '✅ Motor isolated from drive electronics.', tel: { 3: ['LIFTED', 'ok'] } },
-          { id: 'ir', label: 'Test T1-to-ground at 500 VDC (IEEE 43) with insulation resistance tester (commonly called a “Megger”)', retryable: true,
+          { id: 'ir', label: 'Test T1-to-ground at 500 VDC (IEEE 43) with insulation resistance tester', retryable: true,
             hazard: d => !d.has('loto') ? LOTO : !d.has('lift') ? { head: '💥 HAZARD!', text: 'T1 is still landed on the drive. 500 VDC would go straight into the VFD output bridge. Disconnect the motor leads first!' } : null,
             read: 'Reading: 0.4 MΩ (IEEE 43 min is > 5 MΩ for <1 kV windings — stator insulation failed to ground!)' },
           { id: 'keypad', label: 'Check VFD keypad fault log', read: 'Last fault: F13 Ground Fault on start.' }
@@ -457,13 +470,14 @@
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ solved: [...solved] })); } catch (e) { /* private mode */ } };
 
     /* ---------- State ---------- */
-    let id, call, done, tripped, taps, faults, misses, startedAt, finished, dxOrder, score;
+    let id, call, done, tripped, taps, faults, misses, startedAt, finished, dxOrder, score, steps, report;
 
     const elapsed = () => Math.floor((Date.now() - startedAt) / 1000);
+    const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     function tick() {
       if (finished) return;
       const s = elapsed();
-      $('timer').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      $('timer').textContent = clock(s);
       $('timer').classList.toggle('over', s > 60);
     }
     setInterval(tick, 500);
@@ -482,7 +496,7 @@
     function start(newId) {
       id = newId;
       call = CALLS[id];
-      done = new Set(); tripped = new Set();
+      done = new Set(); tripped = new Set(); steps = [];
       taps = 0; faults = 0; misses = 0; finished = false; startedAt = Date.now();
       dxOrder = call.dx.slice();
       for (let i = dxOrder.length - 1; i > 0; i--) {
@@ -552,6 +566,7 @@
       if (finished || spent(c)) return;
       taps++;
       const danger = c.hazard ? c.hazard(done) : null;
+      steps.push({ t: elapsed(), label: c.label, hazard: Boolean(danger) });
       const entry = el('div', danger ? 'entry hazard' : 'entry');
       if (danger) {
         faults++;
@@ -583,6 +598,7 @@
 
     function diagnose(d, btn) {
       if (finished || btn.getAttribute('aria-disabled') === 'true') return;
+      steps.push({ t: elapsed(), label: 'Diagnosis: ' + d.t, correct: Boolean(d.ok) });
       if (!d.ok) {
         misses++;
         btn.setAttribute('aria-disabled', 'true');
@@ -623,6 +639,20 @@
       $('sFaults').textContent = faults;
       $('takeaway').textContent = call.takeaway;
       score = `Ursa Fault Call #${ORDER.indexOf(id) + 1} (${call.tab}): ${safe ? 'SAFE PASS' : 'SAFETY FAULT'} · ${taps} checks · ${secs}s · ${faults} safety faults. Beat my call → https://ursasystemsautomation.com/call/${id}`;
+      report = [
+        'URSA FAULT CALL: DIAGNOSTIC REPORT',
+        `Scenario: #${ORDER.indexOf(id) + 1} ${call.title}`,
+        `Verdict: ${safe ? 'SAFE PASS' : 'SAFETY FAULT'}`,
+        `Elapsed Time: ${clock(secs)}`,
+        `Checks Used: ${taps}`,
+        `Safety Faults: ${faults}`,
+        '',
+        'STEP LOG',
+        ...steps.map((s, i) => `${i + 1}. ${clock(s.t)} [${s.hazard ? 'HAZARD' : s.correct === false ? 'WRONG' : 'OK'}] ${s.label}`),
+        '',
+        `Run this call: https://ursasystemsautomation.com/call/${id}`
+      ].join('\n');
+      $('openLab').href = '/lab/?ex=' + call.lab;
 
       const notes = [];
       if (!safe) notes.push('Right diagnosis, but it only counts as solved with zero safety faults.');
@@ -688,6 +718,10 @@
     $('share').addEventListener('click', async () => {
       if (await copy(score)) toast('Score copied! Paste it to a coworker');
       else toast(score, 12000);
+    });
+    $('report').addEventListener('click', async () => {
+      if (await copy(report)) toast('Diagnostic report copied! Paste it into email/Teams/Notes');
+      else toast(report, 30000);
     });
 
     const asked = (new URLSearchParams(location.search).get('id') || '').toLowerCase();

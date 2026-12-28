@@ -7,6 +7,7 @@
   <meta name="description" content="Free instant plant-floor calculators for controls technicians and PLC engineers: 4-20 mA analog scaling &amp; raw PLC counts (NAMUR NE43), 3-phase motor VFD RPM/slip/DC bus, and EtherNet/IP subnet checker." />
   <link rel="canonical" href="https://ursasystemsautomation.com/tools" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0b1018">
 
@@ -168,8 +169,9 @@
         <a href="/lab/">Workbench</a>
         <a href="/arch/">DC Architecture</a>
         <a href="/tools" aria-current="page">Field Tools</a>
-        <a href="/#shorts">Shorts</a>
-        <a href="/#interview-prep">Interview Prep</a>
+        <a href="/call/">Phone Calls</a>
+        <a href="/ursa40/">The Ursa 40</a>
+        <a href="/teams">Teams &amp; Hiring</a>
         <a class="btn" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Subscribe @UrsaSys</a>
       </nav>
     </div>
@@ -189,7 +191,7 @@
           <a class="btn" href="#analog-420">4–20 mA Scaling</a>
           <a class="btn" href="#vfd-motor">VFD &amp; Motor RPM</a>
           <a class="btn" href="#subnet">Subnet Checker</a>
-          <a class="btn" href="#megger-ieee43">IEEE 43 Megger</a>
+          <a class="btn" href="#megger-ieee43">Insulation Resistance Test (IEEE 43)</a>
           <a class="btn" href="#reference">Reference Cards</a>
         </div>
         <noscript><p class="badge warn" style="margin-top:14px">Enable JavaScript to use the calculators. The reference cards below work without it.</p></noscript>
@@ -215,7 +217,7 @@
               <div class="wide">
                 <label for="rawPreset">PLC raw-count range (4 mA – 20 mA)</label>
                 <select id="rawPreset">
-                  <option value="s7" selected>Siemens S7 (0 – 27,648)</option>
+                  <option value="s7" selected>0 – 27,648 (Common PLC Range)</option>
                   <option value="s16">16-bit Signed (0 – 32,767)</option>
                   <option value="ua">4,000 – 20,000 (Direct mA×1000)</option>
                   <option value="b12">12-bit (0 – 4,095)</option>
@@ -369,7 +371,7 @@
           </article>
           <article class="card" id="megger-ieee43">
             <h3>IEEE 43 Motor Insulation Resistance (IR) Megohm Guide</h3>
-            <p class="note alert"><strong>FIRST:</strong> Apply LOTO, wait out the drive maker’s DC bus discharge time and verify zero voltage. Then disconnect the motor leads from VFD terminals <strong class="mono">T1/T2/T3</strong>. Never megger into a drive: even 500 VDC can destroy its IGBTs.</p>
+            <p class="note alert"><strong>FIRST:</strong> Apply LOTO, wait out the drive maker’s DC bus discharge time and verify zero voltage. Then disconnect the motor leads from VFD terminals <strong class="mono">T1/T2/T3</strong>. Never run an insulation test into a drive: even 500 VDC can destroy its IGBTs.</p>
             <ul>
               <li><strong>Windings &lt; 1,000 V (incl. 480 V / 400 V industrial motors):</strong> test at <strong class="mono">500 VDC</strong>.</li>
               <li><strong>Windings 1,000–2,500 V:</strong> test at <strong class="mono">1,000 VDC</strong> (upper end of the IEEE 43 500–1,000 VDC guideline).</li>
