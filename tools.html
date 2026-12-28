@@ -7,6 +7,8 @@
   <meta name="description" content="Free instant plant-floor calculators for controls technicians and PLC engineers: 4-20 mA analog scaling &amp; raw PLC counts (NAMUR NE43), 3-phase motor VFD RPM/slip/DC bus, and EtherNet/IP subnet checker." />
   <link rel="canonical" href="https://ursasystemsautomation.com/tools" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1018">
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="PLC &amp; Controls Field Calculators: 4–20 mA Scaling, VFD RPM &amp; Subnet | Ursa Systems" />
@@ -67,6 +69,10 @@
     .kicker { color: var(--accent); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
     .sub { color: var(--muted); max-width: 720px; font-size: 0.93rem; }
     .jump { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pwa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pwa > :not([hidden]) { margin-top: 14px; }
+    .pwa > [hidden] { display: none; }
+    .pill { padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: #86efac; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.35); }
 
     .calc { display: grid; gap: 14px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: 16px; align-items: start; }
     .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-width: 0; }
@@ -175,6 +181,10 @@
         <div class="kicker mono">Field Calculators &amp; Reference Hub</div>
         <h1>Industrial Controls Field Calculators</h1>
         <p class="sub">Instant answers at the panel: analog scaling, motor and VFD speed, and EtherNet/IP addressing. Everything runs in your browser; your inputs are saved only on this device and never sent anywhere.</p>
+        <div class="pwa">
+          <span role="status"><span class="pill mono" id="offlinePill" hidden>● Offline Ready</span></span>
+          <button type="button" class="btn btn-copy" id="installApp" hidden>Install App</button>
+        </div>
         <div class="jump">
           <a class="btn" href="#analog-420">4–20 mA Scaling</a>
           <a class="btn" href="#vfd-motor">VFD &amp; Motor RPM</a>
@@ -661,6 +671,38 @@
       all();
       /* browsers may put back old form values after load or on back/forward */
       window.addEventListener('pageshow', all);
+    })();
+  </script>
+
+  <script>
+    /* Offline support and install button */
+    (function () {
+      'use strict';
+      const installBtn = document.getElementById('installApp');
+      let promptEvent = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        promptEvent = e;
+        installBtn.hidden = false;
+      });
+      installBtn.addEventListener('click', () => {
+        if (!promptEvent) return;
+        promptEvent.prompt();
+        promptEvent = null; /* each prompt can be used only once */
+        installBtn.hidden = true;
+      });
+      window.addEventListener('appinstalled', () => { promptEvent = null; installBtn.hidden = true; });
+
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {});
+      /* claim "ready" only once both field pages are really saved on this device */
+      navigator.serviceWorker.ready
+        .then(() => Promise.all([
+          caches.match('/tools').then((hit) => hit || caches.match('/tools.html')),
+          caches.match('/call/')
+        ]))
+        .then((pages) => { document.getElementById('offlinePill').hidden = !pages.every(Boolean); })
+        .catch(() => {});
     })();
   </script>
 </body>

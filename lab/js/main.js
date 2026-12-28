@@ -143,6 +143,110 @@ $('trackSelect').addEventListener('change', (ev) => {
   if (picked) loadMission(picked.id);
 });
 
+// Shift telemetry: in memory only, restarted on every exercise load or reset (null in the Sandbox)
+let shift = null;
+
+const DOWNTIME_PER_MIN = 500;
+const DOWNTIME_PER_MIN_DATACENTER = 1200;
+const SAFETY_INPUTS = ['Safety_Relay_OK', 'Gate_Closed_OK', 'PullCord_OK'];
+
+function startShift() {
+  shift = currentMission.id === 'free'
+    ? null
+    : { missionStartTs: Date.now(), verifyAttempts: 0, safetyViolations: new Set(), score: null };
+}
+
+// Violations stay logged for the rest of the shift even if the unsafe condition is later cleared
+function trackSafety() {
+  if (!shift) return;
+  const log = shift.safetyViolations;
+  const { audit, vfdIgbtFried } = sim.elec;
+  if (vfdIgbtFried || audit.irTriedWhileConnected) log.add('IR test into a connected VFD (IGBT damage)');
+  if (!audit.stoppedDriveBeforeDisconnect) log.add('Motor disconnect switched while the drive was running');
+  if (sim.wiring.liveWorkViolation) log.add('Live work without LOTO');
+  if (SAFETY_INPUTS.some(tag => sim.plc.forces?.[tag] === true)) log.add('Safety input bypassed with a force');
+}
+
+// Counts the attempt and freezes the score on the first pass, so re-verifying cannot change it
+function recordVerify(res) {
+  if (!shift || shift.score) return;
+  shift.verifyAttempts += 1;
+  trackSafety();
+  if (/^(SAFETY VIOLATION|UNSAFE)/.test(res.hint)) shift.safetyViolations.add('Unsafe condition found by Verify');
+  if (!res.passed) return;
+
+  const seconds = Math.max(0, Math.floor((Date.now() - shift.missionStartTs) / 1000));
+  const rate = getTrackForMission(currentMission.id) === 'datacenter' ? DOWNTIME_PER_MIN_DATACENTER : DOWNTIME_PER_MIN;
+  shift.score = {
+    time: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`,
+    rate: `$${rate.toLocaleString('en-US')}/min`,
+    cost: `$${Math.round((seconds / 60) * rate).toLocaleString('en-US')}`,
+    attempts: shift.verifyAttempts,
+    violations: [...shift.safetyViolations],
+  };
+}
+
+function buildScorecard(score) {
+  const el = (tag, css, text = '') => {
+    const node = document.createElement(tag);
+    node.style.cssText = css;
+    node.textContent = text;
+    return node;
+  };
+  const card = el('div', 'display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:8px;padding:8px 10px;border:1px solid var(--border-strong);border-radius:6px;background:var(--card);color:var(--text);');
+  card.setAttribute('role', 'group');
+  card.setAttribute('aria-label', 'Shift Scorecard');
+
+  const addStat = (label, value) => {
+    const stat = el('div', 'display:flex;flex-direction:column;gap:2px;');
+    stat.append(
+      el('span', 'font-size:0.66rem;color:var(--muted);', label),
+      el('strong', 'font-size:0.9rem;', value),
+    );
+    card.append(stat);
+  };
+  addStat('Shift Time', score.time);
+  addStat(`Illustrative downtime (${score.rate})`, score.cost);
+  addStat('Verify Attempts', String(score.attempts));
+
+  const clean = score.violations.length === 0;
+  const verdict = el(
+    'strong',
+    `color:var(${clean ? '--green' : '--amber'});`,
+    clean ? '✅ 0 SAFETY FAULTS' : '⚠️ SAFETY INCIDENT LOGGED — RETRY CLEAN',
+  );
+  if (!clean) verdict.title = score.violations.join('; ');
+  card.append(verdict);
+
+  const actions = el('div', 'display:flex;flex-wrap:wrap;gap:8px;');
+  const addButton = (text, className, onClick) => {
+    const btn = el('button', '', text);
+    btn.type = 'button';
+    btn.className = className;
+    btn.addEventListener('click', () => onClick(btn));
+    actions.append(btn);
+  };
+
+  const copyLabel = '📋 Copy Score & Challenge Coworker';
+  const safetyText = clean ? '0 safety faults' : 'safety incident logged';
+  const brag = `Fixed "${currentMission.title}" on UrsaLadder in ${score.time} · ${score.cost} illustrative downtime · ${safetyText}. Beat my time → https://ursasystemsautomation.com/lab/?ex=${currentMission.id}`;
+  let flashTimer = 0;
+  addButton(copyLabel, 'btn btn-sm', async (btn) => {
+    if (!await copyText(brag, 'Copy your UrsaLadder score:')) return;
+    btn.textContent = '✓ Copied!';
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => { btn.textContent = copyLabel; }, 2200);
+  });
+  if (nextMission()) {
+    addButton('Next Lab →', 'btn btn-sm btn-verify', () => {
+      const next = nextMission();
+      if (next) loadMission(next.id);
+    });
+  }
+  card.append(actions);
+  return card;
+}
+
 function loadMission(id, { fresh = false } = {}) {
   const m = MISSIONS.find(x => x.id === id) || MISSIONS[0];
   currentMission = m;
@@ -152,6 +256,7 @@ function loadMission(id, { fresh = false } = {}) {
   }
   sim.mission.activeId = m.id;
   m.setup(sim);
+  startShift();
   if (fresh) {
     delete savedRungs[m.id];
     persist();
@@ -186,6 +291,7 @@ function showFeedback(text, tone = '') {
 
 function verifyMission() {
   const res = currentMission.grade(sim);
+  recordVerify(res);
   const fb = showFeedback(res.hint, res.passed ? 'pass' : (currentMission.id === 'free' ? '' : 'fail'));
   if (res.passed) {
     const link = document.createElement('a');
@@ -194,6 +300,7 @@ function verifyMission() {
     link.rel = 'noopener';
     link.textContent = 'Subscribe to @UrsaSys on YouTube for weekly plant-floor troubleshooting Shorts →';
     fb.append(' · ', link);
+    if (shift?.score) fb.append(buildScorecard(shift.score));
     sim.mission.completed[currentMission.id] = true;
     persist();
   }
@@ -337,6 +444,7 @@ function loop(now) {
     lastInfo = stepSimulation(sim, 10);
     accumMs -= 10;
   }
+  trackSafety();
 
   if (lastInfo) {
     updateTopStatus(lastInfo);

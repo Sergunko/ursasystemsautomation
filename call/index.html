@@ -7,6 +7,7 @@
   <meta name="description" content="Free 60-second troubleshooting puzzles for maintenance and controls techs. Take the radio call, pick your test points, avoid the hazard, call the fault. No login." />
   <link rel="canonical" href="https://ursasystemsautomation.com/call/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <meta name="theme-color" content="#0b1018" />
 
   <meta property="og:type" content="website" />
@@ -26,7 +27,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     [hidden] { display: none !important; }
-    html { -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--stick, 62px); }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.45;
@@ -44,8 +45,9 @@
     .brand small { display: block; color: var(--amber); font-size: 0.68rem; font-weight: 600; }
     .solved { flex: none; padding: 5px 10px; border: 1px solid var(--border-strong); border-radius: 999px; font: 700 0.75rem var(--mono); }
     .solved.all { color: var(--green); border-color: var(--green); }
-    .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding-bottom: 8px; }
-    .tab { min-height: 48px; padding: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 0.75rem; font-weight: 600; line-height: 1.2; }
+    .tabs { display: flex; gap: 6px; margin: 0 -14px; padding: 10px 14px 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 1 0 auto; min-width: 92px; min-height: 48px; padding: 4px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 0.75rem; font-weight: 600; line-height: 1.2; white-space: nowrap; }
     .tab b { display: block; font: 700 0.7rem var(--mono); }
     .tab[aria-pressed="true"] { background: rgba(245, 158, 11, 0.14); border-color: var(--amber); color: var(--text); }
     .tab.done b { color: var(--green); }
@@ -55,7 +57,51 @@
     h2 { font-size: 0.95rem; margin-bottom: 8px; }
     h2 span { color: var(--amber); }
 
-    .symptom { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    /* The symptom card is two joined pieces so the live diagram can stay in view while you test. */
+    .symptom { background: var(--panel); border: 1px solid var(--border); border-bottom: 0; border-radius: 12px 12px 0 0; padding: 14px; }
+    .scene { position: sticky; top: 53px; z-index: 4; overflow: hidden; background: #0a0f17; border: 1px solid var(--border-strong); border-radius: 0 0 12px 12px; box-shadow: 0 12px 18px -8px rgba(0, 0, 0, 0.75); }
+    @media (max-height: 520px) { .scene { position: static; } }
+    .scene svg { display: block; width: 100%; height: auto;
+      background: linear-gradient(rgba(96, 165, 250, 0.05) 1px, transparent 1px) 0 0 / 100% 15px, linear-gradient(90deg, rgba(96, 165, 250, 0.05) 1px, transparent 1px) 0 0 / 15px 100%; }
+    .readout { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; padding: 4px 12px; background: var(--panel); border-top: 1px solid var(--border); font: 600 0.76rem/1.25 var(--mono); }
+    .burn { height: 3px; background: var(--amber); transform-origin: left; transition: transform 0.5s linear; }
+    .burn.over { background: var(--border-strong); }
+    .scene.good { animation: good 0.6s; }
+    .scene.zap { animation: zap 0.5s; }
+    @keyframes good { 30% { border-color: var(--green); } }
+    @keyframes zap { 0%, 60% { border-color: var(--red); background: #5b1018; } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+
+    /* Diagram parts */
+    .scene text { fill: #9aa6b8; font: 600 10px var(--mono); text-anchor: middle; }
+    .scene .v { font-size: 12px; font-weight: 700; fill: var(--text); }
+    .scene .g { fill: #4ade80; } .scene .r { fill: #f87171; } .scene .a { fill: #fbbf24; }
+    .scene .box { fill: #1a2433; stroke: #4b5c75; stroke-width: 1.5; }
+    .scene .lcd { fill: #05080d; stroke: #334155; }
+    .scene .w { fill: none; stroke: #55657d; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .scene .gl { stroke: #22c55e; } .scene .rl { stroke: #ef4444; } .scene .al { stroke: #f59e0b; } .scene .bl { stroke: #60a5fa; }
+    .scene .flow { stroke-dasharray: 6 5; animation: flow 0.7s linear infinite; }
+    .scene .blink { animation: blink 1s steps(2, jump-none) infinite; }
+    .scene .part { transition: opacity 0.35s, transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+    .scene .off { opacity: 0; }
+    .scene .turn { transform-box: fill-box; transform-origin: center; }
+    .scene .turn.on { animation: spin 0.9s linear infinite; }
+    .scene .fast.on { animation-duration: 0.35s; }
+    .scene .lock.off { transform: translateY(-16px); }
+    .scene .leads { transform-box: fill-box; transform-origin: right center; }
+    .scene .leads.on { transform: scaleX(0.58); }
+    .scene .lever { transform-origin: 41px 66px; }
+    .scene .lever.on { transform: rotate(180deg); }
+    .scene .blade { transform-origin: 164px 74px; transform: rotate(-38deg); }
+    .scene .blade.on { transform: none; }
+    .scene .flag { transform-origin: 255px 52px; }
+    .scene .flag.on { transform: rotate(48deg); }
+    .scene .load.on { animation: carry 2.4s linear infinite; }
+    .scene .needle.on { transform: translateX(220.8px); }
+    .scene .heat { transform-box: fill-box; transform-origin: bottom; transition: transform 0.6s linear, fill 0.6s; }
+    @keyframes flow { to { stroke-dashoffset: -11; } }
+    @keyframes blink { 50% { opacity: 0.35; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes carry { from { transform: translateX(-34px); } to { transform: translateX(42px); } }
     .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .badge { display: inline-flex; align-items: center; gap: 7px; color: #fca5a5; font: 700 0.75rem var(--mono); }
     .badge i { width: 10px; height: 10px; border-radius: 50%; background: var(--red); animation: pulse 1.4s infinite; }
@@ -148,13 +194,13 @@
           </svg>
           <span>URSA SYSTEMS<small>60-Second Fault Call</small></span>
         </a>
-        <div class="solved" id="solved">Solved: 0/3</div>
+        <div class="solved" id="solved">Solved: 0/5</div>
       </div>
-      <nav class="tabs" id="tabs" aria-label="Fault calls"></nav>
     </div>
   </header>
 
   <main class="wrap">
+    <nav class="tabs" id="tabs" aria-label="Fault calls"></nav>
     <noscript><p style="margin-top:14px">Fault Calls need JavaScript turned on.</p></noscript>
 
     <section class="symptom">
@@ -166,6 +212,7 @@
       <p class="radio" id="radio"></p>
       <div class="strip" id="strip"></div>
     </section>
+    <div class="scene" id="schematic"></div>
 
     <section id="step1">
       <h2><span>Step 1:</span> Pick your next action or test point</h2>
@@ -197,6 +244,7 @@
       <button class="retry" id="retry" type="button">Retry this call</button>
       <div class="btns">
         <button class="btn primary" id="next" type="button">Next Fault Call →</button>
+        <button class="btn" id="share" type="button">📋 Copy Score &amp; Challenge Coworker</button>
         <button class="btn" id="send" type="button">Send Full Desktop Lab to My Computer</button>
         <a class="btn quiet" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Watch &amp; Subscribe on YouTube (@UrsaSys)</a>
       </div>
@@ -211,7 +259,7 @@
   (() => {
     'use strict';
     const KEY = 'ursaCalls_v1';
-    const ORDER = ['megger', 'vfd', 'estop'];
+    const ORDER = ['megger', 'vfd', 'estop', 'crah', 'loop'];
     const LAB = 'https://ursasystemsautomation.com/lab/?ex=';
     const READINGS_TO_UNLOCK = 2;
 
@@ -291,8 +339,104 @@
           { t: 'PLC CPU in Program mode', why: 'The safety relay watches its own hardwired channels. PLC mode does not turn off one relay input.' }
         ],
         takeaway: 'An E-stop string includes every NC device in the loop, such as pull-cords and gate switches, so one tripped cam or broken wire drops a channel even with every button pulled out. Repair the wire, reset the pull-cord and prove both channels drop and return together before you restart.'
+      },
+      crah: {
+        tab: 'Lying Fan', badge: 'COLD AISLE 85°F', lab: 'm13_crah_failover', proof: 'belt',
+        title: 'Cold aisle overheating, CRAH shows running',
+        radio: '“Data center cold aisle climbed from 68°F to 85°F and it’s still rising. HMI shows CRAH_1_Run_Cmd = 1, solid green. The screen says the fan is running.”',
+        strip: [['RUN CMD', '1', 'ok'], ['COLD AISLE', '85°F', 'bad'], ['AIRFLOW', '?', 'warn'], ['CRAH_2', 'STANDBY', 'warn']],
+        checks: [
+          { id: 'run', label: 'Check VFD run bit', read: 'CRAH_1_Run_Cmd = 1, 60 Hz commanded — motor running.' },
+          { id: 'dp', label: 'Check ΔP differential pressure switch across the fan', read: '0.00 inWC — CRAH_1_Airflow_OK = 0!', tel: { 2: ['NONE', 'bad'] } },
+          { id: 'belt', label: 'Inspect belt/sheave through the guard window', read: 'SNAPPED fan belt — motor spins freely, fan wheel dead still.' },
+          { id: 'force', label: 'Force CRAH_1 speed to 100%',
+            hazard: () => ({ head: '⚠️ ROOKIE MISTAKE!', text: 'The belt is snapped, so a faster motor moves zero air. Servers are still cooking!' }) },
+          { id: 'standby', label: 'Verify CRAH_2 standby failover interlock', read: 'Ready — starts automatically once Airflow_OK = 0 OR Fault.', tel: { 3: ['READY', 'ok'] } }
+        ],
+        dx: [
+          { t: 'Snapped fan belt (Run_Cmd lied; ΔP switch proves zero airflow → trigger N+1 standby)', ok: true },
+          { t: 'CRAH_1 VFD tripped on a fault', why: 'A tripped drive would drop its output and stop the motor. This motor is running at 60 Hz.' },
+          { t: 'Bad cold aisle temperature sensor', why: 'A bad sensor would not take fan differential pressure to zero. Check what the ΔP switch says about airflow.' },
+          { t: 'Clogged air filters', why: 'Clogged filters cut airflow, but the fan wheel would still turn. Look at the drive train through the guard window.' }
+        ],
+        takeaway: 'A run command only proves the PLC asked for the fan, and a spinning motor only proves the motor turns. Prove airflow with a ΔP switch and use that signal to start the N+1 standby unit. Lock out CRAH_1 before you open the guard to replace the belt.'
+      },
+      loop: {
+        tab: '4–20 mA Loop', badge: 'AI_UNDERRANGE', lab: 'm7_analog420', proof: 'jbox',
+        title: 'Tank level reads 0%, operator wants to fill',
+        radio: '“Process tank HMI is flashing 0% / AI_Underrange. The operator says the tank is empty and wants you to open the fill valve.”',
+        strip: [['HMI LEVEL', '0%', 'bad'], ['INPUT', 'FAULT', 'bad'], ['LOOP', '? mA', 'warn'], ['FILL VALVE', 'CLOSED', 'ok']],
+        checks: [
+          { id: 'fill', label: 'Open the fill valve immediately',
+            hazard: () => ({ head: '💥 HAZARD / EXPENSIVE MISTAKE!', text: 'The tank was 78% full. You just flooded the floor!' }) },
+          { id: 'clamp', label: 'Measure a single conductor with an mA process clamp', read: '0.00 mA — below the 3.6 mA live-zero fault threshold.', tel: { 2: ['0.00 mA', 'bad'] } },
+          { id: 'psu', label: 'Check the 24 VDC loop power supply', read: '24.1 VDC, healthy at the power supply.' },
+          { id: 'fuse', label: 'Check the inline 250 mA loop fuse', read: 'Blown open — 0V past the fuse.' },
+          { id: 'jbox', label: 'Inspect the field junction box', read: 'Pinched cable shorted to ground blew the loop fuse.' }
+        ],
+        dx: [
+          { t: 'Dead/open 4–20 mA loop (blown fuse from field short — 0 mA means loop fault, not empty tank)', ok: true },
+          { t: 'Tank is actually empty', why: 'An empty tank on a healthy loop reads 4 mA, not 0 mA. That live zero is how you tell empty from broken.' },
+          { t: 'Failed 24 VDC loop power supply', why: 'Check the supply terminals. If the 24 V is healthy there, the loop is open somewhere past it.' },
+          { t: 'Wrong level scaling in the PLC', why: 'Bad scaling gives a wrong level number. It does not take the loop current below 3.6 mA.' }
+        ],
+        takeaway: 'On a 4–20 mA loop, 4 mA means empty and 0 mA means the loop is dead. Never fill a tank on an underrange signal; verify the level another way first. Repair the pinched cable before you replace the fuse, or the new one will blow too.'
       }
     };
+
+    /* Live schematic: findings stay "?" until the matching check reveals them. */
+    function renderSchematic(id, done, tripped) {
+      const has = k => done.has(k), hit = k => tripped.has(k);
+      const txt = (x, y, s, c = '') => `<text x="${x}" y="${y}" class="${c}">${s}</text>`;
+      const wire = (d, c = '') => `<path class="w ${c}" d="${d}"/>`;
+      const box = (x, w, name, val, c = '') => `<rect class="box" x="${x}" y="22" width="${w}" height="40" rx="4"/>` + txt(x + w / 2, 38, name) + txt(x + w / 2, 54, val, 'v ' + c);
+      const led = (x, y, c) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`;
+      const wheel = (x, spin = '') => `<circle class="box" cx="${x}" cy="42" r="19"/><g class="turn ${spin}"><circle cx="${x}" cy="42" r="13" fill="none"/>${wire(`M${x - 12} 42H${x + 12}M${x} 30V54`)}</g>`;
+      const art = {
+        megger: () => {
+          const safe = has('loto'), up = has('lift');
+          return wire('M76 42H116', safe ? '' : 'rl flow') +
+            box(6, 70, '480V DISC', safe ? 'LOCKED' : 'LIVE', safe ? 'g' : 'r') +
+            (safe ? wire('M36 10V7a5 5 0 0 1 10 0V10', 'al') + '<rect x="33" y="9" width="16" height="11" rx="2" fill="#f59e0b"/>' : '') +
+            box(116, 70, 'VFD', hit('zap') ? 'DAMAGED' : has('keypad') ? 'F13 GND' : safe ? '0 V' : 'FAULT', safe && !hit('zap') && !has('keypad') ? 'g' : 'r') +
+            [32, 42, 52].map(y => wire(up ? `M186 ${y}h8M242 ${y - 8}L282 ${y}` : `M186 ${y}H282`, up ? 'gl' : 'al')).join('') +
+            txt(222, 76, up ? 'LEADS LIFTED' : 'T1/T2/T3 LANDED', up ? 'g' : 'a') + wheel(300) +
+            txt(300, 16, has('ir') ? '0.4 MΩ' : 'MOTOR', has('ir') ? 'v r' : '');
+        },
+        vfd: () => wire('M84 42H140', 'gl flow') + wire('M212 42H281') +
+          box(6, 78, 'VFD RUN', hit('crank') ? '75 Hz' : '60 Hz', hit('crank') ? 'a' : 'g') +
+          (has('amps') ? txt(45, 78, '0.0 A', 'v r') : '') + (has('volts') ? txt(112, 34, '480 V', 'g') : '') +
+          (has('disc')
+            ? '<rect class="box" x="140" y="14" width="72" height="48" rx="4"/>' + wire('M144 42H158M194 42H208') + wire('M158 42L188 22', 'rl') + txt(176, 78, 'DISC OPEN', 'v r')
+            : box(140, 72, 'DISC', '?', 'a')) +
+          wheel(300) + txt(300, 14, 'MOTOR') + txt(300, 78, has('belt') ? 'BELT OK' : '0 RPM', has('belt') ? 'g' : 'r'),
+        estop: () => {
+          const seen = has('leds'), dead = seen || has('loop') || has('walk'), dim = '#334155';
+          return wire('M104 32H334', seen ? 'gl' : '') + wire(has('walk') ? 'M104 54H188M272 54H334' : 'M104 54H334', dead ? 'rl' : '') +
+            '<rect class="box" x="6" y="8" width="98" height="60" rx="4"/>' +
+            txt(28, 24, 'PWR') + led(28, 34, seen ? '#22c55e' : dim) + txt(28, 52, 'K1/K2') + led(28, 60, dim) +
+            txt(74, 36, 'CH1') + led(94, 32, seen ? '#22c55e' : dim) + txt(74, 58, 'CH2') + led(94, 54, seen ? '#ef4444' : dim) +
+            box(124, 52, 'E-STOPS', 'OUT', 'g') + box(196, 68, 'PULL-CORD', has('walk') ? 'TRIPPED' : '?', has('walk') ? 'r' : 'a') +
+            box(284, 42, 'GATE', has('walk') ? 'OK' : '?', has('walk') ? 'g' : 'a') +
+            (has('walk') ? wire('M183 49l8 10M191 49l-8 10', 'rl') : '') +
+            (has('loop') ? txt(74, 80, 'CH2 = 0 VDC', 'r') : '') + (hit('jump') ? txt(230, 78, 'NEVER JUMPER SAFETY', 'r blink') : '');
+        },
+        crah: () => wheel(34, 'on' + (hit('force') ? ' fast' : '')) + wheel(136) + txt(34, 14, 'MOTOR') + txt(136, 14, 'FAN') +
+          (has('belt') ? wire('M34 23Q58 24 68 38M34 61Q56 62 62 72M136 23Q114 26 106 40', 'rl') + txt(85, 80, 'BELT SNAPPED', 'r') : wire('M34 23H136M34 61H136') + txt(85, 46, 'BELT ?', 'a')) +
+          (has('run') || hit('force') ? txt(85, 14, hit('force') ? '100%' : '60 Hz', hit('force') ? 'a' : 'g') : '') +
+          box(176, 84, 'ΔP inWC', has('dp') ? '0.00' : '?', has('dp') ? 'r' : 'a') +
+          txt(218, 78, has('standby') ? 'CRAH_2 READY' : 'CRAH_2 ?', has('standby') ? 'g' : 'a') +
+          txt(302, 14, '85°F', 'v r') + '<rect class="lcd" x="294" y="20" width="16" height="48" rx="3"/><rect class="blink" x="296" y="25" width="12" height="41" rx="2" fill="#ef4444"/>' + txt(302, 80, 'COLD AISLE'),
+        loop: () => wire('M64 42H84', has('psu') ? 'gl' : '') + wire('M134 42H154M208 42H222') +
+          box(6, 58, '24 VDC', has('psu') ? '24.1 V' : '?', has('psu') ? 'g' : 'a') + box(84, 50, 'FUSE', has('fuse') ? 'OPEN' : '?', has('fuse') ? 'r' : 'a') +
+          box(154, 54, 'J-BOX', has('jbox') ? 'SHORT' : '?', has('jbox') ? 'r' : 'a') + (has('jbox') ? wire('M181 62V70M173 70H189M177 74H185', 'rl') : '') +
+          '<rect class="lcd" x="228" y="32" width="100" height="12"/><rect x="228" y="32" width="18" height="12" fill="#ef4444"/><rect x="248" y="32" width="80" height="12" fill="#22c55e" opacity="0.45"/>' +
+          txt(230, 56, '0') + txt(248, 56, '4') + txt(322, 56, '20') +
+          (has('clamp') ? wire('M228 27V48', 'al blink') : '') + txt(278, 20, has('clamp') ? '0.00 mA' : '? mA', has('clamp') ? 'v r' : 'v a') +
+          txt(268, 78, hit('fill') ? 'TANK 78% · FLOODED!' : 'HMI 0% UNDERRANGE', 'r')
+      };
+      return `<svg viewBox="0 0 340 84" role="img" aria-label="Live schematic: ${CALLS[id].title}">${art[id]()}</svg>`;
+    }
 
     const $ = id => document.getElementById(id);
     const el = (tag, cls, text) => {
@@ -313,7 +457,7 @@
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ solved: [...solved] })); } catch (e) { /* private mode */ } };
 
     /* ---------- State ---------- */
-    let id, call, done, tripped, taps, faults, misses, startedAt, finished, dxOrder;
+    let id, call, done, tripped, taps, faults, misses, startedAt, finished, dxOrder, score;
 
     const elapsed = () => Math.floor((Date.now() - startedAt) / 1000);
     function tick() {
@@ -378,11 +522,15 @@
         return b;
       }));
       renderHeader(); refreshChecks(); tick();
+      $('schematic').className = 'scene';
+      const tabs = $('tabs'), tab = tabs.children[ORDER.indexOf(id)];
+      tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;
     }
 
     const spent = c => done.has(c.id) || (tripped.has(c.id) && !c.retryable) || Boolean(c.moot && c.moot(done));
 
     function refreshChecks() {
+      $('schematic').innerHTML = renderSchematic(id, done, tripped);
       call.checks.forEach((c, i) => {
         const b = $('checks').children[i];
         const off = spent(c);
@@ -426,6 +574,10 @@
       $('empty').hidden = true;
       $('entries').prepend(entry);
       refreshChecks();
+      const scene = $('schematic');
+      scene.className = 'scene';
+      void scene.offsetWidth; // restart the flash animation
+      scene.classList.add(danger ? 'zap' : 'good');
       scrollTo(entry, 'nearest');
     }
 
@@ -470,6 +622,7 @@
       $('sTime').textContent = secs;
       $('sFaults').textContent = faults;
       $('takeaway').textContent = call.takeaway;
+      score = `Ursa Fault Call #${ORDER.indexOf(id) + 1} (${call.tab}): ${safe ? 'SAFE PASS' : 'SAFETY FAULT'} · ${taps} checks · ${secs}s · ${faults} safety faults. Beat my call → https://ursasystemsautomation.com/call/${id}`;
 
       const notes = [];
       if (!safe) notes.push('Right diagnosis, but it only counts as solved with zero safety faults.');
@@ -532,9 +685,15 @@
     $('next').addEventListener('click', () => go(nextId()));
     $('retry').addEventListener('click', () => go(id));
     $('send').addEventListener('click', sendLab);
+    $('share').addEventListener('click', async () => {
+      if (await copy(score)) toast('Score copied! Paste it to a coworker');
+      else toast(score, 12000);
+    });
 
     const asked = (new URLSearchParams(location.search).get('id') || '').toLowerCase();
     start(ORDER.includes(asked) ? asked : 'megger');
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
   })();
   </script>
 </body>

@@ -1,0 +1,12 @@
+{
+  "name": "Ursa Systems Automation — Field Tools & Fault Calls",
+  "short_name": "Ursa Controls",
+  "start_url": "/call/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1018",
+  "theme_color": "#0b1018",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" }
+  ]
+}

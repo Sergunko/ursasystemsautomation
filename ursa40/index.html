@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Ursa 40: Controls Engineering Fault Checklist | Ursa Systems Automation</title>
+  <meta name="description" content="40 classic controls faults for interviews and the plant floor: symptom, first 2 checks and a one-line answer for each, with 20 linked to free interactive labs." />
+  <meta name="theme-color" content="#0b1018" />
+  <link rel="canonical" href="https://ursasystemsautomation.com/ursa40/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="The Ursa 40: Controls Engineering Fault Checklist" />
+  <meta property="og:description" content="40 classic controls faults. Symptom, first 2 checks, interview one-liner. 20 are free interactive labs." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/ursa40/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    :root { --bg: #0b1018; --panel: #131b27; --line: #263244; --text: #e5e7eb; --muted: #9aa7b8; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    header { background: var(--panel); border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 10px; padding-bottom: 10px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+    nav { display: flex; flex-wrap: wrap; gap: 2px; }
+    nav a { padding: 8px 10px; border-radius: 6px; font-size: 0.88rem; color: var(--muted); }
+    nav a:hover { color: var(--text); background: var(--bg); }
+
+    h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; margin: 28px 0 8px; }
+    h1 span { color: var(--amber); }
+    .sub { color: var(--muted); max-width: 680px; }
+    .btn { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .btn:hover { border-color: var(--amber); }
+    .btn.go { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    .btn.go:hover { filter: brightness(1.1); }
+    .btn[aria-pressed="true"] { border-color: var(--green); color: var(--green); }
+
+    .progress { margin: 20px 0; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+    .progress strong { font-size: 1.3rem; }
+    .progress small { color: var(--muted); }
+    .track { height: 10px; margin: 10px 0 14px; border-radius: 5px; background: var(--bg); overflow: hidden; }
+    .track i { display: block; width: 0; height: 100%; background: var(--green); transition: width 0.3s; }
+
+    .search { width: 100%; min-height: 44px; margin-bottom: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font-size: 1rem; }
+    .search::placeholder { color: var(--muted); }
+    .pill { min-height: 38px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 19px; background: var(--panel); color: var(--muted); font-size: 0.84rem; cursor: pointer; }
+    .pill:hover { color: var(--text); }
+    .pill[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+    .live-only { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; font-size: 0.88rem; cursor: pointer; }
+    .live-only input { width: 18px; height: 18px; accent-color: var(--green); }
+    .count { margin: 12px 0 8px; color: var(--muted); font-size: 0.85rem; }
+
+    details { margin-bottom: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+    details[open] { border-color: var(--amber); }
+    summary { display: grid; grid-template-columns: 22px 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    .tick { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--line); border-radius: 50%; font-size: 0.75rem; font-weight: 800; color: transparent; }
+    .done .tick { background: var(--green); border-color: var(--green); color: #0b1018; }
+    .num { color: var(--amber); font: 700 0.85rem ui-monospace, Consolas, monospace; }
+    .name { font-weight: 600; }
+    .name small { display: block; color: var(--muted); font-weight: 400; font-size: 0.78rem; }
+    .badge { padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+    .badge.live { border-color: var(--green); color: var(--green); }
+    .body { padding: 4px 14px 16px; border-top: 1px solid var(--line); }
+    .body h3 { margin: 12px 0 2px; color: var(--amber); font-size: 0.78rem; }
+    .body h3.sym { color: var(--red); }
+    .body ol { padding-left: 20px; }
+    .body blockquote { padding-left: 12px; border-left: 3px solid var(--green); }
+    .body .bar { margin-top: 16px; }
+    .empty { padding: 28px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; color: var(--muted); }
+
+    footer { margin-top: 32px; padding: 20px 0 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.84rem; }
+    footer p + p { margin-top: 6px; }
+    footer a { color: var(--amber); }
+    @media (max-width: 520px) { summary { grid-template-columns: 22px 30px minmax(0, 1fr); } summary .badge { grid-column: 3; justify-self: start; } }
+    @media (prefers-reduced-motion: reduce) { .track i { transition: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34" />Ursa Systems Automation</a>
+      <nav aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/call/">Phone Calls</a>
+        <a href="/lab/">Workbench</a>
+        <a href="/arch/">DC Arch</a>
+        <a href="/tools">Tools</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>The <span>Ursa 40</span></h1>
+    <p class="sub">40 faults every controls engineer should be able to talk through. Open one for the symptom, the first 2 checks and a one-line interview answer, then fix the live ones yourself.</p>
+
+    <section class="progress" aria-label="Your progress">
+      <p><strong id="score">0 / 40 Mastered</strong> <small id="split"></small></p>
+      <div class="track" id="meter" role="progressbar" aria-label="Faults mastered" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><i id="fill"></i></div>
+      <div class="bar">
+        <a class="btn go" id="next" href="/lab/">Launch Next Unsolved Live Lab →</a>
+        <button class="btn" id="copy" type="button">Copy Progress</button>
+        <small id="status" role="status"></small>
+      </div>
+    </section>
+
+    <section aria-label="Faults">
+      <input class="search" id="q" type="search" placeholder="Search faults: encoder, ground, 0 RPM…" aria-label="Search faults" autocomplete="off" />
+      <div class="bar">
+        <div class="bar" id="pills" role="group" aria-label="Filter by track"></div>
+        <label class="live-only"><input id="live" type="checkbox" /> Live Interactive Only</label>
+      </div>
+      <p class="count" id="count" role="status"></p>
+      <div id="list"></div>
+      <p class="empty" id="empty" hidden>No faults match. <button class="btn" id="clear" type="button">Clear filters</button></p>
+      <noscript><p class="empty">The checklist needs JavaScript. You can still open the <a href="/lab/">Workbench</a>.</p></noscript>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Study aid only. Follow your site's LOTO and electrical safety procedures; energized work is for qualified people with the right PPE.</p>
+      <p>© 2026 Ursa Systems Automation · <a href="/LICENSE">License</a> · <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a></p>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    'use strict';
+    const TRACKS = { all: 'All 40', core: 'Core PLC & Safety', vfd: 'VFDs & Motors', sort: 'Warehouse & Sorters', dc: 'Data Center', net: 'Instrumentation & Net', proc: 'Discrete & Process' };
+
+    /* t track, n name, s symptom, c first 2 checks, i interview one-liner, lab/call/arch live ids.
+       Position sets the fault number, and ursa40_v1 saves that number: append or replace, never reorder. */
+    const FAULTS = [
+      { t: 'core', n: 'NC stop button trap and missing seal-in', lab: 'm1_sealin',
+        s: 'The conveyor will not start, or it runs only while Start is held.',
+        c: ['Watch the Stop input bit: a healthy NC button reads 1 when it is not pressed.', 'Look for a run-command contact in parallel with Start.'],
+        i: 'An NC stop wired to an input is examined with XIC, so a broken wire stops the machine; the seal-in holds it running.' },
+      { t: 'core', n: 'Dual-channel E-stop discrepancy', lab: 'm4_discrepancy', call: 'estop',
+        s: 'The safety relay will not reset even though every E-stop button is pulled out.',
+        c: ['Read the CH1 and CH2 LEDs on the safety relay.', 'Meter each channel through every device: buttons, pull-cords and gate switches.'],
+        i: 'Two channels must agree. I find and repair the open one, prove both drop together, and never jumper a safety circuit.' },
+      { t: 'core', n: 'New cell will not run at commissioning', lab: 'm0_commission',
+        s: 'A freshly installed cell is powered up, but sensors are dark and the drive is offline.',
+        c: ['Confirm 24 VDC at the field devices and the local disconnect position.', 'Check that every node has a unique IP, the right subnet and a link light.'],
+        i: 'I commission from the bottom up: power, wiring, I/O check, network, then logic and motion.' },
+      { t: 'core', n: 'Double coil: same output driven on two rungs',
+        s: 'A rung is clearly true, yet its output stays off or flickers.',
+        c: ['Cross-reference the output bit and count every instruction that writes to it.', 'Find which write runs last in the scan.'],
+        i: 'With duplicate OTEs the last one scanned wins, so I combine the conditions into a single rung.' },
+      { t: 'core', n: 'Sinking vs sourcing mismatch (PNP / NPN)',
+        s: 'The new sensor LED switches, but the PLC input never changes.',
+        c: ['Compare the sensor output type with the input card common wiring.', 'Meter the signal wire to 0 V and to +24 V in both sensor states.'],
+        i: 'A PNP sensor sources +24 V into a sinking input; an NPN sensor sinks current from a sourcing input. They must be paired.' },
+      { t: 'core', n: 'Welded relay or contactor contacts',
+        s: 'The load keeps running after the coil is de-energized.',
+        c: ['Verify the coil is really at 0 V.', 'Isolate, lock out, then check continuity across the contacts with the coil off.'],
+        i: 'Coil off with contacts closed means welded. I replace it and find the cause: inrush, a short or rapid cycling.' },
+      { t: 'core', n: 'Solenoid flyback surge (missing diode)',
+        s: 'Output points fail early, or inputs glitch whenever a DC valve turns off.',
+        c: ['Check for a suppression diode or surge suppressor across the coil.', 'Check diode polarity: cathode to the positive side.'],
+        i: 'A coil fights a sudden current stop with a voltage spike. A flyback diode clamps it, at the cost of slower valve drop-out.' },
+      { t: 'core', n: 'Safety light curtain muting fault',
+        s: 'The curtain trips on every good pallet, or a muting fault locks the cell out.',
+        c: ['Check alignment, cleanliness and signal of both muting sensors.', 'Compare sensor order and timing with the configured muting window.'],
+        i: 'Muting must need two independent signals in the right sequence and time, so a person cannot trigger it like a pallet does.' },
+
+      { t: 'vfd', n: 'Drive shows 60 Hz, motor at 0 RPM', lab: 'm3_vfd60hz', call: 'vfd',
+        s: 'The keypad shows RUN, 60 Hz and no faults, but the shaft is still.',
+        c: ['Read output current: 0 A means no current path to the motor.', 'Check the local motor disconnect and the output wiring.'],
+        i: '60 Hz at 0 A is an open circuit downstream. I stop the drive before closing the disconnect.' },
+      { t: 'vfd', n: 'Motor ground fault and insulation test', lab: 'm6_irtest', call: 'megger',
+        s: 'The drive trips on ground fault as soon as it starts.',
+        c: ['Lock out, wait for the DC bus to discharge and verify 0 V with live-dead-live.', 'Lift T1/T2/T3 from the drive, then test each winding to ground.'],
+        i: 'I never put an insulation tester on leads still landed on a drive, because the test voltage can destroy its output stage.' },
+      { t: 'vfd', n: 'Motor runs backwards or brake will not release', lab: 'm11_motor_wiring',
+        s: 'After a motor swap it turns the wrong way or strains against its brake.',
+        c: ['Check the brake coil supply: a fail-safe brake needs power to release.', 'Lock out and check T1/T2/T3 landing order.'],
+        i: 'Swapping any two motor leads reverses rotation, and a spring-set brake holds when power is lost.' },
+      { t: 'vfd', n: 'Overvoltage trip on deceleration (regen)',
+        s: 'The drive runs fine but trips on DC bus overvoltage while stopping a heavy load.',
+        c: ['Trend DC bus voltage during the decel ramp.', 'Check decel time and the brake resistor circuit.'],
+        i: 'An overhauling load turns the motor into a generator. Lengthen decel, or give the energy a brake resistor or regen path.' },
+      { t: 'vfd', n: 'Thermal overload vs instantaneous trip',
+        s: 'A motor starter keeps tripping and someone wants to turn the setting up.',
+        c: ['Note when it trips: at once on start, or after minutes under load.', 'Compare measured amps on all three phases with nameplate FLA.'],
+        i: 'Instant points to a short, ground fault or inrush setting; delayed points to overload, phase loss or heat.' },
+      { t: 'vfd', n: 'Motor single-phasing',
+        s: 'The motor hums, overheats or will not start; one phase reads near zero amps.',
+        c: ['Measure current on all three phases.', 'Check line voltage phase to phase, then fuses, contactor poles and terminations.'],
+        i: 'Losing one phase makes the other two carry the load, so windings overheat. I check for a blown fuse first, then why it blew.' },
+      { t: 'vfd', n: 'Long motor leads and reflected wave damage',
+        s: 'Motors on long cable runs keep failing at the first turns of the winding.',
+        c: ['Compare motor lead length with the drive manual limit.', 'Check for an inverter-duty motor and an output filter.'],
+        i: 'Fast PWM edges reflect at the motor and can approach twice bus voltage. Shorten leads, or add a dV/dt filter.' },
+
+      { t: 'sort', n: 'Parcels go straight past the diverter', lab: 'm_divert',
+        s: 'The photoeye sees parcels, but the pop-up diverter never raises.',
+        c: ['Watch the photoeye bit change as a parcel passes.', 'Follow the divert rung to the solenoid output, then to the valve.'],
+        i: 'I split it in half at the output: if the bit is on, it is wiring, valve or air; if off, it is logic or the sensor.' },
+      { t: 'sort', n: 'Photoeye jam not detected', lab: 'm5_jamtimer',
+        s: 'Product piles up at a blocked photoeye while the belt keeps pushing.',
+        c: ['Check that the blocked photoeye enables a jam timer.', 'Check that the timer done bit stops the conveyor.'],
+        i: 'An on-delay timer separates a passing parcel from a jam. The preset must exceed the longest normal block time.' },
+      { t: 'sort', n: 'Cart dumper will not raise', lab: 'm10_safety_dumper',
+        s: 'The operator presses Raise and nothing happens.',
+        c: ['Check pull-cord latch, gate switch and safety relay state.', 'Check each permissive: safety OK, gate closed, cart in place, button.'],
+        i: 'I list the permissives and find the missing one. I fix the condition and do not bypass the interlock.' },
+      { t: 'sort', n: 'Sorter no-read, multi-read and fail-to-divert', lab: 'm12_sorter_quest',
+        s: 'Too many parcels end up in the problem-solve lane.',
+        c: ['Sort the event log by reason code.', 'Match each code to its area: scanner lens, parcel gap or lane diverter.'],
+        i: 'Recirculation is a symptom. I sort by reason code, then fix the largest cause first.' },
+      { t: 'sort', n: 'Photoeye chatter and double counts',
+        s: 'One parcel counts as two or three, or the count changes with nothing there.',
+        c: ['Clean and align the eye and reflector, then check signal margin.', 'Trend the input for flicker from shiny wrap, gaps or vibration.'],
+        i: 'I fix optics and mounting first, then add a short debounce that is still faster than the smallest real gap.' },
+      { t: 'sort', n: 'Quadrature encoder channel loss',
+        s: 'Position count jitters around one value or counts wrong while the belt moves.',
+        c: ['Check A and B at the input card while turning the shaft slowly.', 'Check encoder supply, shield, coupling and connector.'],
+        i: 'Direction comes from the 90-degree shift between A and B. Lose one channel and the count dithers instead of advancing.' },
+
+      { t: 'dc', n: 'CRAH says running, cold aisle overheats', lab: 'm13_crah_failover', call: 'crah',
+        s: 'The run command is on, but temperature climbs and the standby unit is idle.',
+        c: ['Check fan differential pressure for proof of airflow.', 'Check that lost airflow or a fault starts the standby unit.'],
+        i: 'A run command is not proof of airflow. Failover must trigger on fault or on lost airflow.' },
+      { t: 'dc', n: 'Cooling tower basin and fan short-cycling', lab: 'm14_cooling_tower',
+        s: 'The make-up valve and tower fan switch on and off every few seconds.',
+        c: ['Check that the low and high basin switches work independently.', 'Check for separate fan start and stop temperatures.'],
+        i: 'One setpoint makes equipment chatter. Hysteresis uses separate on and off points with a seal-in between them.' },
+      { t: 'dc', n: '2N power path with a hidden single point of failure', arch: 'power_2n',
+        s: 'A dual-corded rack goes dark when only one side loses power.',
+        c: ['Trace A and B from the source to each power cord.', 'Look for a shared bus, a cross-tie or both cords on one side.'],
+        i: '2N means two complete independent paths, each sized for the full load, with nothing shared between them.' },
+      { t: 'dc', n: 'Chilled water loop loses the hall during a transfer', arch: 'cooling_loop',
+        s: 'Hall temperature spikes after a power transfer while the chiller restarts.',
+        c: ['Compare chiller restart time with thermal storage ride-through.', 'Check that pumps and CRAH fans stay powered through the gap.'],
+        i: 'Servers ride through on UPS but chillers must restart, so thermal storage and powered pumps cover the gap.' },
+      { t: 'dc', n: 'BMS / EPMS network single-homed or exposed', arch: 'bms_epms_net',
+        s: 'One switch failure blinds the operators, or office PCs can reach controllers.',
+        c: ['Check that critical devices connect to both OT switches.', 'Check that the OT firewall is the only path to enterprise IT.'],
+        i: 'I want no single switch to take out visibility, and one controlled path between OT and IT.' },
+      { t: 'dc', n: 'ATS closed-transition transfer failure',
+        s: 'The generator is running, but the switch will not retransfer to utility.',
+        c: ['Read the ATS controller for a failed-to-synchronize alarm.', 'Compare voltage, frequency and phase angle of both sources.'],
+        i: 'Closed transition briefly parallels two live sources, so it is blocked until they match in voltage, frequency and phase.' },
+      { t: 'dc', n: 'UPS transfers to static bypass',
+        s: 'The UPS alarms "on bypass": the load is up but has no battery protection.',
+        c: ['Read the event log for overload, inverter fault or overtemperature.', 'Check load percent and that the bypass source is in tolerance.'],
+        i: 'On bypass the load is on raw utility. I find the cause before going back to inverter and warn operations about the risk.' },
+      { t: 'dc', n: 'Chiller trips on low evaporator flow',
+        s: 'The chiller starts, then locks out on loss of flow.',
+        c: ['Confirm pump running, valve positions and strainer differential pressure.', 'Compare the flow switch with measured evaporator pressure drop.'],
+        i: 'The flow proof keeps the evaporator from freezing. I prove real flow before I blame the switch, and I never jumper it.' },
+
+      { t: 'net', n: 'Laptop cannot go online with the PLC', lab: 'm2_network',
+        s: 'The link is dead or ping times out when you plug in.',
+        c: ['Check the cable and link light.', 'Check that the laptop has a unique IP in the PLC subnet, then ping.'],
+        i: 'I work up the layers: cable, link light, IP and mask, ping, and only then the programming software.' },
+      { t: 'net', n: '4–20 mA loop reads 0 mA', lab: 'm7_analog420', call: 'loop',
+        s: 'The HMI shows an underrange alarm and an empty tank that may be full.',
+        c: ['Clamp or meter the loop current: 0 mA is broken, 4 mA is empty.', 'Check loop supply, fuse and field junction box.'],
+        i: 'Live zero separates a zero reading from a dead loop. I verify the level another way before anyone fills the tank.' },
+      { t: 'net', n: 'Duplicate IP address on the OT VLAN',
+        s: 'A device drops on and off the network, often after new equipment was added.',
+        c: ['Clear the ARP entry and see whether the MAC address for that IP changes.', 'Trace the unexpected MAC to a port in the switch table.'],
+        i: 'Two MACs answering for one IP is a conflict. I trace the intruder by switch port, readdress it and update the IP list.' },
+      { t: 'net', n: 'Ground loop from a shield grounded at both ends',
+        s: 'An analog value drifts or hums when nearby motors run.',
+        c: ['Check whether the shield is landed on ground at both ends.', 'With the loop safe to disturb, lift one end and compare the noise.'],
+        i: 'For low-frequency analog, ground the shield at one end so it drains noise without carrying ground current.' },
+      { t: 'net', n: 'BACnet MS/TP or Modbus RTU baud and parity mismatch',
+        s: 'One new serial device is silent, or the whole trunk throws errors.',
+        c: ['Match baud, parity, stop bits and a unique address on every device.', 'Check A/B polarity and termination at the two trunk ends only.'],
+        i: 'Serial trunks need identical settings and unique addresses. I add devices one at a time to find the bad one.' },
+      { t: 'net', n: 'Floating analog ground reference',
+        s: 'A 0–10 V input wanders or reads an offset although the sensor is good.',
+        c: ['Measure the signal at the card, from input to its own common.', 'Measure between sensor common and card common: it should be near 0 V.'],
+        i: 'Voltage needs a shared reference. I tie the commons per the manual, or use a differential input or an isolator.' },
+
+      { t: 'proc', n: 'Tank overflow or pump short-cycling', lab: 'm8_pumptank',
+        s: 'The pump never starts at high level, or it starts and stops constantly.',
+        c: ['Check high and low level switch states against the real level.', 'Check that the pump seals in at high and drops out at low.'],
+        i: 'For pump-down I start at high, seal in, stop at low, and give the high-high alarm its own signal.' },
+      { t: 'proc', n: 'Alarm beacon stays solid or dark', lab: 'm9_flasher',
+        s: 'The stacklight should flash at 1 Hz but does not.',
+        c: ['Watch both timer accumulators to see whether each one resets the other.', 'Check that the lamp output follows a timer bit and not the alarm bit.'],
+        i: 'Two timers that reset each other make a free-running flasher: 500 ms on plus 500 ms off is 1 Hz.' },
+      { t: 'proc', n: 'Vision reject pulse too short to eject', lab: 'm15_mfg_reject',
+        s: 'The camera flags bad parts, but the reject cylinder barely twitches.',
+        c: ['Compare the reject bit duration with the valve and cylinder response time.', 'Check for an off-delay timer or a latch holding the output.'],
+        i: 'A 10 ms bit cannot move air. I stretch it with an off-delay long enough for a full cylinder stroke.' },
+      { t: 'proc', n: 'PID integral windup',
+        s: 'After a long saturation or a manual stop, the loop overshoots badly.',
+        c: ['Trend setpoint, process value and output: look for output pinned at a limit.', 'Check output limits, anti-windup and bumpless transfer settings.'],
+        i: 'The integral keeps adding error while the output is saturated. Anti-windup clamps it so recovery starts on time.' },
+      { t: 'proc', n: 'Control valve stiction and loop hunting',
+        s: 'The process swings in a steady cycle and retuning does not cure it.',
+        c: ['Put the loop in manual: if the cycle stops, it comes from the loop.', 'Step the output 1% at a time and watch for a stick, then a jump.'],
+        i: 'I prove the valve before I touch the tuning. A sticking valve hunts whatever the gains are.' }
+    ].map((f, i) => ({ ...f, id: i + 1, num: '#' + String(i + 1).padStart(2, '0'), live: !!(f.lab || f.arch) }));
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } };
+    const write = (key, data) => { try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) { /* private mode */ } };
+    const list = (v) => (Array.isArray(v) ? v : []);
+
+    /* ---------- Progress: labs, calls and arch own their stores; this page owns ursa40_v1 ---------- */
+    let reviewed, lab, arch, calls;
+    function sync() {
+      lab = read('ursaLadder_v1').completed || {};
+      arch = read('ursaArch_v1').completed || {};
+      calls = list(read('ursaCalls_v1').solved);
+      reviewed = new Set(list(read('ursa40_v1').reviewed));
+    }
+    const labDone = (f) => !!(f.lab ? lab[f.lab] : arch[f.arch]);
+    const callDone = (f) => !!f.call && calls.includes(f.call);
+    const mastered = (f) => (f.live ? labDone(f) || callDone(f) : reviewed.has(f.id));
+
+    /* ---------- Render once, then only update state, so open rows stay open ---------- */
+    const row = (f) => `
+      <details data-id="${f.id}">
+        <summary>
+          <span class="tick" aria-hidden="true">✓</span><span class="num">${f.num}</span>
+          <span class="name">${esc(f.n)}<small>${esc(TRACKS[f.t])}<span class="state"></span></small></span>
+          <span class="badge ${f.live ? 'live' : ''}">${f.live ? 'LIVE' : 'Study Guide'}</span>
+        </summary>
+        <div class="body">
+          <h3 class="sym">Symptom</h3><p>${esc(f.s)}</p>
+          <h3>First 2 checks</h3><ol>${f.c.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
+          <h3>Interview one-liner</h3><blockquote>${esc(f.i)}</blockquote>
+          <div class="bar">
+            ${f.call ? `<a class="btn" data-link="call" href="/call/${f.call}/">60s Call</a>` : ''}
+            ${f.lab ? `<a class="btn go" data-link="lab" href="/lab/?ex=${f.lab}">Full Lab</a>` : ''}
+            ${f.arch ? `<a class="btn go" data-link="lab" data-arch="${f.arch}" href="/arch/">DC Arch</a>` : ''}
+            ${f.live ? '' : `<span class="badge">Study Guide</span><button class="btn" type="button" data-review="${f.id}">Mark Reviewed</button>`}
+          </div>
+        </div>
+      </details>`;
+    $('list').innerHTML = FAULTS.map(row).join('');
+    const rows = [...$('list').children];
+    const text = FAULTS.map((f) => [f.num, f.n, f.s, ...f.c, f.i, TRACKS[f.t]].join(' ').toLowerCase());
+
+    function refresh() {
+      sync();
+      FAULTS.forEach((f, i) => {
+        const done = mastered(f);
+        rows[i].classList.toggle('done', done);
+        rows[i].querySelector('.state').textContent = done ? (f.live ? ' · solved' : ' · reviewed') : '';
+        rows[i].querySelectorAll('[data-link]').forEach((a) => {
+          const isCall = a.dataset.link === 'call';
+          const label = isCall ? '60s Call' : f.arch ? 'DC Arch' : 'Full Lab';
+          a.textContent = label + ((isCall ? callDone(f) : labDone(f)) ? ' ✓' : ' →');
+        });
+        const btn = rows[i].querySelector('[data-review]');
+        if (btn) { btn.setAttribute('aria-pressed', done); btn.textContent = done ? '✓ Reviewed' : 'Mark Reviewed'; }
+      });
+      const done = FAULTS.filter(mastered), live = done.filter((f) => f.live).length;
+      $('score').textContent = `${done.length} / ${FAULTS.length} Mastered`;
+      $('split').textContent = `${live} live solved, ${done.length - live} reviewed`;
+      $('meter').setAttribute('aria-valuenow', done.length);
+      $('fill').style.width = (done.length / FAULTS.length) * 100 + '%';
+
+      const next = FAULTS.find((f) => f.live && !labDone(f));
+      $('next').textContent = next ? 'Launch Next Unsolved Live Lab →' : 'All live labs solved. Open Workbench →';
+      $('next').href = !next ? '/lab/' : next.lab ? '/lab/?ex=' + next.lab : '/arch/';
+      $('next').title = next ? `${next.num} ${next.n}` : '';
+      if (next && next.arch) $('next').dataset.arch = next.arch; else delete $('next').dataset.arch;
+    }
+
+    /* ---------- Search and filters ---------- */
+    let track = 'all';
+    $('pills').innerHTML = Object.entries(TRACKS).map(([k, v]) => `<button class="pill" type="button" data-track="${k}">${esc(v)}</button>`).join('');
+    function filter() {
+      const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      FAULTS.forEach((f, i) => {
+        const hit = (track === 'all' || f.t === track) && (!$('live').checked || f.live) && words.every((w) => text[i].includes(w));
+        rows[i].hidden = !hit;
+        shown += hit;
+      });
+      document.querySelectorAll('[data-track]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.track === track));
+      $('count').textContent = `Showing ${shown} of ${FAULTS.length}`;
+      $('empty').hidden = shown > 0;
+    }
+    $('q').addEventListener('input', filter);
+    $('live').addEventListener('change', filter);
+    $('pills').addEventListener('click', (e) => { const b = e.target.closest('[data-track]'); if (b) { track = b.dataset.track; filter(); } });
+    $('clear').addEventListener('click', () => { track = 'all'; $('q').value = ''; $('live').checked = false; filter(); $('q').focus(); });
+
+    /* ---------- Actions ---------- */
+    $('list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-review]');
+      if (!b) return;
+      sync();
+      const id = Number(b.dataset.review);
+      if (!reviewed.delete(id)) reviewed.add(id);
+      write('ursa40_v1', { reviewed: [...reviewed] });
+      refresh();
+    });
+    /* /arch/ has no deep links: it opens its saved "current" scenario, so set that and keep the rest */
+    const openArch = (e) => {
+      const a = e.target.closest('[data-arch]');
+      if (a) write('ursaArch_v1', { ...read('ursaArch_v1'), current: a.dataset.arch });
+    };
+    document.addEventListener('click', openArch);
+    document.addEventListener('auxclick', (e) => { if (e.button === 1) openArch(e); });
+
+    $('copy').addEventListener('click', async () => {
+      const done = FAULTS.filter(mastered).length, cells = Math.round(done / 4);
+      const msg = `The Ursa 40: ${done} / ${FAULTS.length} controls faults mastered\n${'🟩'.repeat(cells)}${'⬛'.repeat(10 - cells)}\nhttps://ursasystemsautomation.com/ursa40/`;
+      try {
+        await navigator.clipboard.writeText(msg);
+        $('status').textContent = 'Copied!';
+        setTimeout(() => { $('status').textContent = ''; }, 2500);
+      } catch (e) { window.prompt('Copy your progress:', msg); }
+    });
+
+    refresh();
+    filter();
+    /* pick up solves from another tab or the back button */
+    window.addEventListener('storage', refresh);
+    window.addEventListener('pageshow', refresh);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  })();
+  </script>
+</body>
+</html>
