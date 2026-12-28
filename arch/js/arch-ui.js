@@ -58,7 +58,16 @@ function openState(id) {
 
 /* ---------------- app state ---------------- */
 
-let state = openState(SCENARIOS.some((s) => s.id === store.current) ? store.current : SCENARIOS[0].id);
+// A ?id= deep link wins, then the last scenario used, then the first one.
+const askedId = new URLSearchParams(location.search).get('id');
+let state = openState([askedId, store.current].find((id) => SCENARIOS.some((s) => s.id === id)) || SCENARIOS[0].id);
+
+function syncUrl() {
+  const url = new URL(location.href);
+  url.searchParams.set('id', state.scenarioId);
+  try { history.replaceState(null, '', url); } catch { /* sandboxed frame: the lab still works */ }
+}
+
 let faultId = 'normal';
 let mode = 'inspect';
 let chosenPart = null; // null = recommended part for the tapped slot
@@ -364,6 +373,7 @@ $('scenarios').addEventListener('click', (ev) => {
   if (!id || id === state.scenarioId) return;
   save();
   state = openState(id);
+  syncUrl();
   faultId = 'normal';
   chosenPart = null;
   wireFrom = null;

@@ -3,47 +3,91 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Data Center Architecture &amp; Redundancy Simulator (2N Power, CRAH &amp; BMS/EPMS) | Ursa Systems</title>
-  <meta name="description" content="Free interactive data center architecture designer: build 2N power, a chilled-water plant with thermal ride-through, and BMS/EPMS OT networks, then break them with chaos faults." />
+  <title>Data Center Architecture Simulator: 2N Power, Cooling &amp; BMS</title>
+  <meta name="description" content="Free data center architecture simulator with 3 scenarios: design 2N power, chilled-water cooling and BMS/EPMS networks, then break them with chaos faults." />
   <link rel="canonical" href="https://ursasystemsautomation.com/arch/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="theme-color" content="#0f1115" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1018">
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Ursa Systems Automation" />
-  <meta property="og:title" content="Data Center Architecture &amp; Redundancy Simulator (2N Power, CRAH &amp; BMS/EPMS) | Ursa Systems" />
-  <meta property="og:description" content="Design 2N power, chilled-water cooling and BMS/EPMS networks, then stress them with chaos faults. Free in your browser." />
+  <meta property="og:title" content="Data Center Architecture Simulator: 2N Power, Cooling &amp; BMS" />
+  <meta property="og:description" content="Free data center architecture simulator with 3 scenarios: design 2N power, chilled-water cooling and BMS/EPMS networks, then break them with chaos faults." />
   <meta property="og:url" content="https://ursasystemsautomation.com/arch/" />
-  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 5 phone fault calls and 3 data center architecture scenarios" />
+
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Data Center Architecture &amp; Redundancy Simulator | Ursa Systems" />
-  <meta name="twitter:description" content="Design 2N power, chilled-water cooling and BMS/EPMS networks, then stress them with chaos faults. Free in your browser." />
-  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta name="twitter:title" content="Data Center Architecture Simulator: 2N Power, Cooling &amp; BMS" />
+  <meta name="twitter:description" content="Free data center architecture simulator with 3 scenarios: design 2N power, chilled-water cooling and BMS/EPMS networks, then break them with chaos faults." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 5 phone fault calls and 3 data center architecture scenarios" />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebApplication",
+        "@type": "Organization",
+        "@id": "https://ursasystemsautomation.com/#organization",
+        "name": "Ursa Systems Automation",
+        "url": "https://ursasystemsautomation.com/",
+        "logo": "https://ursasystemsautomation.com/assets/icon-512.png"
+      },
+      {
+        "@type": ["SoftwareApplication", "WebApplication"],
         "@id": "https://ursasystemsautomation.com/arch/#app",
-        "name": "UrsaArch Data Center Architecture Lab",
+        "name": "Data Center Architecture Lab",
         "url": "https://ursasystemsautomation.com/arch/",
-        "description": "Interactive data center architecture and redundancy designer with chaos fault simulation.",
-        "image": "https://ursasystemsautomation.com/assets/og-workbench.png",
+        "description": "Interactive data center architecture and redundancy designer with 3 scenarios: 2N power, chilled-water cooling and economizer, and BMS vs. EPMS OT network segmentation. Includes chaos fault simulation. Free for individual learners.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Any (Web Browser)",
-        "isAccessibleForFree": true
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "featureList": [
+          "3 data center architecture scenarios",
+          "Chaos fault simulator",
+          "Place equipment and connect or disconnect wires",
+          "\"Why?\" pop-ups on equipment"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free for individual personal learning and self-study. Corporate training, technical interviewing, or commercial use requires a paid license."
+        },
+        "publisher": { "@id": "https://ursasystemsautomation.com/#organization" }
       },
       {
         "@type": "LearningResource",
         "@id": "https://ursasystemsautomation.com/arch/#learning",
         "name": "Data Center Redundancy Design Exercises",
         "url": "https://ursasystemsautomation.com/arch/",
-        "description": "Three interactive scenarios covering 2N critical power, chilled-water plant ride-through, and BMS/EPMS OT network segmentation.",
+        "description": "Three interactive scenarios covering 2N critical power, chilled-water cooling with waterside economizer and thermal ride-through, and BMS vs. EPMS OT network segmentation.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
         "learningResourceType": "Interactive Simulation",
-        "educationalLevel": "Beginner to Professional",
-        "isAccessibleForFree": true
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "publisher": { "@id": "https://ursasystemsautomation.com/#organization" },
+        "hasPart": [
+          { "@type": "LearningResource", "position": 1, "name": "2N Dual-Bus Critical Power & Mechanical Cooling Architecture" },
+          { "@type": "LearningResource", "position": 2, "name": "Chilled-Water Plant, Waterside Economizer & Thermal Ride-Through" },
+          { "@type": "LearningResource", "position": 3, "name": "BMS vs. EPMS Control Architecture & OT Cyber Segmentation" }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/arch/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Data Center Architecture Lab", "item": "https://ursasystemsautomation.com/arch/" }
+        ]
       }
     ]
   }
@@ -87,12 +131,13 @@
       </div>
     </a>
     <nav class="top-actions" aria-label="Site">
-      <a class="btn btn-quiet" href="/lab/">PLC Workbench</a>
+      <a class="btn btn-quiet" href="/">Home</a>
+      <a class="btn btn-quiet" href="/lab/">Labs</a>
       <a class="btn btn-quiet" href="/call/">Phone Calls</a>
-      <a class="btn btn-quiet" href="/ursa40/">The Ursa 40</a>
-      <a class="btn btn-quiet" href="/tools">Field Tools</a>
-      <a class="btn btn-quiet" href="/">Main Site</a>
-      <a class="btn btn-quiet" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">@UrsaSys</a>
+      <a class="btn btn-quiet" href="/ursa40/">Ursa 40</a>
+      <a class="btn btn-quiet" href="/tools">Tools</a>
+      <a class="btn btn-quiet" href="/teams">Teams &amp; Hiring</a>
+      <a class="btn btn-quiet" href="/partners">Partners</a>
     </nav>
   </header>
 
@@ -148,5 +193,8 @@
   <noscript><p class="goal">This simulator needs JavaScript.</p></noscript>
 
   <script type="module" src="./js/arch-ui.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  </script>
 </body>
 </html>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PLC &amp; Controls Field Calculators: 4–20 mA Scaling, VFD RPM &amp; Subnet | Ursa Systems</title>
-  <meta name="description" content="Free instant plant-floor calculators for controls technicians and PLC engineers: 4-20 mA analog scaling &amp; raw PLC counts (NAMUR NE43), 3-phase motor VFD RPM/slip/DC bus, and EtherNet/IP subnet checker." />
+  <title>4–20 mA Scaling, VFD RPM &amp; Subnet Calculators for PLC Techs</title>
+  <meta name="description" content="Free 4–20 mA scaling calculator with PLC raw counts, VFD motor RPM, slip and DC bus calculator, EtherNet/IP subnet checker, and IEEE 43 insulation guide." />
   <link rel="canonical" href="https://ursasystemsautomation.com/tools" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -12,27 +12,84 @@
   <meta name="theme-color" content="#0b1018">
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="PLC &amp; Controls Field Calculators: 4–20 mA Scaling, VFD RPM &amp; Subnet | Ursa Systems" />
-  <meta property="og:description" content="Free instant plant-floor calculators: 4–20 mA scaling and PLC raw counts, VFD RPM/slip/DC bus, and an EtherNet/IP subnet checker." />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="4–20 mA Scaling, VFD RPM &amp; Subnet Calculators for PLC Techs" />
+  <meta property="og:description" content="Free 4–20 mA scaling calculator with PLC raw counts, VFD motor RPM, slip and DC bus calculator, EtherNet/IP subnet checker, and IEEE 43 insulation guide." />
   <meta property="og:url" content="https://ursasystemsautomation.com/tools" />
-  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 5 phone fault calls and 3 data center architecture scenarios" />
+
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="PLC &amp; Controls Field Calculators | Ursa Systems" />
-  <meta name="twitter:description" content="Free instant plant-floor calculators: 4–20 mA scaling and PLC raw counts, VFD RPM/slip/DC bus, and an EtherNet/IP subnet checker." />
-  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta name="twitter:title" content="4–20 mA Scaling, VFD RPM &amp; Subnet Calculators for PLC Techs" />
+  <meta name="twitter:description" content="Free 4–20 mA scaling calculator with PLC raw counts, VFD motor RPM, slip and DC bus calculator, EtherNet/IP subnet checker, and IEEE 43 insulation guide." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 5 phone fault calls and 3 data center architecture scenarios" />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Ursa Systems Industrial Controls Field Calculators",
-    "url": "https://ursasystemsautomation.com/tools",
-    "description": "4-20 mA analog scaling, 3-phase motor VFD RPM/slip/DC bus and EtherNet/IP IPv4 subnet calculators.",
-    "applicationCategory": "UtilitiesApplication",
-    "operatingSystem": "Any",
-    "browserRequirements": "Requires JavaScript",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "publisher": { "@type": "Organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" }
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://ursasystemsautomation.com/#organization",
+        "name": "Ursa Systems Automation",
+        "url": "https://ursasystemsautomation.com/",
+        "logo": "https://ursasystemsautomation.com/assets/icon-512.png"
+      },
+      {
+        "@type": ["SoftwareApplication", "WebApplication"],
+        "@id": "https://ursasystemsautomation.com/tools#app",
+        "name": "Industrial Controls Field Calculators",
+        "url": "https://ursasystemsautomation.com/tools",
+        "description": "3 browser-based field calculators: bidirectional 4–20 mA scaling with NAMUR NE43 fault limits (<3.6 mA / ≥21.0 mA), a 50/60 Hz VFD and motor calculator with separate supply and nameplate voltage, and an EtherNet/IP IPv4 subnet checker, plus an IEEE 43 motor insulation resistance guide.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "featureList": [
+          "Bidirectional 4–20 mA scaling between mA, % of span, engineering units and PLC raw counts, with NAMUR NE43 fault limits (<3.6 mA / ≥21.0 mA)",
+          "50/60 Hz 3-phase motor and VFD calculator for RPM, slip, V/Hz and DC bus, with separate supply and motor nameplate voltage",
+          "EtherNet/IP IPv4 subnet and address conflict checker",
+          "IEEE 43 motor insulation resistance guide"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free for individual personal learning and self-study. Commercial, classroom, corporate training, onboarding, or technical interview/assessment use requires a separate paid license."
+        },
+        "publisher": { "@id": "https://ursasystemsautomation.com/#organization" }
+      },
+      {
+        "@type": "LearningResource",
+        "@id": "https://ursasystemsautomation.com/tools#learning",
+        "name": "Wiring, Insulation & Safety Cheat Sheet",
+        "url": "https://ursasystemsautomation.com/tools#reference",
+        "description": "Quick plant-floor reference cards for sensor wiring, IEEE 43 motor insulation resistance testing and dual-channel safety relay terminals.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "learningResourceType": "Reference",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "publisher": { "@id": "https://ursasystemsautomation.com/#organization" },
+        "hasPart": [
+          { "@type": "LearningResource", "name": "PNP Sourcing vs. NPN Sinking Wiring" },
+          { "@type": "LearningResource", "name": "IEEE 43 Motor Insulation Resistance (IR) Megohm Guide" },
+          { "@type": "LearningResource", "name": "Dual-Channel Cat-3 Safety Relay Terminals" }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/tools#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://ursasystemsautomation.com/tools" }
+        ]
+      }
+    ]
   }
   </script>
 
@@ -166,12 +223,14 @@
         <span>URSA SYSTEMS<small class="mono">AUTOMATION</small></span>
       </a>
       <nav>
-        <a href="/lab/">Workbench</a>
-        <a href="/arch/">DC Architecture</a>
-        <a href="/tools" aria-current="page">Field Tools</a>
+        <a href="/">Home</a>
+        <a href="/lab/">Labs</a>
         <a href="/call/">Phone Calls</a>
-        <a href="/ursa40/">The Ursa 40</a>
+        <a href="/ursa40/">Ursa 40</a>
+        <a href="/arch/">Data Center</a>
+        <a href="/tools" aria-current="page">Tools</a>
         <a href="/teams">Teams &amp; Hiring</a>
+        <a href="/partners">Partners</a>
         <a class="btn" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Subscribe @UrsaSys</a>
       </nav>
     </div>
@@ -266,7 +325,7 @@
           <div class="panel">
             <div class="fields">
               <div>
-                <label for="volts">Nameplate / line voltage</label>
+                <label for="volts">Supply Voltage (AC Line)</label>
                 <select id="volts">
                   <option value="208">208 V</option>
                   <option value="230">230 V</option>
@@ -275,6 +334,18 @@
                   <option value="415">415 V (AU/UK)</option>
                   <option value="480" selected>480 V (US)</option>
                   <option value="575">575 V (CA)</option>
+                  <option value="600">600 V (CA)</option>
+                </select>
+              </div>
+              <div>
+                <label for="motorV">Motor Nameplate Voltage</label>
+                <select id="motorV">
+                  <option value="200">200 V</option>
+                  <option value="230">230 V</option>
+                  <option value="400">400 V</option>
+                  <option value="415">415 V</option>
+                  <option value="460" selected>460 V</option>
+                  <option value="575">575 V</option>
                 </select>
               </div>
               <div>
@@ -293,7 +364,7 @@
                   <option value="8">8</option>
                 </select>
               </div>
-              <div><label for="flRpm">Full-load RPM @ <span id="rpmBase">60</span> Hz</label><input type="number" id="flRpm" min="1" step="1" value="1750" inputmode="numeric" /></div>
+              <div class="wide"><label for="flRpm">Full-load RPM @ <span id="rpmBase">60</span> Hz</label><input type="number" id="flRpm" min="1" step="1" value="1750" inputmode="numeric" /></div>
               <div class="wide">
                 <label for="hz">VFD command frequency (Hz, 0–90)</label>
                 <input type="number" id="hz" min="0" max="90" step="0.1" value="60.0" inputmode="decimal" />
@@ -312,8 +383,9 @@
               <div class="out"><span>Expected V/Hz motor voltage</span><output id="vhz">—</output></div>
               <div class="out wide"><span>Est. VFD DC bus, peak (line VAC × √2)</span><output id="bus">—</output></div>
             </div>
-            <p class="note mono">Sync RPM = 120 × Hz ÷ Poles • DC bus = V line × √2 • V/Hz assumes a linear curve to base frequency, flat above it.</p>
-            <p class="note">The √2 figure is the unloaded peak; under load, expect the bus to average nearer 1.35 × line VAC. If the nameplate voltage differs from the supply (e.g. a 460 V motor on 480 V), pick the supply voltage for the DC bus.</p>
+            <p class="note">Above base frequency, slip increases under constant-power load, so actual full-load RPM will be lower than shown.</p>
+            <p class="note mono">Sync RPM = 120 × Hz ÷ Poles • DC bus = V supply × √2 • V/Hz assumes a linear curve to motor nameplate voltage at base frequency, flat above it, and never more than the supply voltage.</p>
+            <p class="note">The √2 figure is the unloaded peak; under load, expect the bus to average nearer 1.35 × line VAC. The DC bus follows the supply voltage; the V/Hz curve follows the motor nameplate (e.g. a 460 V motor on a 480 V supply).</p>
             <p class="note">Shaft speed is an estimate at full load (constant slip RPM); a lightly loaded motor runs closer to synchronous speed. DC bus capacitors hold lethal voltage after power-off: wait the drive maker’s discharge time and verify with a meter.</p>
             <a class="btn btn-primary cta" href="/vfd">Troubleshoot 60 Hz / 0 RPM VFD Fault in Lab →</a>
           </div>
@@ -332,9 +404,9 @@
         <div class="calc">
           <div class="panel">
             <div class="fields">
-              <div class="wide"><label for="ipPc">Engineering laptop IP</label><input type="text" id="ipPc" class="mono" value="192.168.1.99" inputmode="decimal" autocomplete="off" spellcheck="false" /></div>
-              <div class="wide"><label for="ipPlc">Target PLC / VFD IP</label><input type="text" id="ipPlc" class="mono" value="192.168.1.10" inputmode="decimal" autocomplete="off" spellcheck="false" /></div>
-              <div class="wide"><label for="mask">Subnet mask</label><input type="text" id="mask" class="mono" value="255.255.255.0" inputmode="decimal" autocomplete="off" spellcheck="false" /></div>
+              <div class="wide"><label for="ipPc">Engineering laptop IP</label><input type="text" id="ipPc" class="mono" value="192.168.1.99" autocomplete="off" spellcheck="false" /></div>
+              <div class="wide"><label for="ipPlc">Target PLC / VFD IP</label><input type="text" id="ipPlc" class="mono" value="192.168.1.10" autocomplete="off" spellcheck="false" /></div>
+              <div class="wide"><label for="mask">Subnet mask</label><input type="text" id="mask" class="mono" value="255.255.255.0" autocomplete="off" spellcheck="false" /></div>
             </div>
           </div>
           <div class="panel">
@@ -406,11 +478,15 @@
     <div class="container">
       <div class="mono">URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a></div>
       <div class="foot-links">
+        <a href="/#shorts">Shorts Challenges</a>
+        <a href="/#interview-prep">Interview Prep</a>
+        <a href="/arch/">DC Architecture Lab</a>
+        <a href="/tools">Field Calculators</a>
         <a href="/partners">Brand &amp; Tool Reviews</a>
         <a href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Systems%20Feedback">Send Feedback</a>
         <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">Commercial &amp; Hiring License</a>
       </div>
-      <p class="disclaimer"><strong>License:</strong> Free for individual personal learning and self-study. Commercial, corporate training, onboarding, or technical interview/assessment use requires a separate paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">sl@ursasystemsautomation.com</a>). Independent educational tool; not affiliated with or endorsed by any manufacturer or employer. Third-party trademarks belong to their respective owners. Not for engineering design, safety validation, or live-equipment procedures — always follow your facility’s Lockout/Tagout (LOTO), NFPA 70E arc-flash PPE, laser safety, and OEM procedures.</p>
+      <p class="disclaimer"><strong>License:</strong> Free for individual personal learning and self-study. Commercial, classroom, corporate training, onboarding, or technical interview/assessment use requires a separate paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">sl@ursasystemsautomation.com</a>). Independent educational tool; not affiliated with or endorsed by any manufacturer or employer. Third-party trademarks belong to their respective owners. Not for engineering design, safety validation, or live-equipment procedures — always follow your facility’s Lockout/Tagout (LOTO), NFPA 70E arc-flash PPE, laser safety, and OEM procedures.</p>
     </div>
   </footer>
 
@@ -483,8 +559,9 @@
         if (ma < 3.6) badge('neBadge', 'bad', 'OPEN LOOP / UNDERRANGE FAULT (< 3.6 mA)');
         else if (ma < 4) badge('neBadge', 'warn', 'BELOW LIVE ZERO (3.6–4.0 mA)');
         else if (ma <= 20) badge('neBadge', 'ok', 'HEALTHY LIVE-ZERO (4.0–20.0 mA)');
-        else if (ma <= 20.5) badge('neBadge', 'warn', 'ABOVE SPAN (20.0–20.5 mA)');
-        else badge('neBadge', 'bad', 'OVERRANGE FAULT (> 20.5 mA)');
+        else if (ma < 20.5) badge('neBadge', 'warn', 'ABOVE SPAN (20.0–20.5 mA)');
+        else if (ma < 21) badge('neBadge', 'warn', 'SATURATED HIGH (20.5–21.0 mA)');
+        else badge('neBadge', 'bad', 'OVERRANGE FAULT (≥ 21.0 mA)');
 
         const maText = String(Number(ma.toFixed(4)));
         put('ma', maText);
@@ -513,7 +590,8 @@
           put('eng', '');
           notes.push('Enter both LRV and URV to scale.');
         }
-        if (ma < 3.6 || ma > 20.5) notes.push('Loop faulted: do not trust this value.');
+        if (ma < 3.6 || ma >= 21) notes.push('Loop faulted: do not trust this value.');
+        else if (ma >= 20.5) notes.push('Signal saturated: the real process value may be beyond this reading.');
         set('formula', notes.join(' '));
       }
       LIVE.forEach((id) => $(id).addEventListener('input', () => { driver = id; analog(); }));
@@ -524,7 +602,7 @@
 
       /* 2: motor & VFD */
       function motor() {
-        const v = num('volts'), base = num('baseHz'), poles = num('poles'), flRpm = num('flRpm'), hz = num('hz');
+        const v = num('volts'), motorV = num('motorV'), base = num('baseHz'), poles = num('poles'), flRpm = num('flRpm'), hz = num('hz');
         const syncBase = 120 * base / poles;
         set('rpmBase', base);
         set('syncBaseHz', base);
@@ -534,7 +612,7 @@
         const hzOk = hz >= 0 && hz <= 90;
         const syncHz = 120 * hz / poles;
         set('syncHz', hzOk ? fmt(syncHz, 1) + ' RPM' : '—');
-        set('vhz', hzOk ? fmt(v * Math.min(hz, base) / base, 1) + ' VAC' : '—');
+        set('vhz', hzOk ? fmt(Math.min(v, motorV * Math.min(hz, base) / base), 1) + ' VAC' : '—');
 
         const slip = syncBase - flRpm;
         const rpmOk = flRpm > 0 && slip > 0;
@@ -549,7 +627,7 @@
         else badge('motorBadge', 'ok', 'NAMEPLATE PLAUSIBLE FOR ' + poles + '-POLE MOTOR');
       }
       link('hz', 'hzRange', motor);
-      ['volts', 'poles', 'flRpm'].forEach((id) => $(id).addEventListener('input', motor));
+      ['volts', 'motorV', 'poles', 'flRpm'].forEach((id) => $(id).addEventListener('input', motor));
       $('baseHz').addEventListener('input', () => {
         /* carry the untouched example RPM and a command set at base speed over to the new base */
         const to50 = $('baseHz').value === '50';
@@ -606,7 +684,7 @@
           badge('netBadge', 'warn', 'SUBNET MISMATCH — UNREACHABLE WITHOUT GATEWAY');
           set('netNote', 'Laptop is on ' + ipText((pc & mask) >>> 0) + '/' + prefix + ', target is on ' + ipText(net) + '/' + prefix + '. Set the laptop to an unused address in the target range.');
         } else {
-          badge('netBadge', 'ok', 'SAME SUBNET — DIRECT ETHERNET/IP OK');
+          badge('netBadge', 'ok', 'SAME SUBNET — ADDRESSING OK');
           set('netNote', 'Assumes both devices use this mask.');
         }
       }
@@ -614,7 +692,7 @@
 
       /* Remember inputs on this device; storage may be blocked or full, so failures are ignored */
       const STORE = 'ursaTools_v1';
-      const SAVED = LIVE.concat(['lrv', 'urv', 'units', 'rawPreset', 'rawMin', 'rawMax', 'volts', 'baseHz', 'poles', 'flRpm', 'hz', 'ipPc', 'ipPlc', 'mask']);
+      const SAVED = LIVE.concat(['lrv', 'urv', 'units', 'rawPreset', 'rawMin', 'rawMax', 'volts', 'motorV', 'baseHz', 'poles', 'flRpm', 'hz', 'ipPc', 'ipPlc', 'mask']);
       function save() {
         try {
           const values = {};

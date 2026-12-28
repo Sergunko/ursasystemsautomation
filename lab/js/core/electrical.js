@@ -30,7 +30,7 @@ export function createDefaultElectrical() {
 
     // Virtual Instrument State & Live-Dead-Live Verification Tracker
     activeTool: 'HAND',       // 'HAND' | 'MULTIMETER' | 'CLAMP' | 'IR_TESTER'
-    irVoltage: 500,           // 500V default (low-voltage motor) or 1000V selectable
+    irVoltage: 500,           // 500V default (IEEE 43 for <1,000V motors); 1000V selectable but warns
     lastReading: {
       tool: 'HAND',
       point: '—',
@@ -162,15 +162,25 @@ export function probeTestPoint(sim, pointId) {
         'danger'
       );
     }
-    // Safe isolated motor IR test!
-    elec.audit.irTestedMotorSafe = true;
+    // CRITICAL SAFETY CHECK 3: Leads are unhooked, so the VFD output terminals no longer reach the motor
+    if (pointId === 'VFD_OUT_T1T2') {
+      return setRes(
+        'IR TEST BLOCKED — WRONG TEST POINT!',
+        `Motor leads are unhooked — probe the Motor Terminal Box (T1-T2), NOT the VFD output terminals! Never put ${elec.irVoltage}V DC onto VFD output terminals — it can destroy the IGBTs!`,
+        'danger'
+      );
+    }
+    // Isolated motor: only a 500 VDC test is correct for this 480V (<1,000V) winding
+    const correctVoltage = elec.irVoltage === 500;
+    if (correctVoltage) elec.audit.irTestedMotorSafe = true;
     const mohm = elec.motorWindingHealthMOhm;
     const healthy = mohm >= 100;
-    return setRes(
-      `Motor T1/T2/T3 -> Frame (${elec.irVoltage}V DC)`,
-      `${mohm.toFixed(1)} MOhm — ` + (healthy ? 'HEALTHY DRY INSULATION (>100 MOhm)' : 'FAILED / WET INSULATION (<5 MOhm IEEE 43 Baseline!)') + ' [Windings Auto-Discharged]',
-      healthy ? 'ok' : 'danger'
-    );
+    const reading = `${mohm.toFixed(1)} MOhm — ` + (healthy ? 'HEALTHY DRY INSULATION (>100 MOhm)' : 'FAILED / WET INSULATION (<5 MOhm IEEE 43 Baseline!)') + ' [Windings Auto-Discharged]';
+    const point = `Motor T1/T2/T3 -> Frame (${elec.irVoltage}V DC)`;
+    if (!correctVoltage) {
+      return setRes(point, `${reading} Warning: IEEE 43 specifies 500 VDC for <1,000V motors — switch IR Tester to 500V!`, 'warn');
+    }
+    return setRes(point, reading, healthy ? 'ok' : 'danger');
   }
 
   return setRes(pointId, '—', 'info');

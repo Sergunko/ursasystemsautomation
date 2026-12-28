@@ -3,45 +3,116 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Online PLC Ladder Logic Simulator &amp; VFD Troubleshooting | UrsaLadder</title>
-  <meta name="description" content="Interactive industrial controls workbench: top-down fulfillment singulator and linear sorter cell, hardware wiring & virtual meters, EtherNet/IP commissioning, and drag-and-drop North-American PLC ladder logic." />
+  <title>Free PLC Ladder Logic Simulator &amp; VFD Troubleshooting Labs</title>
+  <meta name="description" content="Practice PLC ladder logic online with 17 free labs: VFD 60 Hz faults, E-Stop safety relays, 4–20 mA loops, EtherNet/IP setup and motor insulation tests." />
   <link rel="canonical" href="https://ursasystemsautomation.com/lab/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta name="theme-color" content="#0b1018">
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Free Online PLC Ladder Logic Simulator &amp; VFD Troubleshooting | UrsaLadder" />
-  <meta property="og:description" content="Practice PLC ladder logic, VFD troubleshooting, E-stop safety circuits, and EtherNet/IP commissioning in your browser. 17 interactive exercises." />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="Free PLC Ladder Logic Simulator &amp; VFD Troubleshooting Labs" />
+  <meta property="og:description" content="Practice PLC ladder logic online with 17 free labs: VFD 60 Hz faults, E-Stop safety relays, 4–20 mA loops, EtherNet/IP setup and motor insulation tests." />
   <meta property="og:url" content="https://ursasystemsautomation.com/lab/" />
-  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 5 phone fault calls and 3 data center architecture scenarios" />
+
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Free Online PLC Ladder Logic Simulator &amp; VFD Troubleshooting | UrsaLadder" />
-  <meta name="twitter:description" content="Practice PLC ladder logic, VFD troubleshooting, E-stop safety circuits, and EtherNet/IP commissioning in your browser. 17 interactive exercises." />
-  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta name="twitter:title" content="Free PLC Ladder Logic Simulator &amp; VFD Troubleshooting Labs" />
+  <meta name="twitter:description" content="Practice PLC ladder logic online with 17 free labs: VFD 60 Hz faults, E-Stop safety relays, 4–20 mA loops, EtherNet/IP setup and motor insulation tests." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 5 phone fault calls and 3 data center architecture scenarios" />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebApplication",
+        "@type": "Organization",
+        "@id": "https://ursasystemsautomation.com/#organization",
+        "name": "Ursa Systems Automation",
+        "url": "https://ursasystemsautomation.com/",
+        "logo": "https://ursasystemsautomation.com/assets/icon-512.png"
+      },
+      {
+        "@type": ["SoftwareApplication", "WebApplication"],
         "@id": "https://ursasystemsautomation.com/lab/#app",
         "name": "UrsaLadder Workbench",
         "url": "https://ursasystemsautomation.com/lab/",
-        "description": "Browser-based PLC ladder logic simulator and industrial controls troubleshooting workbench.",
-        "image": "https://ursasystemsautomation.com/assets/og-workbench.png",
+        "description": "Browser-based PLC ladder logic simulator and industrial controls troubleshooting workbench with 17 interactive labs covering PLC ladder logic, VFDs, lockout/tagout (LOTO), and data center cooling. Free for individual learners.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Any (Web Browser)",
-        "isAccessibleForFree": true
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "featureList": [
+          "17 interactive industrial controls and PLC exercises",
+          "Drag-and-drop PLC ladder logic editor",
+          "Virtual multimeter, clamp meter and insulation resistance tester",
+          "Lockout/tagout (LOTO) and live-dead-live verification practice",
+          "Data center CRAH failover and cooling tower control labs",
+          "EtherNet/IP device commissioning",
+          "Controller tags and cross-reference",
+          "Live trend"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free for individual personal learning and self-study. Corporate training, technical interviewing, or commercial use requires a paid license."
+        },
+        "publisher": { "@id": "https://ursasystemsautomation.com/#organization" }
       },
       {
         "@type": "LearningResource",
         "@id": "https://ursasystemsautomation.com/lab/#learning",
         "name": "UrsaLadder Industrial Controls & PLC Troubleshooting Exercises",
         "url": "https://ursasystemsautomation.com/lab/",
-        "description": "17 interactive exercises covering PLC ladder logic, VFD troubleshooting, safety circuits, meters, and EtherNet/IP commissioning.",
+        "description": "17 interactive exercises covering PLC ladder logic, VFD troubleshooting, lockout/tagout (LOTO), safety circuits, meters, EtherNet/IP commissioning, and data center cooling.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
         "learningResourceType": "Interactive Simulation",
-        "educationalLevel": "Beginner to Professional",
-        "isAccessibleForFree": true
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "publisher": { "@id": "https://ursasystemsautomation.com/#organization" },
+        "mainEntity": { "@id": "https://ursasystemsautomation.com/lab/#exercises" }
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://ursasystemsautomation.com/lab/#exercises",
+        "name": "All 17 Interactive Industrial Controls & PLC Exercises",
+        "numberOfItems": 17,
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Commission a New Sorter Cell", "url": "https://ursasystemsautomation.com/lab/?ex=m0_commission" },
+          { "@type": "ListItem", "position": 2, "name": "NC Stop Button & Seal-In Circuit", "url": "https://ursasystemsautomation.com/lab/?ex=m1_sealin" },
+          { "@type": "ListItem", "position": 3, "name": "Pop-Up Belt Diverter Logic", "url": "https://ursasystemsautomation.com/lab/?ex=m_divert" },
+          { "@type": "ListItem", "position": 4, "name": "EtherNet/IP Subnet & Ping Troubleshooting", "url": "https://ursasystemsautomation.com/lab/?ex=m2_network" },
+          { "@type": "ListItem", "position": 5, "name": "VFD Shows 60 Hz, Motor Not Turning", "url": "https://ursasystemsautomation.com/lab/?ex=m3_vfd60hz" },
+          { "@type": "ListItem", "position": 6, "name": "Dual-Channel E-Stop Discrepancy Fault", "url": "https://ursasystemsautomation.com/lab/?ex=m4_discrepancy" },
+          { "@type": "ListItem", "position": 7, "name": "4-Second TON Photoeye Jam Stop", "url": "https://ursasystemsautomation.com/lab/?ex=m5_jamtimer" },
+          { "@type": "ListItem", "position": 8, "name": "Safe Motor Insulation Resistance (IR) Test", "url": "https://ursasystemsautomation.com/lab/?ex=m6_irtest" },
+          { "@type": "ListItem", "position": 9, "name": "4–20 mA Broken Loop Fault", "url": "https://ursasystemsautomation.com/lab/?ex=m7_analog420" },
+          { "@type": "ListItem", "position": 10, "name": "Pump-Down Tank Control & High-Level Alarm", "url": "https://ursasystemsautomation.com/lab/?ex=m8_pumptank" },
+          { "@type": "ListItem", "position": 11, "name": "Two-Timer 1 Hz Flasher", "url": "https://ursasystemsautomation.com/lab/?ex=m9_flasher" },
+          { "@type": "ListItem", "position": 12, "name": "Cart Dumper Gate Interlock & Pull-Cord", "url": "https://ursasystemsautomation.com/lab/?ex=m10_safety_dumper" },
+          { "@type": "ListItem", "position": 13, "name": "3-Phase Motor, Fail-Safe Brake & Phase Reversal", "url": "https://ursasystemsautomation.com/lab/?ex=m11_motor_wiring" },
+          { "@type": "ListItem", "position": 14, "name": "Barcode Sorter Shift Quest", "url": "https://ursasystemsautomation.com/lab/?ex=m12_sorter_quest" },
+          { "@type": "ListItem", "position": 15, "name": "CRAH N+1 Lead/Standby Airflow Failover & High-Temp Alarm", "url": "https://ursasystemsautomation.com/lab/?ex=m13_crah_failover" },
+          { "@type": "ListItem", "position": 16, "name": "Cooling Tower Basin Make-Up & Condenser Fan Hysteresis", "url": "https://ursasystemsautomation.com/lab/?ex=m14_cooling_tower" },
+          { "@type": "ListItem", "position": 17, "name": "Machine-Vision Bad-Part Reject Pulse Stretcher & Batch Counter", "url": "https://ursasystemsautomation.com/lab/?ex=m15_mfg_reject" }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/lab/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Labs", "item": "https://ursasystemsautomation.com/lab/" }
+        ]
       }
     ]
   }
@@ -94,17 +165,21 @@
       <div class="s-pill forces-pill" id="stForces" style="display:none;"><span class="dot a"></span><span>FORCES ACTIVE</span></div>
     </div>
 
-    <div class="top-actions" style="flex-wrap:wrap;">
-      <a class="btn btn-quiet" href="../">← Main Site</a>
-      <a class="btn btn-quiet" href="/call/">Phone Calls</a>
-      <a class="btn btn-quiet" href="/ursa40/">The Ursa 40</a>
-      <a class="btn btn-quiet" href="/arch/">DC Architecture</a>
-      <a class="btn btn-quiet" href="/tools">Field Tools</a>
-      <a class="btn btn-quiet" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">@UrsaSys</a>
-    </div>
+    <nav class="top-actions" aria-label="Site" style="flex-wrap:wrap; gap:6px;">
+      <a class="btn btn-sm btn-quiet" href="/">Home</a>
+      <a class="btn btn-sm btn-quiet" href="/call/">Phone Calls</a>
+      <a class="btn btn-sm btn-quiet" href="/ursa40/">Ursa 40</a>
+      <a class="btn btn-sm btn-quiet" href="/arch/">Data Center</a>
+      <a class="btn btn-sm btn-quiet" href="/tools">Tools</a>
+      <a class="btn btn-sm btn-quiet" href="/teams">Teams &amp; Hiring</a>
+      <a class="btn btn-sm btn-quiet" href="/partners">Partners</a>
+    </nav>
   </header>
 
   <main class="shell">
+    <noscript>
+      <p class="ex-feedback fail">The UrsaLadder simulator needs JavaScript. Please enable it and reload, or browse the exercise list at the bottom of this page and the <a href="/tools" style="text-decoration:underline;">field tools</a>.</p>
+    </noscript>
     <!-- COMPACT EXERCISE BAR -->
     <section class="exercise-bar">
       <div class="ex-controls">
@@ -123,7 +198,7 @@
         <span class="ex-stage mono" id="missionStageBadge">SANDBOX</span>
         <span id="missionText">Loading UrsaLadder Workbench...</span>
       </div>
-      <div class="ex-feedback mono" id="missionFeedback" style="display:none;"></div>
+      <div class="ex-feedback mono" id="missionFeedback" role="status" style="display:none;"></div>
     </section>
 
     <!-- TOP-DOWN LINEAR SORTER & SINGULATOR CELL (FULL WIDTH, ASPECT-LOCKED) -->
@@ -309,7 +384,7 @@
               </button>
               <button class="probe-pt" data-probe="MAIN_480V">
                 <strong>Main Input L1–L2</strong>
-                <small>480VAC line side below Main Disc</small>
+                <small>480VAC load side of Main Disc</small>
               </button>
               <button class="probe-pt" data-probe="DC_BUS">
                 <strong>VFD DC Bus (+ / −)</strong>
@@ -379,7 +454,7 @@
 
             <div class="hw-card">
               <div class="hw-card-title">BOOTP / DHCP COMMISSIONING SERVER</div>
-              <p class="net-help">Out-of-box industrial drives and remote I/O blocks often ship in BootP mode (`0.0.0.0`) until assigned a static IP and BootP is disabled.</p>
+              <p class="net-help">Out-of-box industrial drives and remote I/O blocks often ship in BootP mode (<code>0.0.0.0</code>) until assigned a static IP and BootP is disabled.</p>
               <div class="net-tool-row" style="margin-top:8px;">
                 <select id="bootpDeviceSelect" class="net-input">
                   <option value="vfd2">UrsaDrive VFD_2 (Main Sorter)</option>
@@ -454,5 +529,8 @@
   </footer>
 
   <script type="module" src="./js/main.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  </script>
 </body>
 </html>

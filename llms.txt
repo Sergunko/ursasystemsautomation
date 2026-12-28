@@ -1,14 +1,35 @@
 # Ursa Systems Automation (@UrsaSys)
 
-> Free interactive browser-based Industrial Controls, North-American PLC Ladder Logic, VFD Troubleshooting, Cat-3 Dual-Channel Safety, Data Center Critical Facility Architecture (2N Power, Chilled Water, BMS vs. EPMS), and EtherNet/IP Commissioning Platform — 100% free with zero paywalls.
+> Interactive browser-based Industrial Controls, North-American PLC Ladder Logic, VFD Troubleshooting, Cat-3 Dual-Channel Safety, Data Center Critical Facility Architecture (2N Power, Chilled Water, BMS vs. EPMS), and EtherNet/IP Commissioning Platform. Free for individual learners; commercial, hiring, and classroom use is licensed via sl@ursasystemsautomation.com.
 
 - Website: https://ursasystemsautomation.com/
-- Interactive PLC & Controls Simulator (17 Labs across 5 Industry Tracks): https://ursasystemsautomation.com/lab/
-- Data Center Architecture & Redundancy Designer (3 Interactive Topology Scenarios): https://ursasystemsautomation.com/arch/
-- Industrial Controls Field Calculators (4-20mA, VFD RPM/Slip, Subnet): https://ursasystemsautomation.com/tools
-- Brand & Hardware Review Media Kit: https://ursasystemsautomation.com/partners
+- 17 PLC/VFD/wiring labs (UrsaLadder Workbench, 5 Industry Tracks): https://ursasystemsautomation.com/lab/
+- 5 60-second phone fault calls: https://ursasystemsautomation.com/call/
+- 3 Data Center Architecture scenarios: https://ursasystemsautomation.com/arch/
+- The Ursa 40 roadmap (40 classic controls faults, 20 linked to live interactive labs): https://ursasystemsautomation.com/ursa40/
+- 3 offline-ready field calculators + IEEE 43 reference (4-20 mA scaling, VFD RPM/slip/DC bus, IPv4 subnet): https://ursasystemsautomation.com/tools
+- Teams & Hiring pilot licensing: https://ursasystemsautomation.com/teams
+- Brand & Hardware Reviews (media kit): https://ursasystemsautomation.com/partners
+- License terms: https://ursasystemsautomation.com/LICENSE
 - YouTube Channel: https://www.youtube.com/@UrsaSys
-- Contact & Commercial/Hiring Licensing: mailto:sl@ursasystemsautomation.com
+- Contact & Commercial/Hiring/Classroom Licensing: mailto:sl@ursasystemsautomation.com
+
+## 60-Second Phone Fault Calls (`/call/`)
+Phone-first troubleshooting puzzles: take the radio call, pick test points, avoid the hazard, and call the fault. Each finished call produces a copyable diagnostic report (verdict, elapsed time, checks used, wrong diagnoses, confirming check, and timed step log).
+- Insulation test on a tripped 480V motor: https://ursasystemsautomation.com/call/?id=megger
+- VFD says 60 Hz, motor not turning: https://ursasystemsautomation.com/call/?id=vfd
+- E-Stop active, all buttons pulled out: https://ursasystemsautomation.com/call/?id=estop
+- Cold aisle overheating, CRAH shows running: https://ursasystemsautomation.com/call/?id=crah
+- Tank level reads 0% on a 4-20 mA loop: https://ursasystemsautomation.com/call/?id=loop
+
+## Teams & Hiring Pilot Licensing (`/teams`)
+- Hiring & controls recruiting pilot: $300-$500 / 10 candidates.
+- Technical colleges, apprenticeships & plant training: $500-$1,500 / year classroom usage license for all labs and calls, with student-submitted diagnostic reports.
+- Vendor sponsored fault lab: $1,500-$3,000 per sponsored lab; 90-day 4K clip license available as a separately quoted add-on.
+- Reports are candidate-submitted and can be edited by the candidate; there is no automated proctoring or admin dashboard yet. They are an input to technical interviews, never a sole pass/fail hiring filter.
+
+## Brand & Hardware Reviews (`/partners`)
+Media kit for the early-stage @UrsaSys channel: 4K bench reviews, 2-3 week returnable loaners, and sponsored fault labs. Sponsors may check factual specs before publication. They do not approve findings, and paid work is labeled.
 
 ## Data Center Architecture & Redundancy Lab (`/arch/`)
 Interactive logical-diagram designer where learners build and stress-test mission-critical facility topologies against live Chaos Faults and click any component for "Why Engineers Design It This Way" pop-ups:
@@ -17,7 +38,7 @@ Interactive logical-diagram designer where learners build and stress-test missio
 - **Scenario 3 (`bms_epms_net`)**: BMS (BACnet/IP mechanical DDC/PLC control) vs. EPMS (Modbus/IEC 61850 power monitoring with PTP/IRIG-B hardware-timestamped Sequence of Events) OT network segmentation across redundant Switch A/B and an OT Firewall / DMZ.
 
 ## Interactive Simulator: UrsaLadder Workbench (`/lab/`)
-Runs 100% client-side in any modern browser at a 10 ms PLC scan cycle with zero installation, organized into 5 free Industry Learning Tracks (`?track=core`, `?track=warehouse`, `?track=datacenter`, `?track=manufacturing`, `?track=process`):
+Runs 100% client-side in any modern browser at a 10 ms PLC scan cycle with zero installation, organized into 5 Industry Learning Tracks, free for individual learners (`?track=core`, `?track=warehouse`, `?track=datacenter`, `?track=manufacturing`, `?track=process`):
 - **PLC Ladder Logic IDE**: Drag-and-drop `XIC`, `XIO`, `ONS`, `OTE`, `OTL`, `OTU`, `TON`, `TOF`, `CTU`, `RES`, `EQU`, `GRT`, `LES`, `GEQ`, `LEQ`, and parallel `BRANCH` seal-ins; Online/Run edit lock; single-step scan debugger; I/O Force Table with `FORCES ACTIVE` indicator; double-coil cross-reference audit; shareable URL state (`?share=`) and JSON export/import.
 - **7 Live Equipment Scenes**: Top-Down Singulator & 90-Degree Right-Angle Transfer Linear Sorter, Pump & Tank Level Process + 3-Tier Stacklight, Bulk Cart Dumper with Magnetic Gate Interlock & Conveyor Safety Pull-Cord, 3-Phase VFD + Knife Switch LOTO + Fail-Safe Spring Brake Wiring, Mini Barcode Sorter Shift Quest (`NO-READ`, `MULTI-READ`, `FAIL-TO-DIVERT` -> `JACKPOT`), Data Center Cold-Aisle N+1 CRAH Units & Evaporative Cooling Tower, and Discrete Manufacturing Machine-Vision Inspection & Pneumatic Reject Conveyor.
 - **Virtual Test Instruments & EtherNet/IP**: True-RMS Multimeter with 240V Proving Unit (Live-Dead-Live), AC/mA Clamp Meter, 500V/1000V Insulation Resistance (IR) Tester (simulates VFD IGBT damage if motor leads are not isolated first), 5-node EtherNet/IP IPv4/Subnet table, Ping, and BootP commissioning.

@@ -3,19 +3,124 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Ursa 40: Controls Engineering Fault Checklist | Ursa Systems Automation</title>
-  <meta name="description" content="40 classic controls faults for interviews and the plant floor: symptom, first 2 checks and a one-line answer for each, with 20 linked to free interactive labs." />
+  <title>40 Controls Engineer Interview Faults: PLC &amp; VFD | Ursa 40</title>
+  <meta name="description" content="40 PLC, VFD, instrumentation and data center faults for controls interviews: symptom, first 2 checks and a one-line answer. 20 link to free live practice." />
   <meta name="theme-color" content="#0b1018" />
   <link rel="canonical" href="https://ursasystemsautomation.com/ursa40/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="The Ursa 40: Controls Engineering Fault Checklist" />
-  <meta property="og:description" content="40 classic controls faults. Symptom, first 2 checks, interview one-liner. 20 are free interactive labs." />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="The Ursa 40: Controls Engineer Interview Fault Checklist" />
+  <meta property="og:description" content="40 classic controls faults. Symptom, first 2 checks, interview one-liner. 20 link to free live practice." />
   <meta property="og:url" content="https://ursasystemsautomation.com/ursa40/" />
-  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 5 phone fault calls and 3 data center architecture scenarios" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The Ursa 40: Controls Engineer Interview Fault Checklist" />
+  <meta name="twitter:description" content="40 classic controls faults. Symptom, first 2 checks, interview one-liner. 20 link to free live practice." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 5 phone fault calls and 3 data center architecture scenarios" />
+  <!-- Fault names, order and live links below mirror the FAULTS array in this page. Update both together. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://ursasystemsautomation.com/#organization",
+        "name": "Ursa Systems Automation",
+        "url": "https://ursasystemsautomation.com/",
+        "logo": "https://ursasystemsautomation.com/assets/icon-512.png",
+        "email": "sl@ursasystemsautomation.com"
+      },
+      {
+        "@type": "LearningResource",
+        "@id": "https://ursasystemsautomation.com/ursa40/#learning",
+        "name": "The Ursa 40",
+        "url": "https://ursasystemsautomation.com/ursa40/",
+        "description": "40 industrial controls, PLC, VFD, instrumentation and data center troubleshooting faults for interviews. Each has a symptom, the first 2 checks and a one-line interview answer. 20 link to live interactive simulations, and 5 of those also have a 60-second phone call.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "learningResourceType": ["Checklist", "Study Guide"],
+        "educationalUse": "Interview preparation",
+        "audience": { "@type": "Audience", "audienceType": "Controls engineers" },
+        "about": [
+          "Core PLC & Safety",
+          "VFDs & Motors",
+          "Warehouse & Sorters",
+          "Data Center",
+          "Instrumentation & Net",
+          "Discrete & Process"
+        ],
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "publisher": { "@id": "https://ursasystemsautomation.com/#organization" },
+        "mainEntity": { "@id": "https://ursasystemsautomation.com/ursa40/#faults" }
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://ursasystemsautomation.com/ursa40/#faults",
+        "name": "The Ursa 40: Controls Engineering Faults",
+        "description": "40 controls faults, 20 of them with live interactive practice.",
+        "numberOfItems": 40,
+        "itemListOrder": "https://schema.org/ItemListOrderAscending",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "NC stop button trap and missing seal-in", "url": "https://ursasystemsautomation.com/lab/?ex=m1_sealin" },
+          { "@type": "ListItem", "position": 2, "name": "Dual-channel E-stop discrepancy", "url": "https://ursasystemsautomation.com/lab/?ex=m4_discrepancy" },
+          { "@type": "ListItem", "position": 3, "name": "New cell will not run at commissioning", "url": "https://ursasystemsautomation.com/lab/?ex=m0_commission" },
+          { "@type": "ListItem", "position": 4, "name": "Double coil: same output driven on two rungs" },
+          { "@type": "ListItem", "position": 5, "name": "Sinking vs sourcing mismatch (PNP / NPN)" },
+          { "@type": "ListItem", "position": 6, "name": "Welded relay or contactor contacts" },
+          { "@type": "ListItem", "position": 7, "name": "Solenoid flyback surge (missing diode)" },
+          { "@type": "ListItem", "position": 8, "name": "Safety light curtain muting fault" },
+          { "@type": "ListItem", "position": 9, "name": "Drive shows 60 Hz, motor at 0 RPM", "url": "https://ursasystemsautomation.com/lab/?ex=m3_vfd60hz" },
+          { "@type": "ListItem", "position": 10, "name": "Motor ground fault and insulation test", "url": "https://ursasystemsautomation.com/lab/?ex=m6_irtest" },
+          { "@type": "ListItem", "position": 11, "name": "Motor runs backwards or brake will not release", "url": "https://ursasystemsautomation.com/lab/?ex=m11_motor_wiring" },
+          { "@type": "ListItem", "position": 12, "name": "Overvoltage trip on deceleration (regen)" },
+          { "@type": "ListItem", "position": 13, "name": "Thermal overload vs instantaneous trip" },
+          { "@type": "ListItem", "position": 14, "name": "Motor single-phasing" },
+          { "@type": "ListItem", "position": 15, "name": "Long motor leads and reflected wave damage" },
+          { "@type": "ListItem", "position": 16, "name": "Parcels go straight past the diverter", "url": "https://ursasystemsautomation.com/lab/?ex=m_divert" },
+          { "@type": "ListItem", "position": 17, "name": "Photoeye jam not detected", "url": "https://ursasystemsautomation.com/lab/?ex=m5_jamtimer" },
+          { "@type": "ListItem", "position": 18, "name": "Cart dumper will not raise", "url": "https://ursasystemsautomation.com/lab/?ex=m10_safety_dumper" },
+          { "@type": "ListItem", "position": 19, "name": "Sorter no-read, multi-read and fail-to-divert", "url": "https://ursasystemsautomation.com/lab/?ex=m12_sorter_quest" },
+          { "@type": "ListItem", "position": 20, "name": "Photoeye chatter and double counts" },
+          { "@type": "ListItem", "position": 21, "name": "Quadrature encoder channel loss" },
+          { "@type": "ListItem", "position": 22, "name": "CRAH says running, cold aisle overheats", "url": "https://ursasystemsautomation.com/lab/?ex=m13_crah_failover" },
+          { "@type": "ListItem", "position": 23, "name": "Cooling tower basin and fan short-cycling", "url": "https://ursasystemsautomation.com/lab/?ex=m14_cooling_tower" },
+          { "@type": "ListItem", "position": 24, "name": "2N power path with a hidden single point of failure", "url": "https://ursasystemsautomation.com/arch/?id=power_2n" },
+          { "@type": "ListItem", "position": 25, "name": "Chilled water loop loses the hall during a transfer", "url": "https://ursasystemsautomation.com/arch/?id=cooling_loop" },
+          { "@type": "ListItem", "position": 26, "name": "BMS / EPMS network single-homed or exposed", "url": "https://ursasystemsautomation.com/arch/?id=bms_epms_net" },
+          { "@type": "ListItem", "position": 27, "name": "ATS closed-transition transfer failure" },
+          { "@type": "ListItem", "position": 28, "name": "UPS transfers to static bypass" },
+          { "@type": "ListItem", "position": 29, "name": "Chiller trips on low evaporator flow" },
+          { "@type": "ListItem", "position": 30, "name": "Laptop cannot go online with the PLC", "url": "https://ursasystemsautomation.com/lab/?ex=m2_network" },
+          { "@type": "ListItem", "position": 31, "name": "4–20 mA loop reads 0 mA", "url": "https://ursasystemsautomation.com/lab/?ex=m7_analog420" },
+          { "@type": "ListItem", "position": 32, "name": "Duplicate IP address on the OT VLAN" },
+          { "@type": "ListItem", "position": 33, "name": "Ground loop from a shield grounded at both ends" },
+          { "@type": "ListItem", "position": 34, "name": "Serial trunk baud or parity mismatch (MS/TP and RTU)" },
+          { "@type": "ListItem", "position": 35, "name": "Floating analog ground reference" },
+          { "@type": "ListItem", "position": 36, "name": "Tank overflow or pump short-cycling", "url": "https://ursasystemsautomation.com/lab/?ex=m8_pumptank" },
+          { "@type": "ListItem", "position": 37, "name": "Alarm beacon stays solid or dark", "url": "https://ursasystemsautomation.com/lab/?ex=m9_flasher" },
+          { "@type": "ListItem", "position": 38, "name": "Vision reject pulse too short to eject", "url": "https://ursasystemsautomation.com/lab/?ex=m15_mfg_reject" },
+          { "@type": "ListItem", "position": 39, "name": "PID integral windup" },
+          { "@type": "ListItem", "position": 40, "name": "Control valve stiction and loop hunting" }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/ursa40/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Ursa 40", "item": "https://ursasystemsautomation.com/ursa40/" }
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
     :root { --bg: #0b1018; --panel: #131b27; --line: #263244; --text: #e5e7eb; --muted: #9aa7b8; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,6 +138,7 @@
     nav { display: flex; flex-wrap: wrap; gap: 2px; }
     nav a { padding: 8px 10px; border-radius: 6px; font-size: 0.88rem; color: var(--muted); }
     nav a:hover { color: var(--text); background: var(--bg); }
+    nav a[aria-current] { color: var(--amber); }
 
     h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.15; margin: 28px 0 8px; }
     h1 span { color: var(--amber); }
@@ -48,6 +154,8 @@
     .progress small { color: var(--muted); }
     .track { height: 10px; margin: 10px 0 14px; border-radius: 5px; background: var(--bg); overflow: hidden; }
     .track i { display: block; width: 0; height: 100%; background: var(--green); transition: width 0.3s; }
+
+    .copy-text { display: block; width: 100%; margin-top: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: inherit; font: inherit; font-size: 1rem; resize: vertical; }
 
     .search { width: 100%; min-height: 44px; margin-bottom: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font-size: 1rem; }
     .search::placeholder { color: var(--muted); }
@@ -90,11 +198,13 @@
       <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34" />Ursa Systems Automation</a>
       <nav aria-label="Main">
         <a href="/">Home</a>
+        <a href="/lab/">Labs</a>
         <a href="/call/">Phone Calls</a>
-        <a href="/lab/">Workbench</a>
-        <a href="/arch/">DC Arch</a>
+        <a href="/ursa40/" aria-current="page">Ursa 40</a>
+        <a href="/arch/">Data Center</a>
         <a href="/tools">Tools</a>
         <a href="/teams">Teams &amp; Hiring</a>
+        <a href="/partners">Partners</a>
       </nav>
     </div>
   </header>
@@ -111,6 +221,7 @@
         <button class="btn" id="copy" type="button">Copy Progress</button>
         <small id="status" role="status"></small>
       </div>
+      <textarea class="copy-text" id="copyText" rows="4" readonly hidden aria-label="Progress text to copy"></textarea>
     </section>
 
     <section aria-label="Faults">
@@ -277,10 +388,10 @@
         s: 'An analog value drifts or hums when nearby motors run.',
         c: ['Check whether the shield is landed on ground at both ends.', 'With the loop safe to disturb, lift one end and compare the noise.'],
         i: 'For low-frequency analog, ground the shield at one end so it drains noise without carrying ground current.' },
-      { t: 'net', n: 'BACnet MS/TP or Modbus RTU baud and parity mismatch',
+      { t: 'net', n: 'BACnet MS/TP baud or Modbus RTU baud / parity mismatch',
         s: 'One new serial device is silent, or the whole trunk throws errors.',
-        c: ['Match baud, parity, stop bits and a unique address on every device.', 'Check A/B polarity and termination at the two trunk ends only.'],
-        i: 'Serial trunks need identical settings and unique addresses. I add devices one at a time to find the bad one.' },
+        c: ['Match baud and set a unique address on every device. On Modbus RTU, also match parity and stop bits; BACnet MS/TP is fixed at 8N1.', 'Check A/B polarity and termination at the two trunk ends only.'],
+        i: 'Every device needs the same baud and its own address. Parity and stop bits only vary on Modbus RTU, because MS/TP is always 8N1.' },
       { t: 'net', n: 'Floating analog ground reference',
         s: 'A 0–10 V input wanders or reads an offset although the sensor is good.',
         c: ['Measure the signal at the card, from input to its own common.', 'Measure between sensor common and card common: it should be near 0 V.'],
@@ -311,16 +422,19 @@
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const read = (key) => { try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { return {}; } };
-    const write = (key, data) => { try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) { /* private mode */ } };
+    const write = (key, data) => { try { localStorage.setItem(key, JSON.stringify(data)); return true; } catch (e) { return false; } };
     const list = (v) => (Array.isArray(v) ? v : []);
+    /* "4-20", "4–20", "E-stop" and "24 V" all compare without punctuation or spaces */
+    const norm = (s) => s.toLowerCase().replace(/[^a-z0-9#]+/g, '');
 
     /* ---------- Progress: labs, calls and arch own their stores; this page owns ursa40_v1 ---------- */
     let reviewed, lab, arch, calls;
+    let unsaved = null; /* holds the reviewed Set for this visit when storage is blocked or full */
     function sync() {
       lab = read('ursaLadder_v1').completed || {};
       arch = read('ursaArch_v1').completed || {};
       calls = list(read('ursaCalls_v1').solved);
-      reviewed = new Set(list(read('ursa40_v1').reviewed));
+      reviewed = unsaved || new Set(list(read('ursa40_v1').reviewed));
     }
     const labDone = (f) => !!(f.lab ? lab[f.lab] : arch[f.arch]);
     const callDone = (f) => !!f.call && calls.includes(f.call);
@@ -341,14 +455,14 @@
           <div class="bar">
             ${f.call ? `<a class="btn" data-link="call" href="/call/?id=${f.call}">60s Call</a>` : ''}
             ${f.lab ? `<a class="btn go" data-link="lab" href="/lab/?ex=${f.lab}">Full Lab</a>` : ''}
-            ${f.arch ? `<a class="btn go" data-link="lab" data-arch="${f.arch}" href="/arch/">DC Arch</a>` : ''}
+            ${f.arch ? `<a class="btn go" data-link="lab" href="/arch/?id=${f.arch}">DC Arch</a>` : ''}
             ${f.live ? '' : `<span class="badge">Study Guide</span><button class="btn" type="button" data-review="${f.id}">Mark Reviewed</button>`}
           </div>
         </div>
       </details>`;
     $('list').innerHTML = FAULTS.map(row).join('');
     const rows = [...$('list').children];
-    const text = FAULTS.map((f) => [f.num, f.n, f.s, ...f.c, f.i, TRACKS[f.t]].join(' ').toLowerCase());
+    const text = FAULTS.map((f) => [f.num, f.n, f.s, ...f.c, f.i, TRACKS[f.t]].map(norm).join('|'));
 
     function refresh() {
       sync();
@@ -370,18 +484,18 @@
       $('meter').setAttribute('aria-valuenow', done.length);
       $('fill').style.width = (done.length / FAULTS.length) * 100 + '%';
 
-      const next = FAULTS.find((f) => f.live && !labDone(f));
+      /* untouched faults first, then ones solved only as a phone call */
+      const next = FAULTS.find((f) => f.live && !mastered(f)) || FAULTS.find((f) => f.live && !labDone(f));
       $('next').textContent = next ? 'Launch Next Unsolved Live Lab →' : 'All live labs solved. Open Workbench →';
-      $('next').href = !next ? '/lab/' : next.lab ? '/lab/?ex=' + next.lab : '/arch/';
+      $('next').href = !next ? '/lab/' : next.lab ? '/lab/?ex=' + next.lab : '/arch/?id=' + next.arch;
       $('next').title = next ? `${next.num} ${next.n}` : '';
-      if (next && next.arch) $('next').dataset.arch = next.arch; else delete $('next').dataset.arch;
     }
 
     /* ---------- Search and filters ---------- */
     let track = 'all';
     $('pills').innerHTML = Object.entries(TRACKS).map(([k, v]) => `<button class="pill" type="button" data-track="${k}">${esc(v)}</button>`).join('');
     function filter() {
-      const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+      const words = $('q').value.split(/\s+/).map(norm).filter(Boolean);
       let shown = 0;
       FAULTS.forEach((f, i) => {
         const hit = (track === 'all' || f.t === track) && (!$('live').checked || f.live) && words.every((w) => text[i].includes(w));
@@ -404,25 +518,32 @@
       sync();
       const id = Number(b.dataset.review);
       if (!reviewed.delete(id)) reviewed.add(id);
-      write('ursa40_v1', { reviewed: [...reviewed] });
+      unsaved = write('ursa40_v1', { reviewed: [...reviewed] }) ? null : reviewed;
       refresh();
     });
-    /* /arch/ has no deep links: it opens its saved "current" scenario, so set that and keep the rest */
-    const openArch = (e) => {
-      const a = e.target.closest('[data-arch]');
-      if (a) write('ursaArch_v1', { ...read('ursaArch_v1'), current: a.dataset.arch });
-    };
-    document.addEventListener('click', openArch);
-    document.addEventListener('auxclick', (e) => { if (e.button === 1) openArch(e); });
+
+    const flash = (msg) => { $('status').textContent = msg; setTimeout(() => { $('status').textContent = ''; }, 2500); };
+    /* No clipboard access: select the text in a textarea, and leave it open if copying still fails */
+    function copyFromTextarea(msg) {
+      const box = $('copyText');
+      box.value = msg;
+      box.hidden = false;
+      box.focus();
+      box.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { /* manual copy below */ }
+      if (ok) { box.hidden = true; $('copy').focus(); flash('Copied!'); }
+      else $('status').textContent = 'Copy the selected text below.';
+    }
 
     $('copy').addEventListener('click', async () => {
-      const done = FAULTS.filter(mastered).length, cells = Math.round(done / 4);
+      const done = FAULTS.filter(mastered).length, cells = Math.floor(done / 4);
       const msg = `The Ursa 40: ${done} / ${FAULTS.length} controls faults mastered\n${'🟩'.repeat(cells)}${'⬛'.repeat(10 - cells)}\nhttps://ursasystemsautomation.com/ursa40/`;
       try {
         await navigator.clipboard.writeText(msg);
-        $('status').textContent = 'Copied!';
-        setTimeout(() => { $('status').textContent = ''; }, 2500);
-      } catch (e) { window.prompt('Copy your progress:', msg); }
+        $('copyText').hidden = true;
+        flash('Copied!');
+      } catch (e) { copyFromTextarea(msg); }
     });
 
     refresh();

@@ -35,7 +35,12 @@ function persist() {
   }
 }
 
+let starterRungsJson = ''; // untouched program of the loaded exercise
+let sharedView = false;    // viewing someone's ?share= link: never autosave over the visitor's own work
+
 function saveRungs() {
+  if (sharedView) return;
+  if (!savedRungs[currentMission.id] && JSON.stringify(sim.rungs) === starterRungsJson) return;
   savedRungs[currentMission.id] = cloneRungs(sim.rungs);
   persist();
 }
@@ -122,11 +127,23 @@ function renderMissionSelect() {
   $('exProgress').textContent = `${done} / ${total} Done`;
 }
 
-// Stays inside the active track while it has a later exercise, then continues down the full list
+// Next unsolved lab: later in the active track, then anywhere in it, then anywhere. Undefined when none are left.
 function nextMission() {
-  const rest = MISSIONS.slice(MISSIONS.indexOf(currentMission) + 1);
-  const inTrack = activeTrack !== 'all' && rest.find(m => getTrackForMission(m.id) === activeTrack);
-  return inTrack || rest[0];
+  const unsolved = MISSIONS.filter(m => m.id !== 'free' && m !== currentMission && !sim.mission.completed[m.id]);
+  const inTrack = unsolved.filter(m => activeTrack === 'all' || getTrackForMission(m.id) === activeTrack);
+  const currentIdx = MISSIONS.indexOf(currentMission);
+  return inTrack.find(m => MISSIONS.indexOf(m) > currentIdx) || inTrack[0] || unsolved[0];
+}
+
+// Keep ?ex= (and any track filter) in the address bar; a shared link stays intact while it is being viewed
+function syncUrl() {
+  if (sharedView) return;
+  const url = new URL(window.location.href);
+  url.searchParams.delete('share');
+  url.searchParams.set('ex', currentMission.id);
+  if (activeTrack === 'all') url.searchParams.delete('track');
+  else url.searchParams.set('track', activeTrack);
+  window.history.replaceState(null, '', url);
 }
 
 $('missionSelect').addEventListener('change', (ev) => {
@@ -137,6 +154,7 @@ $('trackSelect').addEventListener('change', (ev) => {
   activeTrack = ev.target.value;
   if (activeTrack === 'all' || getTrackForMission(currentMission.id) === activeTrack) {
     renderMissionSelect();
+    syncUrl();
     return;
   }
   const picked = pickTrackMission(activeTrack);
@@ -153,8 +171,20 @@ const SAFETY_INPUTS = ['Safety_Relay_OK', 'Gate_Closed_OK', 'PullCord_OK'];
 function startShift() {
   shift = currentMission.id === 'free'
     ? null
-    : { missionStartTs: Date.now(), verifyAttempts: 0, safetyViolations: new Set(), score: null };
+    : { missionStartTs: Date.now(), verifyAttempts: 0, safetyViolations: new Set(), score: null, resumed: false };
 }
+
+// The shift clock stops while the tab is hidden: push the start time forward by the hidden gap
+let hiddenAt = document.hidden ? Date.now() : 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    hiddenAt = Date.now();
+    return;
+  }
+  // A shift that began while hidden only loses the time since it began
+  if (shift && hiddenAt) shift.missionStartTs += Math.max(0, Date.now() - Math.max(hiddenAt, shift.missionStartTs));
+  hiddenAt = 0;
+});
 
 // Violations stay logged for the rest of the shift even if the unsafe condition is later cleared
 function trackSafety() {
@@ -205,8 +235,14 @@ function buildScorecard(score) {
     );
     card.append(stat);
   };
-  addStat('Shift Time', score.time);
-  addStat(`Illustrative downtime (${score.rate})`, score.cost);
+  // A run that started from saved or shared logic has no meaningful time or downtime cost
+  const { resumed } = shift;
+  if (resumed) {
+    card.append(el('strong', 'font-size:0.8rem;', 'Resumed run — click Reset for a timed score'));
+  } else {
+    addStat('Shift Time', score.time);
+    addStat(`Illustrative downtime (${score.rate})`, score.cost);
+  }
   addStat('Verify Attempts', String(score.attempts));
 
   const clean = score.violations.length === 0;
@@ -215,8 +251,12 @@ function buildScorecard(score) {
     `color:var(${clean ? '--green' : '--amber'});`,
     clean ? '✅ 0 SAFETY FAULTS' : '⚠️ SAFETY INCIDENT LOGGED — RETRY CLEAN',
   );
-  if (!clean) verdict.title = score.violations.join('; ');
   card.append(verdict);
+  if (!clean) {
+    const list = el('ul', 'flex:1 0 100%;padding-left:18px;font-size:0.74rem;color:var(--text);');
+    list.append(...score.violations.map(text => el('li', '', text)));
+    card.append(list);
+  }
 
   const actions = el('div', 'display:flex;flex-wrap:wrap;gap:8px;');
   const addButton = (text, className, onClick) => {
@@ -231,38 +271,63 @@ function buildScorecard(score) {
   const safetyText = clean ? '0 safety faults' : 'safety incident logged';
   const brag = `Fixed "${currentMission.title}" on UrsaLadder in ${score.time} · ${score.cost} illustrative downtime · ${safetyText}. Beat my time → https://ursasystemsautomation.com/lab/?ex=${currentMission.id}`;
   let flashTimer = 0;
-  addButton(copyLabel, 'btn btn-sm', async (btn) => {
-    if (!await copyText(brag, 'Copy your UrsaLadder score:')) return;
-    btn.textContent = '✓ Copied!';
-    clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => { btn.textContent = copyLabel; }, 2200);
-  });
+  if (!resumed) {
+    addButton(copyLabel, 'btn btn-sm', async (btn) => {
+      if (!await copyText(brag, 'Copy your UrsaLadder score:')) return;
+      btn.textContent = '✓ Copied!';
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => { btn.textContent = copyLabel; }, 2200);
+    });
+  }
+  if (!clean) {
+    addButton('Retry Clean', 'btn btn-sm btn-amber', () => loadMission(currentMission.id, { fresh: true }));
+  }
   if (nextMission()) {
     addButton('Next Lab →', 'btn btn-sm btn-verify', () => {
       const next = nextMission();
       if (next) loadMission(next.id);
     });
+  } else {
+    actions.append(el('strong', 'align-self:center;color:var(--green);', `All ${getProgress().total} Labs Complete!`));
   }
   card.append(actions);
   return card;
 }
 
-function loadMission(id, { fresh = false } = {}) {
+// The slider and its label follow the drive's speed reference
+function syncSpeedUi() {
+  $('hzSlider').value = String(sim.vfd.targetHz);
+  $('hzRefLbl').textContent = `${sim.vfd.targetHz.toFixed(1)} Hz`;
+}
+
+// Exercise setup resets the instruments, so re-select them to refresh their buttons and readout
+function syncMeterUi() {
+  document.querySelector(`.tool-btn[data-tool="${sim.elec.activeTool}"]`)?.click();
+  $(sim.elec.irVoltage === 1000 ? 'ir1000' : 'ir500').click();
+}
+
+// updateUrl is false only for the startup load, which must leave the visitor's link as it was
+function loadMission(id, { fresh = false, updateUrl = true } = {}) {
   const m = MISSIONS.find(x => x.id === id) || MISSIONS[0];
   currentMission = m;
+  sharedView = false;
   // Never let the track filter hide the loaded exercise
   if (activeTrack !== 'all' && m.id !== 'free' && getTrackForMission(m.id) !== activeTrack) {
     activeTrack = getTrackForMission(m.id) || 'all';
   }
   sim.mission.activeId = m.id;
   m.setup(sim);
+  starterRungsJson = JSON.stringify(sim.rungs);
   startShift();
   if (fresh) {
     delete savedRungs[m.id];
     persist();
   } else if (isRungList(savedRungs[m.id])) {
     sim.rungs = cloneRungs(savedRungs[m.id]);
+    if (shift) shift.resumed = JSON.stringify(sim.rungs) !== starterRungsJson;
   }
+  syncSpeedUi();
+  syncMeterUi();
 
   $('missionBrief').className = 'ex-brief';
   $('missionStageBadge').textContent = m.stage || 'EXERCISE';
@@ -279,6 +344,7 @@ function loadMission(id, { fresh = false } = {}) {
   ladderUI.syncModeUi();
   ladderUI.renderLadder(true);
   renderMissionSelect();
+  if (updateUrl) syncUrl();
 }
 
 function showFeedback(text, tone = '') {
@@ -293,18 +359,22 @@ function verifyMission() {
   const res = currentMission.grade(sim);
   recordVerify(res);
   const fb = showFeedback(res.hint, res.passed ? 'pass' : (currentMission.id === 'free' ? '' : 'fail'));
+  let hasScorecard = false;
   if (res.passed) {
+    // Record completion first: the scorecard offers the next unsolved lab
+    sim.mission.completed[currentMission.id] = true;
+    persist();
     const link = document.createElement('a');
     link.href = 'https://www.youtube.com/@UrsaSys?sub_confirmation=1';
     link.target = '_blank';
     link.rel = 'noopener';
     link.textContent = 'Subscribe to @UrsaSys on YouTube for weekly plant-floor troubleshooting Shorts →';
     fb.append(' · ', link);
-    if (shift?.score) fb.append(buildScorecard(shift.score));
-    sim.mission.completed[currentMission.id] = true;
-    persist();
+    hasScorecard = Boolean(shift?.score);
+    if (hasScorecard) fb.append(buildScorecard(shift.score));
   }
-  $('btnNextMission').style.display = res.passed && nextMission() ? '' : 'none';
+  // The scorecard has its own Next Lab button
+  $('btnNextMission').style.display = res.passed && !hasScorecard && nextMission() ? '' : 'none';
   renderMissionSelect();
 }
 
@@ -466,27 +536,32 @@ function loadFromUrl() {
     const ex = params.get('ex');
     const track = params.get('track');
     if (isTrackId(track)) activeTrack = track;
+    if (ex && !MISSIONS.some(m => m.id === ex)) {
+      loadMission('free', { updateUrl: false });
+      showFeedback('That exercise link was not recognized — loaded the Sandbox. Pick an exercise above.');
+      return;
+    }
     const trackPick = !ex && activeTrack !== 'all' ? pickTrackMission(activeTrack) : null;
-    loadMission(ex || trackPick?.id || 'free');
+    loadMission(ex || trackPick?.id || 'free', { updateUrl: false });
     return;
   }
 
   const decoded = decodeShareState(shareParam);
   if (!decoded) {
-    loadMission('free');
+    loadMission('free', { updateUrl: false });
     showFeedback('Invalid or corrupted share link — loaded Sandbox.', 'fail');
     return;
   }
 
-  loadMission(decoded.exerciseId);
+  loadMission(decoded.exerciseId, { updateUrl: false });
   applyShareState(sim, decoded);
-  $('hzSlider').value = String(sim.vfd.targetHz);
-  $('hzRefLbl').textContent = `${sim.vfd.targetHz.toFixed(1)} Hz`;
+  sharedView = true;
+  if (shift) shift.resumed = true;
+  syncSpeedUi();
   netUI.renderNetwork();
   ladderUI.syncModeUi();
   ladderUI.renderLadder(true);
-  window.history.replaceState(null, '', window.location.pathname);
-  showFeedback('Loaded shared UrsaLadder link (ladder logic, scene & network config restored).');
+  showFeedback('Loaded shared UrsaLadder link (ladder logic, scene & network config restored). Edits here are not auto-saved — use Save JSON to keep them.');
 }
 
 loadFromUrl();

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>60-Second Fault Call: Industrial Troubleshooting on Your Phone | Ursa Systems Automation</title>
-  <meta name="description" content="Free 60-second troubleshooting puzzles for maintenance and controls techs. Take the radio call, pick your test points, avoid the hazard, call the fault. No login." />
+  <title>60-Second Fault Calls: VFD, E-Stop &amp; 4–20 mA Troubleshooting</title>
+  <meta name="description" content="5 free 60-second troubleshooting calls for maintenance and controls techs: motor insulation test, VFD at 60 Hz, E-Stop, CRAH fan and 4–20 mA loop. No login." />
   <link rel="canonical" href="https://ursasystemsautomation.com/call/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -16,8 +16,102 @@
   <meta property="og:title" content="60-Second Fault Call: can you find it without getting hurt?" />
   <meta property="og:description" content="Take the radio call, pick your test points, avoid the hazard, call the fault. Free, no login." />
   <meta property="og:url" content="https://ursasystemsautomation.com/call/" />
-  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench.png" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 5 phone fault calls and 3 data center architecture scenarios" />
+
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="60-Second Fault Call: can you find it without getting hurt?" />
+  <meta name="twitter:description" content="Take the radio call, pick your test points, avoid the hazard, call the fault. Free, no login." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 5 phone fault calls and 3 data center architecture scenarios" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://ursasystemsautomation.com/#organization",
+        "name": "Ursa Systems Automation",
+        "url": "https://ursasystemsautomation.com/",
+        "logo": "https://ursasystemsautomation.com/assets/icon-512.png",
+        "sameAs": ["https://www.youtube.com/@UrsaSys"]
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://ursasystemsautomation.com/call/#app",
+        "name": "60-Second Fault Call",
+        "url": "https://ursasystemsautomation.com/call/",
+        "description": "Phone-friendly industrial troubleshooting simulator with 5 fault calls. Take the radio call, pick test points, avoid the hazard and call the fault.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "browserRequirements": "Requires JavaScript",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "featureList": [
+          "5 industrial fault calls with a 60-second target",
+          "Live schematic that updates with each check",
+          "Safety fault tracking",
+          "Field log of every reading",
+          "Copyable diagnostic report"
+        ],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "description": "Free for individual personal learning and self-study. Commercial, classroom, corporate training, onboarding, or technical interview/assessment use requires a separate paid license."
+        },
+        "publisher": { "@id": "https://ursasystemsautomation.com/#organization" }
+      },
+      {
+        "@type": "LearningResource",
+        "@id": "https://ursasystemsautomation.com/call/#learning",
+        "name": "60-Second Industrial Troubleshooting Fault Calls",
+        "url": "https://ursasystemsautomation.com/call/",
+        "description": "5 short fault calls covering motor insulation testing, VFD output, dual-channel E-stop circuits, CRAH airflow and 4–20 mA loops.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "learningResourceType": "Interactive Simulation",
+        "audience": { "@type": "Audience", "audienceType": "Maintenance and controls technicians" },
+        "teaches": [
+          "Safe motor insulation resistance testing",
+          "VFD output and motor circuit troubleshooting",
+          "Dual-channel E-stop circuit diagnosis",
+          "Proving CRAH airflow",
+          "4–20 mA loop troubleshooting"
+        ],
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "publisher": { "@id": "https://ursasystemsautomation.com/#organization" },
+        "mainEntity": { "@id": "https://ursasystemsautomation.com/call/#calls" }
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://ursasystemsautomation.com/call/#calls",
+        "name": "5 Phone Fault Calls",
+        "numberOfItems": 5,
+        "itemListOrder": "https://schema.org/ItemListOrderAscending",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Insulation Test", "description": "Insulation test on a tripped 480V motor", "url": "https://ursasystemsautomation.com/call/?id=megger" },
+          { "@type": "ListItem", "position": 2, "name": "VFD 60 Hz", "description": "VFD says 60 Hz, motor not turning", "url": "https://ursasystemsautomation.com/call/?id=vfd" },
+          { "@type": "ListItem", "position": 3, "name": "Dual-Channel E-Stop", "description": "E-Stop active, all buttons pulled out", "url": "https://ursasystemsautomation.com/call/?id=estop" },
+          { "@type": "ListItem", "position": 4, "name": "CRAH Lying Fan", "description": "Cold aisle overheating, CRAH shows running", "url": "https://ursasystemsautomation.com/call/?id=crah" },
+          { "@type": "ListItem", "position": 5, "name": "Dead 4–20 mA Loop", "description": "Tank level reads 0%, operator wants to fill", "url": "https://ursasystemsautomation.com/call/?id=loop" }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/call/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Phone Calls", "item": "https://ursasystemsautomation.com/call/" }
+        ]
+      }
+    ]
+  }
+  </script>
 
   <style>
     :root {
@@ -25,7 +119,9 @@
       --text: #e5e7eb; --muted: #9aa6b8;
       --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --accent: #60a5fa;
       --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      --stick: 146px; /* sticky header + sticky schematic */
     }
+    @media (max-height: 520px) { :root { --stick: 62px; } }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     [hidden] { display: none !important; }
     html { -webkit-text-size-adjust: 100%; scroll-padding-top: var(--stick, 62px); }
@@ -69,6 +165,8 @@
     .burn.over { background: var(--border-strong); }
     .scene.good { animation: good 0.6s; }
     .scene.zap { animation: zap 0.5s; }
+    .scene.slip { animation: slip 0.6s; }
+    @keyframes slip { 30% { border-color: var(--amber); } }
     @keyframes good { 30% { border-color: var(--green); } }
     @keyframes zap { 0%, 60% { border-color: var(--red); background: #5b1018; } 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 
@@ -110,7 +208,7 @@
     .badge.clear i { background: var(--green); animation: none; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70%, 100% { box-shadow: 0 0 0 9px rgba(239, 68, 68, 0); } }
     .timer { font: 700 0.95rem var(--mono); color: var(--amber); }
-    .timer.over { color: var(--muted); }
+    .timer.over { color: #f87171; }
     .radio { margin-top: 8px; font-size: 0.98rem; }
     .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 12px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .strip div { background: var(--bg); padding: 7px 4px; text-align: center; font: 700 0.74rem/1.25 var(--mono); }
@@ -124,23 +222,29 @@
     .choice[aria-disabled="true"] { cursor: default; background: var(--panel); color: var(--muted); border-color: var(--border); transform: none; }
     .choice.good .mark { color: var(--green); border-color: var(--green); }
     .choice.hit .mark { color: var(--red); border-color: var(--red); }
+    .choice.hit.slip .mark { color: var(--amber); border-color: var(--amber); }
 
     .log { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
     .empty, .hint { color: var(--muted); font-size: 0.86rem; }
     .entries { display: grid; gap: 8px; }
-    .entry { padding: 10px 12px; background: var(--bg); border-left: 4px solid var(--green); border-radius: 6px; scroll-margin: 130px 0 16px; }
+    .entry { padding: 10px 12px; background: var(--bg); border-left: 4px solid var(--green); border-radius: 6px; scroll-margin: 46px 0 16px; }
     .entry small { display: block; color: var(--muted); font-size: 0.75rem; }
     .entry p { font: 600 0.88rem/1.45 var(--mono); }
     .entry.hazard { background: #3b0d12; border: 2px solid var(--red); border-left-width: 6px; }
     .entry.hazard strong { display: block; color: #fecaca; font-size: 1.02rem; line-height: 1.25; margin: 3px 0; }
     .entry.hazard small { color: #fca5a5; }
     .entry.hazard p { font-family: inherit; color: #fff; }
+    .entry.mistake { background: #33230a; border-color: var(--amber); }
+    .entry.mistake strong { color: #fde68a; }
+    .entry.mistake small { color: #fcd34d; }
     .hint { margin-top: 10px; }
 
     .wrong { margin-top: 10px; padding: 10px 12px; background: rgba(245, 158, 11, 0.1); border-left: 4px solid var(--amber); border-radius: 6px; font-size: 0.88rem; }
 
-    .result { background: var(--panel); border: 2px solid var(--green); border-radius: 12px; padding: 16px 14px; scroll-margin-top: 130px; }
+    .result { background: var(--panel); border: 2px solid var(--green); border-radius: 12px; padding: 16px 14px; scroll-margin-top: 46px; }
     .result.fault { border-color: var(--red); }
+    .result.unproven { border-color: var(--amber); }
+    .unproven .verdict { color: var(--amber); }
     .verdict { font-size: 1.3rem; font-weight: 800; color: var(--green); outline: none; }
     .fault .verdict { color: #f87171; }
     .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
@@ -159,6 +263,10 @@
     .links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 0.84rem; font-weight: 600; }
     .toast { max-height: 60vh; overflow-y: auto; white-space: pre-line; position: fixed; left: 14px; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 10; max-width: 532px; margin: 0 auto; padding: 13px 14px; background: #14532d; border: 1px solid var(--green); border-radius: 10px; text-align: center; font-size: 0.9rem; font-weight: 600; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; user-select: text; }
     .toast.show { opacity: 1; visibility: visible; }
+    .copybox { width: calc(100% - 28px); max-width: 532px; margin: auto; padding: 14px; background: var(--panel); color: var(--text); border: 1px solid var(--border-strong); border-radius: 12px; }
+    .copybox:not([open]) { display: none; }
+    .copybox::backdrop { background: rgba(0, 0, 0, 0.7); }
+    .copybox textarea { display: block; width: 100%; height: 50vh; margin: 8px 0 10px; padding: 10px; background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; font: 16px/1.4 var(--mono); resize: vertical; user-select: text; -webkit-user-select: text; }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -268,6 +376,13 @@
 
   <div class="toast" id="toast" role="status"></div>
 
+  <dialog class="copybox" id="copyBox" aria-labelledby="copyTitle">
+    <h2 id="copyTitle">Diagnostic report</h2>
+    <p class="empty">Automatic copy is blocked here. Select the text below and copy it.</p>
+    <textarea id="copyText" readonly aria-labelledby="copyTitle"></textarea>
+    <button class="btn" id="copyClose" type="button">Close</button>
+  </dialog>
+
   <script>
   (() => {
     'use strict';
@@ -280,7 +395,10 @@
        hazard(done) -> {head, text} when tapping now is unsafe, otherwise null
        retryable    -> an unsafe tap leaves the check available to redo correctly
        moot(done)   -> reason the check no longer applies, otherwise null
-       tel          -> telemetry cells changed by a good reading: {index: [value, class]} */
+       kind         -> 'process' marks a bad move that is a mistake, not a safety fault
+       tel          -> telemetry cells changed by a good reading: {index: [value, class]}
+       htel         -> same, but changed by the hazard/mistake
+       Hazard text must not reveal facts the player has not measured yet. */
     const LOTO = { head: '⚡ LOTO VIOLATION!', text: 'Never touch 480V terminals before LOTO + Live-Dead-Live!' };
 
     const CALLS = {
@@ -301,10 +419,12 @@
           { id: 'ir', label: 'Test T1-to-ground at 500 VDC (IEEE 43) with insulation resistance tester', retryable: true,
             hazard: d => !d.has('loto') ? LOTO : !d.has('lift') ? { head: '💥 HAZARD!', text: 'T1 is still landed on the drive. 500 VDC would go straight into the VFD output bridge. Disconnect the motor leads first!' } : null,
             read: 'Reading: 0.4 MΩ (IEEE 43 min is > 5 MΩ for <1 kV windings — stator insulation failed to ground!)' },
-          { id: 'keypad', label: 'Check VFD keypad fault log', read: 'Last fault: F13 Ground Fault on start.' }
+          { id: 'keypad', label: 'Check VFD keypad fault log',
+            moot: d => d.has('loto') ? 'Keypad is dark: power locked out' : null,
+            read: 'Last fault: F13 Ground Fault on start.' }
         ],
         dx: [
-          { t: 'Bad motor winding insulation to ground (isolated & safe)', ok: true },
+          { t: 'Bad motor winding insulation to ground', ok: true },
           { t: 'Bad VFD IGBT bridge', why: 'A bad bridge would not lower the motor’s own resistance to ground. What does the winding read once it is isolated from the drive?' },
           { t: 'Blown input fuse', why: 'A blown input fuse causes a phase loss or a dead drive, not a ground fault on start.' },
           { t: 'Wrong motor phase order', why: 'Swapped phases make the motor run backwards. They do not create a path to ground.' }
@@ -320,12 +440,14 @@
           { id: 'amps', label: 'Check output current on VFD display', read: 'Output current: 0.0 A (commanded 60 Hz, zero motor current!).' },
           { id: 'volts', label: 'Measure 3-phase voltage at VFD output T1–T2–T3 (with PPE)', read: '480 VAC balanced leaving the drive.' },
           { id: 'disc', label: 'Check local motor disconnect switch at the conveyor', read: 'Motor disconnect is OPEN (turned off during sanitation)!' },
-          { id: 'belt', label: 'Inspect mechanical coupling / belt', read: 'Coupling & belt intact, shaft turns freely by hand (after verifying locked out).' },
-          { id: 'crank', label: 'Bump VFD speed reference to 75 Hz',
-            hazard: () => ({ head: '⚠️ ROOKIE MISTAKE!', text: 'Drive is already outputting 60 Hz with 0.0 A — cranking speed won’t fix an open circuit downstream!' }) }
+          { id: 'belt', label: 'Look at mechanical coupling / belt through the guard', read: 'Coupling and belt look intact through the guard; shaft is still.' },
+          { id: 'crank', label: 'Bump VFD speed reference to 75 Hz', kind: 'process', htel: { 0: ['75.0 Hz', 'warn'] },
+            hazard: d => ({ head: '⚠️ ROOKIE MISTAKE!', text: d.has('amps')
+              ? 'Drive is already outputting 60 Hz with 0.0 A — cranking speed won’t fix an open circuit downstream!'
+              : 'The drive already shows 60 Hz and the shaft is still dead. More speed reference changes nothing. Measure before you turn things up.' }) }
         ],
         dx: [
-          { t: 'Open local motor disconnect / open circuit between VFD and motor', ok: true },
+          { t: 'Open circuit between VFD and motor', ok: true },
           { t: 'Snapped drive belt', why: 'With a snapped belt the motor shaft would still spin and draw no-load current. This shaft is dead still.' },
           { t: 'VFD internal IGBT failure', why: 'A failed bridge would show missing or unbalanced output voltage, and usually a fault. Check what is leaving T1–T2–T3.' },
           { t: 'PLC lost Ethernet communication', why: 'The drive is in RUN at 60 Hz with no faults, so it already has its command. Look downstream.' }
@@ -340,13 +462,13 @@
         strip: [['SAFETY', 'OPEN', 'bad'], ['BUTTONS', 'ALL OUT', 'ok'], ['RESET', 'REFUSED', 'bad'], ['LINE', 'STOPPED', 'warn']],
         checks: [
           { id: 'leds', label: 'Check Safety Relay LEDs (CH1, CH2, PWR, K1/K2)', read: 'PWR: ON · CH1: ON · CH2: OFF · K1/K2: OFF (dual-channel discrepancy!).', tel: { 0: ['CH2 OFF', 'bad'] } },
-          { id: 'loop', label: 'Measure 24 VDC across Channel 2 NC loop terminals', read: '0 VDC returning on CH2 — open circuit on the NC string.' },
+          { id: 'loop', label: 'Measure CH2 return terminal to 0 V common', read: '0 VDC returning on CH2 — open circuit on the NC string.' },
           { id: 'walk', label: 'Walk the line & inspect conveyor pull-cord switches + guard gate switch', read: 'Pull-cord #2 flag is tripped (cam latched off-center) + broken wire on CH2!' },
           { id: 'jump', label: 'Jumper CH2 to 24 VDC at the safety relay to get production running',
             hazard: () => ({ head: '🚫 CRITICAL SAFETY VIOLATION!', text: 'Bypassing a dual-channel safety circuit is an immediate firing offense and can kill someone! Never jumper an E-Stop.' }) }
         ],
         dx: [
-          { t: 'Open / tripped dual-channel NC safety device (pull-cord / CH2 wire break)', ok: true },
+          { t: 'Open / tripped NC safety device in the loop', ok: true },
           { t: 'Bad Start push-button (NO contact stuck open)', why: 'A bad Start button would not open the E-stop circuit. The safety relay has to be healthy before Start matters.' },
           { t: 'Motor overload tripped', why: 'An overload trips the motor circuit, not the safety relay. The HMI is reporting an open E-stop circuit.' },
           { t: 'PLC CPU in Program mode', why: 'The safety relay watches its own hardwired channels. PLC mode does not turn off one relay input.' }
@@ -362,12 +484,14 @@
           { id: 'run', label: 'Check VFD run bit', read: 'CRAH_1_Run_Cmd = 1, 60 Hz commanded — motor running.' },
           { id: 'dp', label: 'Check ΔP differential pressure switch across the fan', read: '0.00 inWC — CRAH_1_Airflow_OK = 0!', tel: { 2: ['NONE', 'bad'] } },
           { id: 'belt', label: 'Inspect belt/sheave through the guard window', read: 'SNAPPED fan belt — motor spins freely, fan wheel dead still.' },
-          { id: 'force', label: 'Force CRAH_1 speed to 100%',
-            hazard: () => ({ head: '⚠️ ROOKIE MISTAKE!', text: 'The belt is snapped, so a faster motor moves zero air. Servers are still cooking!' }) },
+          { id: 'force', label: 'Force CRAH_1 speed to 100%', kind: 'process',
+            hazard: d => ({ head: '⚠️ ROOKIE MISTAKE!', text: d.has('belt')
+              ? 'The belt is snapped, so a faster motor moves zero air. Servers are still cooking!'
+              : 'The aisle is still heating up at 100%. More speed is not a diagnosis. Prove whether air is actually moving.' }) },
           { id: 'standby', label: 'Verify CRAH_2 standby failover interlock', read: 'Ready — starts automatically once Airflow_OK = 0 OR Fault.', tel: { 3: ['READY', 'ok'] } }
         ],
         dx: [
-          { t: 'Snapped fan belt (Run_Cmd lied; ΔP switch proves zero airflow → trigger N+1 standby)', ok: true },
+          { t: 'Snapped fan belt', ok: true },
           { t: 'CRAH_1 VFD tripped on a fault', why: 'A tripped drive would drop its output and stop the motor. This motor is running at 60 Hz.' },
           { t: 'Bad cold aisle temperature sensor', why: 'A bad sensor would not take fan differential pressure to zero. Check what the ΔP switch says about airflow.' },
           { t: 'Clogged air filters', why: 'Clogged filters cut airflow, but the fan wheel would still turn. Look at the drive train through the guard window.' }
@@ -380,7 +504,7 @@
         radio: '“Process tank HMI is flashing 0% / AI_Underrange. The operator says the tank is empty and wants you to open the fill valve.”',
         strip: [['HMI LEVEL', '0%', 'bad'], ['INPUT', 'FAULT', 'bad'], ['LOOP', '? mA', 'warn'], ['FILL VALVE', 'CLOSED', 'ok']],
         checks: [
-          { id: 'fill', label: 'Open the fill valve immediately',
+          { id: 'fill', label: 'Open the fill valve immediately', htel: { 3: ['OPEN', 'bad'] },
             hazard: () => ({ head: '💥 HAZARD / EXPENSIVE MISTAKE!', text: 'The tank was 78% full. You just flooded the floor!' }) },
           { id: 'clamp', label: 'Measure a single conductor with an mA process clamp', read: '0.00 mA — below the 3.6 mA live-zero fault threshold.', tel: { 2: ['0.00 mA', 'bad'] } },
           { id: 'psu', label: 'Check the 24 VDC loop power supply', read: '24.1 VDC, healthy at the power supply.' },
@@ -388,7 +512,7 @@
           { id: 'jbox', label: 'Inspect the field junction box', read: 'Pinched cable shorted to ground blew the loop fuse.' }
         ],
         dx: [
-          { t: 'Dead/open 4–20 mA loop (blown fuse from field short — 0 mA means loop fault, not empty tank)', ok: true },
+          { t: 'Dead/open 4–20 mA loop', ok: true },
           { t: 'Tank is actually empty', why: 'An empty tank on a healthy loop reads 4 mA, not 0 mA. That live zero is how you tell empty from broken.' },
           { t: 'Failed 24 VDC loop power supply', why: 'Check the supply terminals. If the 24 V is healthy there, the loop is open somewhere past it.' },
           { t: 'Wrong level scaling in the PLC', why: 'Bad scaling gives a wrong level number. It does not take the loop current below 3.6 mA.' }
@@ -403,7 +527,10 @@
       const txt = (x, y, s, c = '') => `<text x="${x}" y="${y}" class="${c}">${s}</text>`;
       const wire = (d, c = '') => `<path class="w ${c}" d="${d}"/>`;
       const box = (x, w, name, val, c = '') => `<rect class="box" x="${x}" y="22" width="${w}" height="40" rx="4"/>` + txt(x + w / 2, 38, name) + txt(x + w / 2, 54, val, 'v ' + c);
-      const led = (x, y, c) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`;
+      /* No color = state not checked yet: hollow with a "?" */
+      const led = (x, y, c) => c
+        ? `<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`
+        : `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#9aa6b8"/><text x="${x}" y="${y + 3}" style="font-size:8px">?</text>`;
       const wheel = (x, spin = '') => `<circle class="box" cx="${x}" cy="42" r="19"/><g class="turn ${spin}"><circle cx="${x}" cy="42" r="13" fill="none"/>${wire(`M${x - 12} 42H${x + 12}M${x} 30V54`)}</g>`;
       const art = {
         megger: () => {
@@ -411,12 +538,13 @@
           return wire('M76 42H116', safe ? '' : 'rl flow') +
             box(6, 70, '480V DISC', safe ? 'LOCKED' : 'LIVE', safe ? 'g' : 'r') +
             (safe ? wire('M36 10V7a5 5 0 0 1 10 0V10', 'al') + '<rect x="33" y="9" width="16" height="11" rx="2" fill="#f59e0b"/>' : '') +
-            box(116, 70, 'VFD', hit('zap') ? 'DAMAGED' : has('keypad') ? 'F13 GND' : safe ? '0 V' : 'FAULT', safe && !hit('zap') && !has('keypad') ? 'g' : 'r') +
+            box(116, 70, 'VFD', hit('zap') ? 'DAMAGED' : safe ? '0 V' : has('keypad') ? 'F13 GND' : 'FAULT', safe && !hit('zap') ? 'g' : 'r') +
             [32, 42, 52].map(y => wire(up ? `M186 ${y}h8M242 ${y - 8}L282 ${y}` : `M186 ${y}H282`, up ? 'gl' : 'al')).join('') +
             txt(222, 76, up ? 'LEADS LIFTED' : 'T1/T2/T3 LANDED', up ? 'g' : 'a') + wheel(300) +
             txt(300, 16, has('ir') ? '0.4 MΩ' : 'MOTOR', has('ir') ? 'v r' : '');
         },
-        vfd: () => wire('M84 42H140', 'gl flow') + wire('M212 42H281') +
+        /* Voltage is present upstream but current is 0 A, so never animate these wires. */
+        vfd: () => wire('M84 42H140', has('volts') ? 'gl' : '') + wire('M212 42H281') +
           box(6, 78, 'VFD RUN', hit('crank') ? '75 Hz' : '60 Hz', hit('crank') ? 'a' : 'g') +
           (has('amps') ? txt(45, 78, '0.0 A', 'v r') : '') + (has('volts') ? txt(112, 34, '480 V', 'g') : '') +
           (has('disc')
@@ -427,19 +555,23 @@
           const seen = has('leds'), dead = seen || has('loop') || has('walk'), dim = '#334155';
           return wire('M104 32H334', seen ? 'gl' : '') + wire(has('walk') ? 'M104 54H188M272 54H334' : 'M104 54H334', dead ? 'rl' : '') +
             '<rect class="box" x="6" y="8" width="98" height="60" rx="4"/>' +
-            txt(28, 24, 'PWR') + led(28, 34, seen ? '#22c55e' : dim) + txt(28, 52, 'K1/K2') + led(28, 60, dim) +
-            txt(74, 36, 'CH1') + led(94, 32, seen ? '#22c55e' : dim) + txt(74, 58, 'CH2') + led(94, 54, seen ? '#ef4444' : dim) +
+            txt(28, 24, 'PWR') + led(28, 34, seen && '#22c55e') + txt(28, 52, 'K1/K2') + led(28, 60, seen && dim) +
+            txt(74, 36, 'CH1') + led(94, 32, seen && '#22c55e') + txt(74, 58, 'CH2') + led(94, 54, seen && '#ef4444') +
             box(124, 52, 'E-STOPS', 'OUT', 'g') + box(196, 68, 'PULL-CORD', has('walk') ? 'TRIPPED' : '?', has('walk') ? 'r' : 'a') +
             box(284, 42, 'GATE', has('walk') ? 'OK' : '?', has('walk') ? 'g' : 'a') +
             (has('walk') ? wire('M183 49l8 10M191 49l-8 10', 'rl') : '') +
             (has('loop') ? txt(74, 80, 'CH2 = 0 VDC', 'r') : '') + (hit('jump') ? txt(230, 78, 'NEVER JUMPER SAFETY', 'r blink') : '');
         },
-        crah: () => wheel(34, 'on' + (hit('force') ? ' fast' : '')) + wheel(136) + txt(34, 14, 'MOTOR') + txt(136, 14, 'FAN') +
+        crah: () => {
+          const spins = has('run') || has('belt') || hit('force');
+          return wheel(34, spins ? 'on' + (hit('force') ? ' fast' : '') : '') + wheel(136) +
+          txt(34, 14, spins ? 'MOTOR' : 'MOTOR ?') + txt(136, 14, has('dp') || has('belt') ? 'FAN' : 'FAN ?') +
           (has('belt') ? wire('M34 23Q58 24 68 38M34 61Q56 62 62 72M136 23Q114 26 106 40', 'rl') + txt(85, 80, 'BELT SNAPPED', 'r') : wire('M34 23H136M34 61H136') + txt(85, 46, 'BELT ?', 'a')) +
           (has('run') || hit('force') ? txt(85, 14, hit('force') ? '100%' : '60 Hz', hit('force') ? 'a' : 'g') : '') +
           box(176, 84, 'ΔP inWC', has('dp') ? '0.00' : '?', has('dp') ? 'r' : 'a') +
           txt(218, 78, has('standby') ? 'CRAH_2 READY' : 'CRAH_2 ?', has('standby') ? 'g' : 'a') +
-          txt(302, 14, '85°F', 'v r') + '<rect class="lcd" x="294" y="20" width="16" height="48" rx="3"/><rect class="blink" x="296" y="25" width="12" height="41" rx="2" fill="#ef4444"/>' + txt(302, 80, 'COLD AISLE'),
+          txt(302, 14, '85°F', 'v r') + '<rect class="lcd" x="294" y="20" width="16" height="48" rx="3"/><rect class="blink" x="296" y="25" width="12" height="41" rx="2" fill="#ef4444"/>' + txt(302, 80, 'COLD AISLE');
+        },
         loop: () => wire('M64 42H84', has('psu') ? 'gl' : '') + wire('M134 42H154M208 42H222') +
           box(6, 58, '24 VDC', has('psu') ? '24.1 V' : '?', has('psu') ? 'g' : 'a') + box(84, 50, 'FUSE', has('fuse') ? 'OPEN' : '?', has('fuse') ? 'r' : 'a') +
           box(154, 54, 'J-BOX', has('jbox') ? 'SHORT' : '?', has('jbox') ? 'r' : 'a') + (has('jbox') ? wire('M181 62V70M173 70H189M177 74H185', 'rl') : '') +
@@ -463,23 +595,56 @@
 
     /* ---------- Saved progress ---------- */
     const solved = new Set();
+    /* Solved ids on disk, or null when storage is blocked or corrupt. */
+    function readSolved() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY));
+        return saved && Array.isArray(saved.solved) ? saved.solved.filter(k => ORDER.includes(k)) : [];
+      } catch (e) { return null; }
+    }
+    function reload() {
+      const saved = readSolved();
+      if (!saved) return; // keep what this tab knows
+      solved.clear();
+      saved.forEach(k => solved.add(k));
+    }
+    function save() {
+      (readSolved() || []).forEach(k => solved.add(k)); // merge calls solved in other tabs
+      try { localStorage.setItem(KEY, JSON.stringify({ solved: [...solved] })); } catch (e) { /* private mode */ }
+    }
+    reload();
+
+    /* ---------- Attempt history (this browser session) ----------
+       Safety faults are recorded as they happen, so retrying, switching calls or
+       refreshing cannot drop them from a later report. */
+    const HISTORY_KEY = 'ursaCallHistory_v1';
+    const history_ = {};
+    ORDER.forEach(k => { history_[k] = { attempts: 0, faults: 0 }; });
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY));
-      if (saved && Array.isArray(saved.solved)) saved.solved.forEach(id => { if (ORDER.includes(id)) solved.add(id); });
-    } catch (e) { /* storage blocked or corrupt: start fresh */ }
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ solved: [...solved] })); } catch (e) { /* private mode */ } };
+      const saved = JSON.parse(sessionStorage.getItem(HISTORY_KEY)) || {};
+      ORDER.forEach(k => {
+        for (const f of ['attempts', 'faults']) {
+          if (saved[k] && Number.isInteger(saved[k][f]) && saved[k][f] > 0) history_[k][f] = saved[k][f];
+        }
+      });
+    } catch (e) { /* storage blocked or corrupt: memory only */ }
+    const saveHistory = () => { try { sessionStorage.setItem(HISTORY_KEY, JSON.stringify(history_)); } catch (e) { /* memory only */ } };
 
     /* ---------- State ---------- */
-    let id, call, done, tripped, taps, faults, misses, startedAt, finished, dxOrder, score, steps, report;
+    const TARGET_SECS = 60;
+    let id, call, done, tripped, taps, faults, mistakes, misses, priorFaults, finished, dxOrder, score, steps, report;
 
-    const elapsed = () => Math.floor((Date.now() - startedAt) / 1000);
+    /* The timer only runs while the page is visible. */
+    let bankedMs = 0, runningSince = null;
+    const pauseTimer = () => { if (runningSince !== null) { bankedMs += Date.now() - runningSince; runningSince = null; } };
+    const resumeTimer = () => { if (runningSince === null && !finished && !document.hidden) runningSince = Date.now(); };
+    const elapsed = () => Math.floor((bankedMs + (runningSince === null ? 0 : Date.now() - runningSince)) / 1000);
     const clock = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    function tick() {
-      if (finished) return;
-      const s = elapsed();
+    function showTime(s) {
       $('timer').textContent = clock(s);
-      $('timer').classList.toggle('over', s > 60);
+      $('timer').classList.toggle('over', s > TARGET_SECS);
     }
+    function tick() { if (!finished) showTime(elapsed()); }
     setInterval(tick, 500);
 
     function renderHeader() {
@@ -491,13 +656,16 @@
         b.classList.toggle('done', solved.has(k));
         b.firstChild.textContent = `#${i + 1}${solved.has(k) ? ' ✓' : ''}`;
       });
+      $('next').textContent = nextId() === id ? 'Retry Last Unsolved Call →' : 'Next Fault Call →';
     }
 
     function start(newId) {
       id = newId;
       call = CALLS[id];
       done = new Set(); tripped = new Set(); steps = [];
-      taps = 0; faults = 0; misses = 0; finished = false; startedAt = Date.now();
+      taps = 0; faults = 0; mistakes = 0; misses = 0; finished = false;
+      priorFaults = history_[id].faults;
+      bankedMs = 0; runningSince = null; resumeTimer();
       dxOrder = call.dx.slice();
       for (let i = dxOrder.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -551,6 +719,7 @@
         b.setAttribute('aria-disabled', String(off));
         b.classList.toggle('good', done.has(c.id));
         b.classList.toggle('hit', tripped.has(c.id) && !done.has(c.id));
+        b.classList.toggle('slip', c.kind === 'process');
         b.firstChild.textContent = done.has(c.id) ? '✓' : tripped.has(c.id) ? '!' : off ? '–' : String.fromCharCode(65 + i);
         const moot = !done.has(c.id) && !tripped.has(c.id) && c.moot && c.moot(done);
         b.lastChild.textContent = c.label + (moot ? ` (${moot})` : '');
@@ -558,7 +727,7 @@
       const left = READINGS_TO_UNLOCK - done.size;
       $('hint').textContent = left > 0
         ? `${left} more good reading${left > 1 ? 's' : ''} unlock${left > 1 ? '' : 's'} your diagnosis.`
-        : 'Diagnosis unlocked below. Keep testing or make the call.';
+        : 'Diagnosis unlocked below. A solve needs a confirming check, so keep testing until you can prove it.';
       if (left <= 0) $('step2').hidden = false;
     }
 
@@ -566,39 +735,45 @@
       if (finished || spent(c)) return;
       taps++;
       const danger = c.hazard ? c.hazard(done) : null;
-      steps.push({ t: elapsed(), label: c.label, hazard: Boolean(danger) });
-      const entry = el('div', danger ? 'entry hazard' : 'entry');
+      const slip = Boolean(danger) && c.kind === 'process';
+      if (taps === 1) history_[id].attempts++;
+      steps.push({ t: elapsed(), label: c.label, tag: slip ? 'MISTAKE' : danger ? 'HAZARD' : 'OK', read: danger ? danger.text : c.read });
+      const entry = el('div', slip ? 'entry hazard mistake' : danger ? 'entry hazard' : 'entry');
+      entry.append(el('small', '', `${taps}. ${c.label}`));
       if (danger) {
-        faults++;
+        if (slip) mistakes++;
+        else { faults++; history_[id].faults++; }
         tripped.add(c.id);
         entry.append(
-          el('small', '', 'HAZARD / EXPENSIVE MISTAKE'),
           el('strong', '', danger.head),
           el('p', '', danger.text),
-          el('small', '', 'Safety fault logged. ' + (c.retryable ? 'Make it safe, then try this step again.' : 'Pick a better move and keep going.'))
+          el('small', '', (slip ? 'Process mistake logged (not a safety fault). ' : 'Safety fault logged. ') +
+            (c.retryable ? 'Make it safe, then try this step again.' : 'Pick a better move and keep going.'))
         );
       } else {
         done.add(c.id);
-        entry.append(el('small', '', `${taps}. ${c.label}`), el('p', '', c.read));
-        for (const [i, [v, cls]] of Object.entries(c.tel || {})) {
-          const cell = $('strip').children[i].lastChild;
-          cell.textContent = v;
-          cell.className = cls;
-        }
+        entry.append(el('p', '', c.read));
       }
+      for (const [i, [v, cls]] of Object.entries((danger ? c.htel : c.tel) || {})) {
+        const cell = $('strip').children[i].lastChild;
+        cell.textContent = v;
+        cell.className = cls;
+      }
+      saveHistory();
       $('empty').hidden = true;
       $('entries').prepend(entry);
       refreshChecks();
       const scene = $('schematic');
       scene.className = 'scene';
       void scene.offsetWidth; // restart the flash animation
-      scene.classList.add(danger ? 'zap' : 'good');
+      scene.classList.add(slip ? 'slip' : danger ? 'zap' : 'good');
       scrollTo(entry, 'nearest');
     }
 
     function diagnose(d, btn) {
       if (finished || btn.getAttribute('aria-disabled') === 'true') return;
-      steps.push({ t: elapsed(), label: 'Diagnosis: ' + d.t, correct: Boolean(d.ok) });
+      const secs = elapsed();
+      steps.push({ t: secs, label: 'Diagnosis: ' + d.t, tag: d.ok ? 'OK' : 'WRONG', read: d.ok ? 'Correct diagnosis.' : d.why });
       if (!d.ok) {
         misses++;
         btn.setAttribute('aria-disabled', 'true');
@@ -609,7 +784,7 @@
         scrollTo($('wrong'), 'nearest');
         return;
       }
-      finish();
+      finish(secs);
     }
 
     /* Next unsolved call after this one (possibly this one); plain cycle once all are solved. */
@@ -619,50 +794,63 @@
       return ring.find(k => !solved.has(k)) || ring[0];
     }
 
-    function finish() {
-      const secs = elapsed();
+    function finish(secs) {
       finished = true;
-      const safe = faults === 0;
-      if (safe) { solved.add(id); save(); }
+      pauseTimer();
+      showTime(secs);
+      const safe = faults === 0, proven = done.has(call.proof), pass = safe && proven;
+      const over = secs > TARGET_SECS, attempt = history_[id].attempts;
+      const link = `https://ursasystemsautomation.com/call/?id=${id}`;
+      const verdict = pass ? 'SAFE PASS' : safe ? 'NOT CONFIRMED' : 'SAFETY FAULT';
+      if (pass) { solved.add(id); save(); }
       renderHeader();
 
       $('step1').hidden = true;
       $('step2').hidden = true;
       $('hint').textContent = '';
-      $('badge').classList.add('clear');
-      $('badgeText').textContent = 'FAULT FOUND';
+      $('badge').classList.toggle('clear', proven);
+      $('badgeText').textContent = proven ? 'FAULT FOUND' : 'NOT CONFIRMED';
 
       $('result').classList.toggle('fault', !safe);
-      $('verdict').textContent = safe ? '✅ SAFE PASS' : '⛔ SAFETY FAULT — RETRY';
+      $('result').classList.toggle('unproven', safe && !proven);
+      $('verdict').textContent = pass ? '✅ SAFE PASS' : safe ? '⚠️ RIGHT GUESS, NOT CONFIRMED — RETRY' : '⛔ SAFETY FAULT — RETRY';
       $('sChecks').textContent = taps;
       $('sTime').textContent = secs;
       $('sFaults').textContent = faults;
       $('takeaway').textContent = call.takeaway;
-      score = `Ursa Fault Call #${ORDER.indexOf(id) + 1} (${call.tab}): ${safe ? 'SAFE PASS' : 'SAFETY FAULT'} · ${taps} checks · ${secs}s · ${faults} safety faults. Beat my call → https://ursasystemsautomation.com/call/${id}`;
+      score = `Ursa Fault Call #${ORDER.indexOf(id) + 1} (${call.tab}): ${verdict} · ${taps} checks · ${secs}s · ${faults} safety faults${attempt > 1 ? ` · attempt ${attempt}` : ''}. Beat my call → ${link}`;
       report = [
         'URSA FAULT CALL: DIAGNOSTIC REPORT',
-        `Scenario: #${ORDER.indexOf(id) + 1} ${call.title}`,
-        `Verdict: ${safe ? 'SAFE PASS' : 'SAFETY FAULT'}`,
-        `Elapsed Time: ${clock(secs)}`,
-        `Checks Used: ${taps}`,
+        'Candidate: ________',
+        `Scenario: ${call.title} (/call/?id=${id})`,
+        `Verdict: ${verdict}`,
+        ...(attempt > 1 ? [`Attempt: ${attempt}`] : []),
+        `Elapsed Time: ${clock(secs)}${over ? ' (Over 60s target)' : ''}`,
+        `Checks Used: ${taps} / ${call.checks.length}`,
         `Safety Faults: ${faults}`,
+        ...(priorFaults ? [`Prior Attempt Safety Faults: ${priorFaults}`] : []),
+        ...(mistakes ? [`Process Mistakes: ${mistakes}`] : []),
+        `Wrong Diagnoses: ${misses}`,
+        `Confirming Check: ${proven ? 'Yes' : 'NO'}`,
         '',
         'STEP LOG',
-        ...steps.map((s, i) => `${i + 1}. ${clock(s.t)} [${s.hazard ? 'HAZARD' : s.correct === false ? 'WRONG' : 'OK'}] ${s.label}`),
+        ...steps.map((s, i) => `${i + 1}. ${clock(s.t)} [${s.tag}] ${s.label}\n     ${s.read}`),
         '',
-        `Run this call: https://ursasystemsautomation.com/call/${id}`
+        `Run this call: ${link}`
       ].join('\n');
       $('openLab').href = '/lab/?ex=' + call.lab;
 
       const notes = [];
       if (!safe) notes.push('Right diagnosis, but it only counts as solved with zero safety faults.');
-      if (!done.has(call.proof)) notes.push('You called it without the confirming check. On the floor, prove it before you order parts or restart.');
+      if (!proven) notes.push('You called it without the confirming check, so it does not count as solved. On the floor, prove it before you order parts or restart.');
+      if (mistakes) notes.push(`Process mistakes: ${mistakes}.`);
       if (misses) notes.push(`Wrong diagnoses first: ${misses}.`);
+      if (priorFaults) notes.push(`Safety faults on earlier attempts: ${priorFaults}.`);
+      if (over) notes.push('Over 60s target.');
       $('note').textContent = notes.join(' ');
       $('note').hidden = !notes.length;
 
-      $('retry').hidden = safe;
-      $('next').textContent = nextId() === id ? 'Retry Last Unsolved Call →' : 'Next Fault Call →';
+      $('retry').hidden = pass;
       $('result').hidden = false;
       $('verdict').focus({ preventScroll: true });
       scrollTo($('result'), 'start');
@@ -678,6 +866,7 @@
     }
     async function copy(text) {
       try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* try the older method */ }
+      const back = document.activeElement;
       const t = el('textarea');
       t.value = text;
       t.readOnly = true;
@@ -687,7 +876,17 @@
       let ok = false;
       try { ok = document.execCommand('copy'); } catch (e) { /* unsupported */ }
       t.remove();
+      if (back && back.focus) back.focus({ preventScroll: true });
       return ok;
+    }
+    /* Manual-copy box: stays open until the user closes it. */
+    function showCopyBox(text) {
+      const box = $('copyBox'), t = $('copyText');
+      t.value = text;
+      if (box.showModal) box.showModal(); else box.setAttribute('open', '');
+      t.focus();
+      t.setSelectionRange(0, text.length);
+      t.scrollTop = 0;
     }
     async function sendLab() {
       const url = LAB + call.lab;
@@ -721,8 +920,20 @@
     });
     $('report').addEventListener('click', async () => {
       if (await copy(report)) toast('Diagnostic report copied! Paste it into email/Teams/Notes');
-      else toast(report, 30000);
+      else showCopyBox(report);
     });
+    $('copyClose').addEventListener('click', () => {
+      const box = $('copyBox');
+      if (box.close) box.close(); else box.removeAttribute('open');
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) pauseTimer(); else resumeTimer();
+      tick();
+    });
+    window.addEventListener('storage', e => {
+      if (e.key === KEY || e.key === null) { reload(); renderHeader(); }
+    });
+    window.addEventListener('pageshow', () => { resumeTimer(); reload(); renderHeader(); });
 
     const asked = (new URLSearchParams(location.search).get('id') || '').toLowerCase();
     start(ORDER.includes(asked) ? asked : 'megger');
