@@ -3,7 +3,7 @@
    are never refreshed inside one CACHE version, so returning visitors keep the old code until it changes. */
 'use strict';
 
-const CACHE = 'ursa-field-v5';
+const CACHE = 'ursa-field-v6';
 
 /* All or nothing: if one of these fails, the install fails and the old worker keeps its old cache */
 const REQUIRED_SHELL = [
@@ -30,6 +30,7 @@ const OPTIONAL_ALIASES = [
   '/guides/', '/guides/index.html',
   '/guides/loto-vfd-dcbus/', '/guides/ieee43-420ma/', '/guides/dual-channel-safety/',
   '/ursa40/summary/',
+  '/about/', '/privacy/', '/changelog/', '/bench/', '/LICENSE',
   '/favicon.svg', '/manifest.webmanifest',
   '/assets/icon-192.png', '/assets/icon-512.png', '/assets/icon-maskable-512.png', '/assets/apple-touch-icon.png'
 ];
@@ -47,6 +48,7 @@ const OFFLINE_REDIRECTS = {
   '/vfd': '/lab/?ex=m3_vfd60hz',
   '/estop': '/lab/?ex=m4_discrepancy',
   '/irtest': '/lab/?ex=m6_irtest',
+  '/megger': '/lab/?ex=m6_irtest',
   '/sorter': '/lab/?ex=m12_sorter_quest',
   '/tank': '/lab/?ex=m8_pumptank',
   '/datacenter': '/arch/'

@@ -101,7 +101,7 @@
           { "@type": "ListItem", "position": 31, "name": "4–20 mA loop reads 0 mA", "url": "https://ursasystemsautomation.com/lab/?ex=m7_analog420" },
           { "@type": "ListItem", "position": 32, "name": "Duplicate IP address on the OT VLAN" },
           { "@type": "ListItem", "position": 33, "name": "Ground loop from a shield grounded at both ends" },
-          { "@type": "ListItem", "position": 34, "name": "Serial trunk baud or parity mismatch (MS/TP and RTU)" },
+          { "@type": "ListItem", "position": 34, "name": "BACnet MS/TP baud or Modbus RTU baud / parity mismatch" },
           { "@type": "ListItem", "position": 35, "name": "Floating analog ground reference" },
           { "@type": "ListItem", "position": 36, "name": "Tank overflow or pump short-cycling", "url": "https://ursasystemsautomation.com/lab/?ex=m8_pumptank" },
           { "@type": "ListItem", "position": 37, "name": "Alarm beacon stays solid or dark", "url": "https://ursasystemsautomation.com/lab/?ex=m9_flasher" },
@@ -166,7 +166,9 @@
     .live-only input { width: 18px; height: 18px; accent-color: var(--green); }
     .count { margin: 12px 0 8px; color: var(--muted); font-size: 0.85rem; }
 
-    details { margin-bottom: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+    .btn.compact { padding: 8px 10px; font-size: 0.8rem; color: var(--muted); }
+
+    details { scroll-margin-top: 12px; margin-bottom: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
     details[open] { border-color: var(--amber); }
     summary { display: grid; grid-template-columns: 22px 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; cursor: pointer; list-style: none; }
     summary::-webkit-details-marker { display: none; }
@@ -192,7 +194,14 @@
     .cols b { display: block; color: var(--text); margin-bottom: 4px; }
     .cols a { display: block; color: var(--muted); padding: 4px 0; }
     .cols a:hover { color: var(--amber); }
-    @media (max-width: 640px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) {
+      .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      /* One swipeable row that runs to the screen edges */
+      header nav { flex: 0 0 calc(100% + 32px); min-width: 0; margin: 0 -16px; padding: 0 16px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+      header nav::-webkit-scrollbar { display: none; }
+      header nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+      header nav a:focus-visible { outline-offset: -2px; }
+    }
     @media (max-width: 520px) { summary { grid-template-columns: 22px 30px minmax(0, 1fr); } summary .badge { grid-column: 3; justify-self: start; } }
     @media (prefers-reduced-motion: reduce) { .track i { transition: none; } }
   </style>
@@ -220,8 +229,8 @@
     <p class="sub">40 faults every controls engineer should be able to talk through. Open one for the symptom, the first 2 checks and a one-line interview answer, then fix the live ones yourself.</p>
 
     <section class="progress" aria-label="Your progress">
-      <p><strong id="score">0 / 40 Mastered</strong> <small id="split"></small></p>
-      <div class="track" id="meter" role="progressbar" aria-label="Faults mastered" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><i id="fill"></i></div>
+      <p><strong id="score">0 / 40 Completed or reviewed</strong> <small id="split"></small></p>
+      <div class="track" id="meter" role="progressbar" aria-label="Faults completed or reviewed" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><i id="fill"></i></div>
       <div class="bar">
         <a class="btn go" id="next" href="/lab/">Launch Next Unsolved Live Lab →</a>
         <button class="btn" id="copy" type="button">Copy Progress</button>
@@ -455,7 +464,7 @@
 
     /* ---------- Render once, then only update state, so open rows stay open ---------- */
     const row = (f) => `
-      <details data-id="${f.id}">
+      <details id="f${f.id}" data-id="${f.id}">
         <summary>
           <span class="tick" aria-hidden="true">✓</span><span class="num">${f.num}</span>
           <span class="name">${esc(f.n)}<small>${esc(TRACKS[f.t])}<span class="state"></span></small></span>
@@ -470,6 +479,7 @@
             ${f.lab ? `<a class="btn go" data-link="lab" href="/lab/?ex=${f.lab}">Full Lab</a>` : ''}
             ${f.arch ? `<a class="btn go" data-link="lab" href="/arch/?id=${f.arch}">DC Arch</a>` : ''}
             ${f.live ? '' : `<span class="badge">Study Guide</span><button class="btn" type="button" data-review="${f.id}">Mark Reviewed</button>`}
+            <button class="btn compact" type="button" data-copy-link="${f.id}" aria-live="polite">Copy Link</button>
           </div>
         </div>
       </details>`;
@@ -492,7 +502,7 @@
         if (btn) { btn.setAttribute('aria-pressed', done); btn.textContent = done ? '✓ Reviewed' : 'Mark Reviewed'; }
       });
       const done = FAULTS.filter(mastered), live = done.filter((f) => f.live).length;
-      $('score').textContent = `${done.length} / ${FAULTS.length} Mastered`;
+      $('score').textContent = `${done.length} / ${FAULTS.length} Completed or reviewed`;
       $('split').textContent = `${live} live solved, ${done.length - live} reviewed`;
       $('meter').setAttribute('aria-valuenow', done.length);
       $('fill').style.width = (done.length / FAULTS.length) * 100 + '%';
@@ -523,10 +533,47 @@
     $('q').addEventListener('input', filter);
     $('live').addEventListener('change', filter);
     $('pills').addEventListener('click', (e) => { const b = e.target.closest('[data-track]'); if (b) { track = b.dataset.track; filter(); } });
-    $('clear').addEventListener('click', () => { track = 'all'; $('q').value = ''; $('live').checked = false; filter(); $('q').focus(); });
+    function clearFilters() { track = 'all'; $('q').value = ''; $('live').checked = false; filter(); }
+    $('clear').addEventListener('click', () => { clearFilters(); $('q').focus(); });
+
+    /* ---------- Fault links: /ursa40/#f12 opens fault 12 ---------- */
+    function openFromHash() {
+      const target = /^#f\d+$/.test(location.hash) && $(location.hash.slice(1));
+      if (!target) return;
+      if (target.hidden) clearFilters();
+      target.open = true;
+      target.scrollIntoView({ block: 'start' });
+    }
+    window.addEventListener('hashchange', openFromHash);
+
+    /* Falls back to a textarea in the same row, left open and selected if copying still fails */
+    async function copyLink(btn) {
+      const link = `https://ursasystemsautomation.com/ursa40/#f${btn.dataset.copyLink}`;
+      const body = btn.closest('.body');
+      const old = body.querySelector('.copy-text');
+      if (old) old.remove();
+      let ok = false;
+      try { await navigator.clipboard.writeText(link); ok = true; } catch (e) {
+        const box = document.createElement('textarea');
+        box.className = 'copy-text';
+        box.rows = 2;
+        box.readOnly = true;
+        box.setAttribute('aria-label', 'Fault link to copy');
+        box.value = link;
+        body.append(box);
+        box.focus();
+        box.select();
+        try { ok = document.execCommand('copy'); } catch (err) { /* manual copy */ }
+        if (ok) { box.remove(); btn.focus({ preventScroll: true }); }
+      }
+      btn.textContent = ok ? 'Copied!' : 'Copy the link below';
+      setTimeout(() => { btn.textContent = 'Copy Link'; }, 2500);
+    }
 
     /* ---------- Actions ---------- */
     $('list').addEventListener('click', (e) => {
+      const linkBtn = e.target.closest('[data-copy-link]');
+      if (linkBtn) { copyLink(linkBtn); return; }
       const b = e.target.closest('[data-review]');
       if (!b) return;
       sync();
@@ -552,7 +599,7 @@
 
     $('copy').addEventListener('click', async () => {
       const done = FAULTS.filter(mastered).length, cells = Math.floor(done / 4);
-      const msg = `The Ursa 40: ${done} / ${FAULTS.length} controls faults mastered\n${'🟩'.repeat(cells)}${'⬛'.repeat(10 - cells)}\nhttps://ursasystemsautomation.com/ursa40/`;
+      const msg = `The Ursa 40: ${done} / ${FAULTS.length} controls faults completed or reviewed\n${'🟩'.repeat(cells)}${'⬛'.repeat(10 - cells)}\nhttps://ursasystemsautomation.com/ursa40/`;
       try {
         await navigator.clipboard.writeText(msg);
         $('copyText').hidden = true;
@@ -562,6 +609,7 @@
 
     refresh();
     filter();
+    openFromHash();
     /* pick up solves from another tab or the back button */
     window.addEventListener('storage', refresh);
     window.addEventListener('pageshow', refresh);

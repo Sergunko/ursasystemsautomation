@@ -131,6 +131,13 @@
     .cols a:hover, .cols a[aria-current] { color: var(--amber); }
     .legal { font-size: .78rem; }
     @media (max-width: 640px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+    @media screen and (max-width: 640px) {
+      /* One swipeable row that runs to the screen edges; the breadcrumb nav is outside the header */
+      header.site nav { flex: 0 0 calc(100% + 36px); min-width: 0; margin: 0 -18px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+      header.site nav::-webkit-scrollbar { display: none; }
+      header.site nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+      header.site nav a:focus-visible { outline-offset: -2px; }
+    }
 
     /* Printing this page produces only the blank test record */
     @page { margin: 0.5in; }
@@ -166,13 +173,13 @@
 
   <main>
     <div class="container">
-      <p class="banner">PUBLISHED PROTOCOL — Test results and comparison tables are published as units are bench-tested.</p>
+      <p class="banner">PROTOCOL PUBLISHED. No completed test records are posted on this page yet. The first will be linked here.</p>
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / Test Methodology</nav>
       <h1>Hardware Bench Test Methodology</h1>
       <p class="sub">How we test meters, insulation testers, thermal cameras and lasers before we publish an opinion about them. The method is public first, so vendors and readers can check a review against it.</p>
       <div class="actions">
-        <button type="button" class="btn primary" data-print>Print Blank Test Sheet</button>
-        <a class="btn" href="/partners">Submit hardware for review</a>
+        <a class="btn primary" href="/partners#contact">Submit hardware for review →</a>
+        <button type="button" class="btn" data-print>Print Blank Test Sheet</button>
       </div>
 
       <section>
@@ -253,7 +260,7 @@
             <div><dt>Bench Setup</dt><dd>Tester charges a suitably rated capacitor, then the winding. The test is ended with the leads still connected.</dd></div>
             <div><dt>Reference Checks</dt><dd>A separate, suitably rated DC voltmeter across the load. The tester’s own display is not trusted alone.</dd></div>
             <div><dt>Recorded Data</dt><dd>Voltage when the test ends, time to fall below 50 VDC, and whether the live-voltage warning works.</dd></div>
-            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Discharge starts without operator action and is confirmed on the second meter. The winding is then grounded for at least four times the test duration.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Discharge starts without operator action and is confirmed on the second meter. The winding is then grounded for at least four times the test duration. The capacitor is discharged through a rated bleed resistor, verified at 0 V on the second meter, and shorted before handling, even if auto-discharge fails.</dd></div>
           </dl>
         </article>
         <p class="stop"><strong>Isolated windings only.</strong> Lock out, verify absence of voltage, and physically disconnect <strong>T1/T2/T3 from the VFD</strong> before any insulation test. Test voltage applied to a connected drive can destroy its output stage. A stopped drive or an open contactor is not accepted as isolation.</p>
@@ -320,9 +327,9 @@
           </dl>
         </article>
         <article class="test">
-          <h3>Pulse width (ns) and LightBurn Galvo control</h3>
+          <h3>Pulse width (ns) and third-party galvo software control</h3>
           <dl>
-            <div><dt>Bench Setup</dt><dd>Pulse width stepped across the advertised range from LightBurn in Galvo mode, with the other settings fixed.</dd></div>
+            <div><dt>Bench Setup</dt><dd>Pulse width stepped across the advertised range from third-party galvo software, with the other settings fixed.</dd></div>
             <div><dt>Reference Checks</dt><dd>Fast photodiode and oscilloscope on attenuated, scattered light, if available. Otherwise only the visible change in the mark is reported.</dd></div>
             <div><dt>Recorded Data</dt><dd>Set and measured nanoseconds, controller board, software version, and which functions work: framing, pulse width, frequency, rotary.</dd></div>
             <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Changing the setting changes the pulse, and jobs run without vendor-only software. Unmeasured pulse width is labeled “not measured”. The sensor never sits in the direct beam.</dd></div>
@@ -361,7 +368,7 @@
         <h2>Blank bench test record</h2>
         <p>One sheet per unit. Printing this page prints only the sheet below.</p>
         <div class="actions">
-          <button type="button" class="btn primary" data-print>Print Blank Test Sheet</button>
+          <button type="button" class="btn" data-print>Print Blank Test Sheet</button>
         </div>
         <div class="sheet">
           <h3>Bench Test Record</h3>
@@ -376,16 +383,16 @@
           </div>
           <table class="readings">
             <caption>Key Readings</caption>
-            <thead><tr><th scope="col">Check / setpoint</th><th scope="col">Reference</th><th scope="col">Unit under test</th><th scope="col">Difference</th><th scope="col">Allowed</th></tr></thead>
+            <thead><tr><th scope="col">Check / setpoint</th><th scope="col">Reference</th><th scope="col">UUT 1</th><th scope="col">UUT 2</th><th scope="col">UUT 3</th><th scope="col">Difference</th><th scope="col">Allowed</th></tr></thead>
             <tbody>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
-              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
             </tbody>
           </table>
           <div class="box"><strong>Safety Notes</strong></div>

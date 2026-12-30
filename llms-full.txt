@@ -124,7 +124,7 @@ Source card: https://ursasystemsautomation.com/guides/ieee43-420ma/
 
 | Winding rated voltage | Test voltage | Baseline minimum |
 | --- | --- | --- |
-| < 1,000 V (including 400 V and 480 V industrial motors) | 500 VDC | > 5 MΩ. Newer, dry windings typically read > 100 MΩ |
+| < 1,000 V (including 400 V and 480 V industrial motors) | 500 VDC | ≥ 5 MΩ (corrected to 40 °C). Newer, dry windings typically read > 100 MΩ |
 | 1,000–2,500 V | 1,000 VDC (IEEE 43 lists 500–1,000 VDC) | Depends on winding type and age. Most modern form-wound: 100 MΩ |
 
 - The reading is winding to ground, taken at **1 minute** and corrected to **40 °C**.
@@ -139,10 +139,10 @@ Source card: https://ursasystemsautomation.com/guides/ieee43-420ma/
 
 | Loop current | Meaning |
 | --- | --- |
-| < 3.6 mA | Underrange fault. 0 mA means an open wire or no loop power |
-| 3.6 to < 3.8 mA | Low band, not valid span |
+| ≤ 3.6 mA | Underrange fault. 0 mA means an open wire or no loop power |
+| > 3.6 to < 3.8 mA | Low band, not valid span |
 | 3.8–20.5 mA | Measuring range |
-| 20.5–21.0 mA | Saturated high. Suspect a process above range or a wrong span |
+| > 20.5 to < 21.0 mA | Saturated high. Suspect a process above range or a wrong span |
 | ≥ 21.0 mA | Overrange fault |
 
 Normal scaling is 4 mA = 0% and 20 mA = 100%:
@@ -400,7 +400,7 @@ Read the output current first. 0 A means an open circuit between the drive and t
 500 VDC, per IEEE 43 for windings rated below 1,000 V. Disconnect `T1/T2/T3` from the VFD first.
 
 **What does 0 mA on a 4–20 mA loop mean?**
-The loop is open or has no power. A true zero reading is 4 mA. Under NAMUR NE43, anything below 3.6 mA is a fault.
+The loop is open or has no power. A true zero reading is 4 mA. Under NAMUR NE43, anything at 3.6 mA or below is a fault.
 
 **Can a school or employer use it for free?**
 No. Classroom, training, hiring and other commercial use needs a separate written license. Contact `sl@ursasystemsautomation.com`.

@@ -266,11 +266,17 @@
     .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--card); text-align: center; font-size: 0.93rem; font-weight: 700; line-height: 1.25; }
     .btn.primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
     .btn.quiet { background: transparent; border-color: transparent; color: var(--muted); font-size: 0.86rem; font-weight: 600; }
-    .retry { min-height: 48px; background: none; border: 0; color: var(--accent); font-size: 0.88rem; font-weight: 600; text-decoration: underline; }
+    .more summary { min-height: 48px; padding: 13px 4px; color: var(--accent); font-size: 0.88rem; font-weight: 600; text-align: center; cursor: pointer; }
+    .more .btns { margin-top: 4px; }
 
-    footer { margin-top: 22px; color: var(--muted); font-size: 0.75rem; text-align: center; }
-    .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; margin-bottom: 8px; }
-    .links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 0.84rem; font-weight: 600; }
+    footer { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; line-height: 1.55; }
+    footer p { margin-top: 8px; }
+    footer p a { color: var(--accent); }
+    .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 2px; }
+    .cols a { display: flex; align-items: center; min-height: 40px; color: var(--muted); font-size: 0.8rem; }
+    .cols a:hover { color: var(--accent); }
+    @media (max-width: 640px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .toast { max-height: 60vh; overflow-y: auto; white-space: pre-line; position: fixed; left: 14px; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 10; max-width: 532px; margin: 0 auto; padding: 13px 14px; background: #14532d; border: 1px solid var(--green); border-radius: 10px; text-align: center; font-size: 0.9rem; font-weight: 600; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; user-select: text; }
     .toast.show { opacity: 1; visibility: visible; }
     .copybox { width: calc(100% - 28px); max-width: 532px; margin: auto; padding: 14px; background: var(--panel); color: var(--text); border: 1px solid var(--border-strong); border-radius: 12px; }
@@ -362,27 +368,31 @@
       </div>
       <p class="takeaway" id="takeaway"></p>
       <p class="note" id="note" hidden></p>
-      <button class="retry" id="retry" type="button">Retry this call</button>
       <div class="btns">
-        <button class="btn primary" id="next" type="button">Next Fault Call →</button>
-        <button class="btn" id="share" type="button">📋 Copy Score &amp; Challenge Coworker</button>
-        <button class="btn" id="report" type="button">📄 Copy Full Diagnostic Report</button>
+        <!-- Retry shows only after a failed call, where it is the primary action and Next is secondary. -->
+        <button class="btn primary" id="retry" type="button">Retry This Call</button>
+        <button class="btn" id="next" type="button"></button>
+        <button class="btn" id="share" type="button">Challenge a Coworker</button>
         <a class="btn" id="openLab">Open Full Lab →</a>
-        <button class="btn" id="send" type="button">Send Full Desktop Lab to My Computer</button>
-        <a class="btn quiet" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Watch &amp; Subscribe on YouTube (@UrsaSys)</a>
       </div>
+      <details class="more" id="more">
+        <summary>More options (report, send to PC, YouTube)</summary>
+        <div class="btns">
+          <button class="btn" id="report" type="button">📄 Copy Full Diagnostic Report</button>
+          <button class="btn" id="send" type="button">Send Full Desktop Lab to My Computer</button>
+          <a class="btn quiet" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Watch &amp; Subscribe on YouTube (@UrsaSys)</a>
+        </div>
+      </details>
     </section>
 
     <footer>
-      <nav class="links" aria-label="More from Ursa">
-        <a href="/ursa40/">The Ursa 40</a>
-        <a href="/#tracks">All Labs</a>
-        <a href="/tools">Field Tools</a>
-        <a href="/guides/">Field Guides</a>
-        <a href="/ursa40/summary/">Practice Summary</a>
-        <a href="/teams">Teams &amp; Hiring</a>
-        <a href="/about/">About</a>
+      <nav class="cols" aria-label="More from Ursa">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
       </nav>
+      <p><strong>License:</strong> Free for individual personal learning and self-study. Commercial, classroom, corporate training, onboarding, or technical interview/assessment use requires a separate paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">sl@ursasystemsautomation.com</a>).</p>
       <p>Training simulation only. Always follow your site's LOTO and electrical safety procedures.</p>
     </footer>
   </main>
@@ -821,7 +831,8 @@
         b.classList.toggle('done', solved.has(k));
         b.firstChild.textContent = `#${i + 1}${solved.has(k) ? ' ✓' : ''}`;
       });
-      $('next').textContent = nextId() === id ? 'Retry Last Unsolved Call →' : 'Next Fault Call →';
+      $('next').textContent = `Next: ${CALLS[nextId()].tab} →`;
+      $('next').hidden = nextId() === id;
     }
 
     function start(newId) {
@@ -853,6 +864,7 @@
       $('step1').hidden = false;
       $('step2').hidden = true;
       $('result').hidden = true;
+      $('more').open = false;
 
       $('checks').replaceChildren(...call.checks.map((c, i) => {
         const b = el('button', 'choice');
@@ -1016,6 +1028,7 @@
       $('note').hidden = !notes.length;
 
       $('retry').hidden = pass;
+      $('next').classList.toggle('primary', pass);
       $('result').hidden = false;
       $('verdict').focus({ preventScroll: true });
       scrollTo($('result'), 'start');
@@ -1080,6 +1093,14 @@
     $('retry').addEventListener('click', () => go(id));
     $('send').addEventListener('click', sendLab);
     $('share').addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ text: score });
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') return; // user closed the share sheet
+        }
+      }
       if (await copy(score)) toast('Score copied! Paste it to a coworker');
       else toast(score, 12000);
     });

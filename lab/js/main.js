@@ -27,7 +27,18 @@ try {
   // start clean
 }
 
+// Another tab may have saved since this one loaded: merge its progress, and only overwrite the current exercise
 function persist() {
+  try {
+    const disk = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    const ownRungs = savedRungs[currentMission.id];
+    sim.mission.completed = { ...disk?.completed, ...sim.mission.completed };
+    savedRungs = { ...savedRungs, ...disk?.savedRungs };
+    if (ownRungs) savedRungs[currentMission.id] = ownRungs;
+    else delete savedRungs[currentMission.id];
+  } catch {
+    // storage blocked or corrupt: keep this tab's progress
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ completed: sim.mission.completed, savedRungs }));
   } catch {

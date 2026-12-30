@@ -65,7 +65,7 @@
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "USD",
-          "description": "Free for individual personal learning and self-study. Corporate training, technical interviewing, or commercial use requires a paid license."
+          "description": "Free for individual personal learning and self-study. Commercial, classroom, corporate training, onboarding, or technical interview/assessment use requires a separate paid license."
         },
         "publisher": { "@id": "https://ursasystemsautomation.com/#organization" }
       },
@@ -119,6 +119,16 @@
   }
   </script>
   <link rel="stylesheet" href="./css/lab.css" />
+  <style>
+    /* Footer only: every rule is scoped so the simulator layout is untouched */
+    .lab-footer { display: block; color: var(--muted); font-size: 0.75rem; line-height: 1.55; overflow-wrap: anywhere; }
+    .lab-footer > div { max-width: 1384px; margin: 0 auto 6px; }
+    .lab-footer .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 16px; }
+    .lab-footer .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .lab-footer .cols a { display: block; color: var(--muted); padding: 4px 0; text-decoration: none; }
+    .lab-footer .cols a:hover { color: var(--accent); }
+    @media (max-width: 640px) { .lab-footer .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
 </head>
 <body>
   <!-- TOP HEADER -->
@@ -526,8 +536,14 @@
   </main>
 
   <footer class="lab-footer mono">
+    <div class="cols">
+      <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+      <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+      <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+      <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+    </div>
     <div>URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a> • <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Feedback">Send Feedback</a> • <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">Commercial &amp; Hiring License</a></div>
-    <div><strong>License:</strong> Free for individual personal learning &amp; self-study. Corporate training, technical interviewing, or commercial use requires a paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">sl@ursasystemsautomation.com</a>). Independent educational simulator; not affiliated with or endorsed by any manufacturer or employer. Not for engineering design, safety validation, or live-equipment work.</div>
+    <div><strong>License:</strong> Free for individual personal learning and self-study. Commercial, classroom, corporate training, onboarding, or technical interview/assessment use requires a separate paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">sl@ursasystemsautomation.com</a>). Independent educational simulator; not affiliated with or endorsed by any manufacturer or employer. Not for engineering design, safety validation, or live-equipment work.</div>
   </footer>
 
   <script type="module" src="./js/main.js"></script>

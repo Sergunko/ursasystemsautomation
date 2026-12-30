@@ -43,7 +43,6 @@
         "dateModified": "2026-12-30",
         "inLanguage": "en",
         "isAccessibleForFree": true,
-        "proficiencyLevel": "Intermediate",
         "isPartOf": { "@id": "https://ursasystemsautomation.com/guides/#page" },
         "author": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" },
         "publisher": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" }
@@ -210,7 +209,7 @@
           </table>
         </div>
         <ul>
-          <li><b>Correct for temperature.</b> Resistance roughly halves for every 10 °C rise, so 10 MΩ at 20 °C is only about 2.5 MΩ at 40 °C: a fail.</li>
+          <li><b>Correct for temperature.</b> Older thermoplastic insulation roughly halves per 10 °C rise: 10 MΩ at 20 °C ≈ 2.5 MΩ at 40 °C, below 5 MΩ. Modern thermosetting insulation changes less — use the IEEE 43 formula for your insulation type.</li>
           <li><b>Trend it.</b> Record winding temperature, humidity and test voltage. A sharp drop matters even above the minimum.</li>
           <li>The motor maker’s test limits take priority over this table.</li>
         </ul>
@@ -266,14 +265,14 @@
         <div class="scroll" tabindex="0" role="region" aria-labelledby="ne43">
           <svg viewBox="0 0 1000 128" role="img" aria-labelledby="barT barD">
             <title id="barT">NAMUR NE43 fault and measuring ranges</title>
-            <desc id="barD">Below 3.6 mA is an underrange fault. 3.6 to 3.8 mA is below range. 3.8 to 20.5 mA is the measuring range, with 4 to 20 mA equal to 0 to 100 percent. 20.5 to 21.0 mA is saturated high. 21.0 mA and above is an overrange fault.</desc>
+            <desc id="barD">At or below 3.6 mA is an underrange fault. Above 3.6 and below 3.8 mA is below range. 3.8 to 20.5 mA is the measuring range, with 4 to 20 mA equal to 0 to 100 percent. 20.5 to 21.0 mA is saturated high. 21.0 mA and above is an overrange fault.</desc>
             <text x="200" y="16">3.6</text><text x="300" y="16">3.8</text><text x="725" y="16">20.5</text><text x="845" y="16">21.0 mA</text>
             <rect class="z bad" x="20" y="24" width="180" height="52" />
             <rect class="z sat" x="200" y="24" width="100" height="52" />
             <rect class="z ok" x="300" y="24" width="425" height="52" />
             <rect class="z sat" x="725" y="24" width="120" height="52" />
             <rect class="z bad" x="845" y="24" width="135" height="52" />
-            <text x="110" y="46">UNDERRANGE FAULT</text><text x="110" y="65">&lt; 3.6 mA</text>
+            <text x="110" y="46">UNDERRANGE FAULT</text><text x="110" y="65">&le; 3.6 mA</text>
             <text x="250" y="46">LOW BAND</text><text class="dim" x="250" y="65">not valid span</text>
             <text x="512" y="46">MEASURING RANGE</text><text x="512" y="65">3.8–20.5 mA</text>
             <text x="785" y="46">SATURATED HIGH</text><text x="785" y="65">20.5–21.0 mA</text>

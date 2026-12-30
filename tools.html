@@ -43,7 +43,7 @@
         "@id": "https://ursasystemsautomation.com/tools#app",
         "name": "Industrial Controls Field Calculators",
         "url": "https://ursasystemsautomation.com/tools",
-        "description": "3 browser-based field calculators: bidirectional 4–20 mA scaling with NAMUR NE43 fault limits (<3.6 mA / ≥21.0 mA), a 50/60 Hz VFD and motor calculator with separate supply and nameplate voltage, and an EtherNet/IP IPv4 subnet checker, plus an IEEE 43 motor insulation resistance guide.",
+        "description": "3 browser-based field calculators: bidirectional 4–20 mA scaling with NAMUR NE43 fault limits (≤3.6 mA / ≥21.0 mA), a 50/60 Hz VFD and motor calculator with separate supply and nameplate voltage, and an EtherNet/IP IPv4 subnet checker, plus an IEEE 43 motor insulation resistance guide.",
         "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Any (Web Browser)",
@@ -51,7 +51,7 @@
         "inLanguage": "en",
         "isAccessibleForFree": true,
         "featureList": [
-          "Bidirectional 4–20 mA scaling between mA, % of span, engineering units and PLC raw counts, with NAMUR NE43 fault limits (<3.6 mA / ≥21.0 mA)",
+          "Bidirectional 4–20 mA scaling between mA, % of span, engineering units and PLC raw counts, with NAMUR NE43 fault limits (≤3.6 mA / ≥21.0 mA)",
           "50/60 Hz 3-phase motor and VFD calculator for RPM, slip, V/Hz and DC bus, with separate supply and motor nameplate voltage",
           "EtherNet/IP IPv4 subnet and address conflict checker",
           "IEEE 43 motor insulation resistance guide"
@@ -95,9 +95,9 @@
 
   <style>
     :root {
-      --bg: #0f1115; --panel: #15181e; --card: #1b1f27; --border: #262b36; --border-strong: #343b48;
-      --text: #e5e7eb; --muted: #8b95a5;
-      --green: #22c55e; --amber: #eab308; --red: #ef4444; --accent: #60a5fa;
+      --bg: #0b1018; --panel: #131b27; --card: #1a2433; --border: #263346; --border-strong: #3a4a62;
+      --text: #e5e7eb; --muted: #9aa6b8;
+      --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --accent: #60a5fa;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -117,8 +117,8 @@
 
     .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; background: var(--card); border: 1px solid var(--border-strong); text-align: center; color: var(--text); font-family: inherit; cursor: pointer; }
     .btn:hover { border-color: var(--accent); }
-    .btn-primary { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
-    .btn-primary:hover { border-color: var(--green); }
+    .btn-primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    .btn-primary:hover { background: #fbbf24; border-color: #fbbf24; }
 
     section { padding: 30px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 8px; }
     h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.15; margin-bottom: 10px; }
@@ -145,14 +145,14 @@
 
     .badge { padding: 11px 14px; border-radius: 6px; font-weight: 700; font-size: 0.86rem; border: 1px solid var(--border-strong); background: var(--card); margin-bottom: 12px; overflow-wrap: anywhere; }
     .badge.ok { background: rgba(34, 197, 94, 0.13); border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
-    .badge.warn { background: rgba(234, 179, 8, 0.13); border-color: rgba(234, 179, 8, 0.45); color: #fde047; }
+    .badge.warn { background: rgba(245, 158, 11, 0.13); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
     .badge.bad { background: rgba(239, 68, 68, 0.13); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
     .outs { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .out { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; min-width: 0; }
     .out span { display: block; color: var(--muted); font-size: 0.72rem; }
     .out output { display: block; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
     .note { color: var(--muted); font-size: 0.8rem; margin-top: 12px; overflow-wrap: anywhere; }
-    .note.alert { color: #fde047; }
+    .note.alert { color: #fcd34d; }
     .cta { margin-top: 14px; width: 100%; }
     .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
     .head h2 { margin-bottom: 0; }
@@ -169,7 +169,7 @@
     .card li strong, .card p strong { color: var(--text); }
     .card .btn { margin-top: auto; }
     .card .note { margin: 0 0 14px; }
-    .card .note.alert { color: #fde047; }
+    .card .note.alert { color: #fcd34d; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
     .btn-row .btn { flex: 1 1 auto; margin-top: 0; }
     .card.safety { border-left: 3px solid var(--amber); }
@@ -182,7 +182,13 @@
     .cols b { display: block; color: var(--text); margin-bottom: 4px; }
     .cols a { display: block; color: var(--muted); padding: 4px 0; }
     .cols a:hover { color: var(--accent); }
-    @media (max-width: 640px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) {
+      .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      header nav { width: 100%; flex-wrap: nowrap; justify-content: flex-start; gap: 18px; overflow-x: auto; scrollbar-width: none; }
+      header nav::-webkit-scrollbar { display: none; }
+      header nav > a { flex: none; display: inline-flex; align-items: center; min-height: 44px; }
+      header nav > a:focus-visible, header nav > .btn:focus-visible { outline-offset: -2px; }
+    }
     .foot-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 14px; }
     .foot-links a, .disclaimer a { color: var(--accent); }
     .disclaimer { font-size: 0.76rem; max-width: 860px; overflow-wrap: anywhere; }
@@ -250,7 +256,7 @@
       <div class="container">
         <div class="kicker mono">Field Calculators &amp; Reference Hub</div>
         <h1>Industrial Controls Field Calculators</h1>
-        <p class="sub">Instant answers at the panel: analog scaling, motor and VFD speed, and EtherNet/IP addressing. Everything runs in your browser; your inputs are saved only on this device and never sent anywhere.</p>
+        <p class="sub">Instant answers at the panel: analog scaling, motor and VFD speed, and EtherNet/IP addressing. Everything runs in your browser; your inputs are saved only on this device unless you share a link with your values.</p>
         <div class="pwa">
           <span role="status"><span class="pill mono" id="offlinePill" hidden>● Offline Ready</span></span>
           <button type="button" class="btn btn-copy" id="installApp" hidden>Install App</button>
@@ -273,7 +279,7 @@
         <div class="kicker mono" id="analog">Calculator 01</div>
         <div class="head">
           <h2>4–20 mA Analog Scaling &amp; PLC Raw Counts</h2>
-          <button type="button" class="btn btn-copy" data-copy="analog-420">Copy Direct Link</button>
+          <button type="button" class="btn btn-copy" data-copy="analog-420">Copy Link with My Values</button>
         </div>
         <div class="calc">
           <div class="panel">
@@ -328,7 +334,7 @@
         <div class="kicker mono" id="motor">Calculator 02</div>
         <div class="head">
           <h2>3-Phase Motor &amp; VFD RPM, Slip &amp; DC Bus (50/60 Hz)</h2>
-          <button type="button" class="btn btn-copy" data-copy="vfd-motor">Copy Direct Link</button>
+          <button type="button" class="btn btn-copy" data-copy="vfd-motor">Copy Link with My Values</button>
         </div>
         <div class="calc">
           <div class="panel">
@@ -408,7 +414,7 @@
         <div class="kicker mono">Calculator 03</div>
         <div class="head">
           <h2>EtherNet/IP IPv4 Subnet &amp; Conflict Checker</h2>
-          <button type="button" class="btn btn-copy" data-copy="subnet">Copy Direct Link</button>
+          <button type="button" class="btn btn-copy" data-copy="subnet">Copy Link with My Values</button>
         </div>
         <div class="calc">
           <div class="panel">
@@ -546,8 +552,8 @@
         const card = custom ? { min: num('rawMin'), max: num('rawMax'), lo: -Infinity, hi: Infinity } : RAW[$('rawPreset').value];
         const lrv = num('lrv'), urv = num('urv'), x = num(driver);
         const units = $('units').value.trim();
-        const engOk = Number.isFinite(lrv) && Number.isFinite(urv);
-        const rawOk = Number.isFinite(card.min) && Number.isFinite(card.max);
+        const engOk = Number.isFinite(lrv) && Number.isFinite(urv) && Number.isFinite(urv - lrv);
+        const rawOk = Number.isFinite(card.min) && Number.isFinite(card.max) && Number.isFinite(card.max - card.min);
         set('engUnits', units ? '(' + units + ')' : '');
         LIVE.forEach((id) => $(id).classList.toggle('driver', id === driver));
 
@@ -575,11 +581,12 @@
         const ma = Math.round((4 + frac * 16) * 1e9) / 1e9;
         if (ma < 0 || ma > 24) return stop('bad', 'OUTSIDE THE 0–24 mA LOOP RANGE: CHECK VALUE AND SETUP');
 
-        if (ma < 3.6) badge('neBadge', 'bad', 'OPEN LOOP / UNDERRANGE FAULT (< 3.6 mA)');
-        else if (ma < 4) badge('neBadge', 'warn', 'BELOW LIVE ZERO (3.6–4.0 mA)');
+        if (ma <= 3.6) badge('neBadge', 'bad', 'OPEN LOOP / UNDERRANGE FAULT (≤ 3.6 mA)');
+        else if (ma < 3.8) badge('neBadge', 'warn', 'LOW BAND (>3.6–3.8 mA)');
+        else if (ma < 4) badge('neBadge', 'ok', 'MEASURING RANGE, BELOW 0% (3.8–4.0 mA)');
         else if (ma <= 20) badge('neBadge', 'ok', 'HEALTHY LIVE-ZERO (4.0–20.0 mA)');
-        else if (ma < 20.5) badge('neBadge', 'warn', 'ABOVE SPAN (20.0–20.5 mA)');
-        else if (ma < 21) badge('neBadge', 'warn', 'SATURATED HIGH (20.5–21.0 mA)');
+        else if (ma <= 20.5) badge('neBadge', 'ok', 'MEASURING RANGE, ABOVE 100% (20.0–20.5 mA)');
+        else if (ma < 21) badge('neBadge', 'warn', 'SATURATED HIGH (>20.5–21.0 mA)');
         else badge('neBadge', 'bad', 'OVERRANGE FAULT (≥ 21.0 mA)');
 
         const maText = String(Number(ma.toFixed(4)));
@@ -609,8 +616,8 @@
           put('eng', '');
           notes.push('Enter both LRV and URV to scale.');
         }
-        if (ma < 3.6 || ma >= 21) notes.push('Loop faulted: do not trust this value.');
-        else if (ma >= 20.5) notes.push('Signal saturated: the real process value may be beyond this reading.');
+        if (ma <= 3.6 || ma >= 21) notes.push('Loop faulted: do not trust this value.');
+        else if (ma > 20.5) notes.push('Signal saturated: the real process value may be beyond this reading.');
         set('formula', notes.join(' '));
       }
       LIVE.forEach((id) => $(id).addEventListener('input', () => { driver = id; analog(); }));
@@ -735,7 +742,43 @@
       /* runs after each field's own handler, so solved values are saved too */
       document.addEventListener('input', save);
 
-      /* Copy Direct Link buttons */
+      /* Shared links: each calculator's fields travel as query parameters named after the field ids */
+      const SHARE = {
+        'analog-420': ['lrv', 'urv', 'units', 'rawPreset', 'rawMin', 'rawMax'].concat(LIVE),
+        'vfd-motor': ['volts', 'motorV', 'baseHz', 'poles', 'flRpm', 'hz'],
+        subnet: ['ipPc', 'ipPlc', 'mask']
+      };
+      function shareLink(calc) {
+        const params = new URLSearchParams();
+        (SHARE[calc] || []).forEach((id) => params.set(id, $(id).value));
+        if (calc === 'analog-420') params.set('driver', driver);
+        const query = params.toString();
+        return location.origin + '/tools' + (query ? '?' + query : '') + '#' + calc;
+      }
+      /* Blank and half-typed values are allowed, as when typing: the calculators flag them */
+      function validShared(el, v) {
+        if (el.tagName === 'SELECT') return Array.from(el.options).some((o) => o.value === v);
+        if (el.type === 'number') return v === '' || (/^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(v) && Number.isFinite(Number(v)));
+        if (SHARE.subnet.includes(el.id)) return /^[\d.]{0,15}$/.test(v);
+        return v.length <= el.maxLength;
+      }
+      /* Returns true if the address carried any calculator parameter */
+      function applyShared() {
+        const params = new URLSearchParams(location.search);
+        const ids = Object.values(SHARE).flat().filter((id) => params.has(id));
+        const applied = ids.filter((id) => {
+          const el = $(id), v = params.get(id).trim();
+          if (!validShared(el, v)) return false;
+          el.value = v;
+          return true;
+        });
+        /* solve from the sender's field; without a usable one, from the first live value given */
+        const live = LIVE.filter((id) => applied.includes(id));
+        if (live.length) driver = live.includes(params.get('driver')) ? params.get('driver') : live[0];
+        return ids.length > 0;
+      }
+
+      /* Copy link buttons */
       async function copyText(text) {
         try {
           await navigator.clipboard.writeText(text);
@@ -753,19 +796,26 @@
         }
       }
       document.querySelectorAll('[data-copy]').forEach((b) => {
+        const label = b.textContent;
         let timer;
         b.addEventListener('click', async () => {
-          const ok = await copyText(location.origin + '/tools#' + b.dataset.copy);
+          const ok = await copyText(shareLink(b.dataset.copy));
           b.textContent = ok ? 'Link Copied ✓' : 'Copy Failed';
           clearTimeout(timer);
-          timer = setTimeout(() => { b.textContent = 'Copy Direct Link'; }, 1800);
+          timer = setTimeout(() => { b.textContent = label; }, 1800);
         });
       });
 
       function all() {
         restore();
+        const shared = applyShared();
         $('hzRange').value = $('hz').value;
         analog(); motor(); subnet();
+        if (shared) {
+          /* save first: the pageshow run below restores from storage once the query is gone */
+          save();
+          history.replaceState(history.state, '', location.pathname + location.hash);
+        }
       }
       all();
       /* browsers may put back old form values after load or on back/forward */

@@ -71,7 +71,7 @@
             "itemOffered": {
               "@type": "Service",
               "name": "Hiring & Controls Recruiting Pilot",
-              "description": "Pre-interview troubleshooting screens across PLC, VFD, LOTO, safety circuits, and 4–20 mA loops."
+              "description": "Written commercial license to screen up to 10 candidates, selected fault-call links matched to the role, candidate instructions and live interview discussion prompts. Exact scope is confirmed in writing before invoicing."
             }
           },
           {
@@ -125,9 +125,9 @@
   </script>
   <style>
     :root {
-      --bg: #0f1115; --panel: #15181e; --card: #1b1f27; --border: #262b36; --border-strong: #343b48;
-      --text: #e5e7eb; --muted: #8b95a5;
-      --green: #22c55e; --amber: #eab308; --accent: #60a5fa;
+      --bg: #0b1018; --panel: #131b27; --card: #1a2433; --border: #263346; --border-strong: #3a4a62;
+      --text: #e5e7eb; --muted: #9aa6b8;
+      --green: #22c55e; --amber: #f59e0b; --accent: #60a5fa;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
@@ -144,8 +144,8 @@
 
     .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; background: var(--card); border: 1px solid var(--border-strong); text-align: center; overflow-wrap: anywhere; }
     .btn:hover, .btn[aria-current="page"] { border-color: var(--accent); }
-    .btn-primary { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
-    .btn-primary:hover { border-color: var(--green); }
+    .btn-primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    .btn-primary:hover { background: #fbbf24; border-color: #fbbf24; }
 
     button.btn { font-family: inherit; color: inherit; line-height: inherit; cursor: pointer; }
     button.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -168,25 +168,38 @@
     .report-meta { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); margin: 16px 0; }
     .report-meta dt, .metrics dt { color: var(--muted); font-size: 0.78rem; }
     .report-meta dd { font-weight: 600; }
-    .metrics { display: grid; gap: 10px; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 20px; }
+    .metrics { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 20px; }
     .metrics div { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; }
     .metrics dd { font-size: 1.2rem; font-weight: 700; line-height: 1.3; }
     .metrics .pass { color: #86efac; }
-    @media (max-width: 820px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .metrics div:last-child { grid-column: 1 / -1; } }
+    @media (max-width: 820px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 420px) { .metrics { grid-template-columns: minmax(0, 1fr); } }
     .log { list-style: none; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
     .log li { display: flex; gap: 16px; padding: 10px 14px; font-size: 0.9rem; }
     .log li + li { border-top: 1px solid var(--border); }
     .log time { color: var(--accent); font-weight: 700; flex: 0 0 3em; }
     .log small { display: block; color: var(--muted); font-size: 0.82rem; }
-    .disclaimer a { color: var(--accent); }
-    .disclaimer { margin-top: 14px; padding: 12px 16px; border-left: 3px solid var(--amber); background: var(--panel); font-size: 0.92rem; }
+    .steps-title { margin-top: 30px; }
+    .steps { list-style: none; counter-reset: step; display: grid; gap: 10px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .steps li { counter-increment: step; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 0.88rem; }
+    .steps li::before { content: counter(step); display: block; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+    @media (max-width: 820px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+    .limits { margin-top: 18px; padding: 14px 18px; border-left: 3px solid var(--amber); background: var(--panel); font-size: 0.92rem; }
+    .limits ul { padding-left: 18px; }
+    .limits li + li { margin-top: 6px; }
+    .limits a { color: var(--accent); }
+    .quiet-link { align-self: center; color: var(--muted); font-size: 0.85rem; text-decoration: underline; text-underline-offset: 3px; }
+    .quiet-link:hover { color: var(--text); }
+    .learner-note { margin-top: 24px; color: var(--muted); font-size: 0.8rem; }
+    .learner-note a { text-decoration: underline; }
 
     .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
     .card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 18px; }
     .card p { color: var(--muted); font-size: 0.92rem; }
     .card .price { color: var(--text); font-size: 1.3rem; font-weight: 700; line-height: 1.3; margin-bottom: 10px; }
     .card .price span { display: block; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+    .card ul { padding-left: 18px; margin-bottom: 10px; color: var(--muted); font-size: 0.92rem; }
+    .card li + li { margin-top: 5px; }
     .card .btn { margin-top: auto; }
     .card p:last-of-type { margin-bottom: 16px; }
 
@@ -198,6 +211,13 @@
     .cols a { display: block; color: var(--muted); padding: 4px 0; }
     .cols a:hover { color: var(--accent); }
     @media (max-width: 640px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media screen and (max-width: 640px) {
+      /* One swipeable row that runs to the screen edges */
+      header .nav-group { flex: 0 0 calc(100% + 36px); min-width: 0; margin: 0 -18px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+      header .nav-group::-webkit-scrollbar { display: none; }
+      header .nav-group a { flex: none; min-height: 44px; white-space: nowrap; }
+      header .nav-group a:focus-visible { outline-offset: -2px; }
+    }
   </style>
 </head>
 <body>
@@ -227,6 +247,7 @@
         <div class="actions">
           <a class="btn btn-primary" href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Teams%20Pilot%20Inquiry">Request a Pilot Pack →</a>
           <a class="btn" href="/call/">Try a 60-Second Fault Call →</a>
+          <a class="quiet-link" href="/about/">Who runs this?</a>
         </div>
         <p class="contact">Or email <span class="mono">sl@ursasystemsautomation.com</span> <button type="button" class="btn" data-copy-email aria-live="polite">Copy Email</button></p>
       </div>
@@ -259,9 +280,24 @@
             <li><time class="mono" datetime="PT48S">0:48</time><span>[OK] Diagnosis: Bad motor winding insulation to ground<small>Correct diagnosis.</small></span></li>
           </ol>
         </article>
-        <p class="disclaimer">Designed as a structured hands-on input to technical interviews — never as an automated sole pass/fail hiring filter.</p>
-        <p class="disclaimer">Pilot reports are candidate-submitted using the built-in Copy Full Diagnostic Report button on <a class="mono" href="/call/">/call/</a> and can be edited by the candidate; there is no automated proctoring or admin dashboard yet.</p>
-        <p class="disclaimer">Learning on your own? Individual learners can print a self-paced <a href="/ursa40/summary/">Practice Summary</a> of their Ursa 40 progress. It is a personal study record, separate from the timestamped <a class="mono" href="/call/">/call/</a> diagnostic report that candidates submit in hiring pilots.</p>
+
+        <h2 class="steps-title" id="how-a-pilot-runs">How a Pilot Runs</h2>
+        <ol class="steps">
+          <li>Email the role, equipment and candidate count.</li>
+          <li>Confirm scenarios, price and license in writing.</li>
+          <li>Candidate works the fault live, on a screen share or on site.</li>
+          <li>Candidate sends their diagnostic report to you.</li>
+          <li>Score their reasoning, not just the verdict.</li>
+        </ol>
+
+        <div class="limits">
+          <h3>Limits, stated plainly</h3>
+          <ul>
+            <li><strong>The calls are public.</strong> Candidates may have practiced them before your screen.</li>
+            <li><strong>Reports are candidate-submitted and editable.</strong> They come from <strong>More options → Copy Full Diagnostic Report</strong> on the <a class="mono" href="/call/">/call/</a> result screen. There is no proctoring or dashboard yet.</li>
+            <li><strong>Screens are a structured interview input,</strong> never a sole pass/fail filter.</li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -272,7 +308,12 @@
           <article class="card">
             <h3>Hiring &amp; Controls Recruiting Pilot</h3>
             <p class="price">$300–$500 <span>/ 10 candidates</span></p>
-            <p>Pre-interview troubleshooting screens across PLC, VFD, LOTO, safety circuits, and 4–20 mA loops.</p>
+            <ul>
+              <li>Written commercial license to screen up to 10 candidates</li>
+              <li>Selected fault-call links matched to your role (from the 10 calls)</li>
+              <li>Candidate instructions &amp; live interview discussion prompts</li>
+            </ul>
+            <p>Exact scope confirmed in writing before invoicing. Price within $300–$500 depends on custom scenario count &amp; prep.</p>
             <a class="btn" href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Teams%20Pilot%20Inquiry%20-%20Hiring">Ask about hiring screens</a>
           </article>
           <article class="card">
@@ -289,6 +330,7 @@
           </article>
         </div>
         <p class="contact">No mail app? Write to <span class="mono">sl@ursasystemsautomation.com</span> <button type="button" class="btn" data-copy-email aria-live="polite">Copy Email</button></p>
+        <p class="learner-note">Learning on your own? Print a free <a href="/ursa40/summary/">Practice Summary</a> of your Ursa 40 progress. It is a personal study record, not a hiring report.</p>
       </div>
     </section>
   </main>

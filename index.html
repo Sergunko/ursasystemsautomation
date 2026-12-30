@@ -130,7 +130,7 @@
             "name": "Why do industrial plants prefer 4–20mA over 0–10V analog signals?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "1. Live-Zero Fault Detection: 4mA represents 0%, so 0mA (or <3.6mA / ≥21mA per NAMUR NE43) immediately flags a broken wire or dead transmitter—whereas 0V could mean either an empty tank or a cut cable. 2. Distance & Noise Immunity: Voltage sags over long cable runs and picks up VFD noise, while current in a series loop remains identical everywhere in the loop."
+              "text": "1. Live-Zero Fault Detection: 4mA represents 0%, so 0mA (or ≤3.6mA / ≥21mA per NAMUR NE43) immediately flags a broken wire or dead transmitter—whereas 0V could mean either an empty tank or a cut cable. 2. Distance & Noise Immunity: Voltage sags over long cable runs and picks up VFD noise, while current in a series loop remains identical everywhere in the loop."
             }
           },
           {
@@ -156,9 +156,9 @@
   </script>
   <style>
     :root {
-      --bg: #0f1115; --panel: #15181e; --card: #1b1f27; --border: #262b36; --border-strong: #343b48;
-      --text: #e5e7eb; --muted: #8b95a5;
-      --green: #22c55e; --amber: #eab308; --accent: #60a5fa;
+      --bg: #0b1018; --panel: #131b27; --card: #1a2433; --border: #263346; --border-strong: #3a4a62;
+      --text: #e5e7eb; --muted: #9aa6b8;
+      --green: #22c55e; --amber: #f59e0b; --accent: #60a5fa;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -177,8 +177,8 @@
 
     .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; background: var(--card); border: 1px solid var(--border-strong); text-align: center; }
     .btn:hover { border-color: var(--accent); }
-    .btn-primary { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
-    .btn-primary:hover { border-color: var(--green); }
+    .btn-primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    .btn-primary:hover { background: #fbbf24; border-color: #fbbf24; }
 
     section { padding: 38px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 8px; }
     .hero { padding: 44px 0 30px; }
@@ -206,7 +206,7 @@
     .labs-head { margin-top: 30px; }
     a.card:hover { border-color: var(--accent); }
     a.card span:last-child { margin-top: auto; color: var(--accent); font-size: 0.84rem; font-weight: 600; }
-    a.card.card-highlight { border-color: rgba(234, 179, 8, 0.55); }
+    a.card.card-highlight { border-color: rgba(245, 158, 11, 0.55); }
     a.card.card-highlight:hover { border-color: var(--amber); }
 
     .table-wrap { overflow-x: auto; margin-top: 18px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; }
@@ -236,9 +236,9 @@
     .disclaimer a { color: var(--accent); }
     .disclaimer { font-size: 0.76rem; max-width: 860px; overflow-wrap: anywhere; }
 
-    .btn-call { border-color: rgba(96, 165, 250, 0.55); color: #93c5fd; }
-    .nav-cta { display: flex; gap: 8px; }
-    .nav-cta .btn-call { display: none; }
+    .hero-note { margin-top: 10px; color: var(--muted); font-size: 0.8rem; }
+    .quick-launch { padding: 18px 0; }
+    .quick-launch .quick { margin-top: 0; }
     .credential { margin-top: 10px; font-size: 0.88rem; color: var(--text); max-width: 640px; }
     .actions { align-items: center; }
     .quiet-link { color: var(--muted); font-size: 0.78rem; padding: 6px 2px; }
@@ -247,10 +247,10 @@
 
     @media (max-width: 640px) {
       .cols { grid-template-columns: repeat(2, 1fr); }
-      nav { width: 100%; justify-content: space-between; gap: 6px 10px; font-size: 0.82rem; }
-      .nav-cta { width: 100%; }
-      .nav-cta .btn { flex: 1 1 0; min-height: 46px; padding: 8px 10px; }
-      .nav-cta .btn-call { display: inline-flex; }
+      header nav { width: 100%; flex-wrap: nowrap; justify-content: flex-start; gap: 18px; overflow-x: auto; scrollbar-width: none; }
+      header nav::-webkit-scrollbar { display: none; }
+      header nav > a { flex: none; display: inline-flex; align-items: center; min-height: 44px; }
+      header nav > a:focus-visible { outline-offset: -2px; }
       .hero .actions .btn { width: 100%; min-height: 48px; }
       .card .actions .btn, .qa-links .btn { min-height: 44px; }
     }
@@ -299,10 +299,6 @@
         <a href="/tools">Tools</a>
         <a href="/teams">Teams &amp; Hiring</a>
         <a href="/partners">Partners</a>
-        <div class="nav-cta">
-          <a class="btn btn-primary" href="/lab/?ex=m3_vfd60hz">Fix Line 2 Now →</a>
-          <a class="btn btn-call" href="/call/">60-Sec Phone Fault Calls →</a>
-        </div>
       </nav>
     </div>
   </header>
@@ -314,15 +310,19 @@
         <p class="sub">Troubleshoot ladder logic, VFDs, safety circuits and motors the way they fail on the plant floor. Built for maintenance techs, electricians and aspiring controls engineers.</p>
         <p class="credential">Built by a working industrial controls engineer (warehouse automation → data center critical facilities).</p>
         <div class="actions">
-          <a class="btn btn-primary" href="/lab/?ex=m3_vfd60hz">Fix Line 2 Now →</a>
-          <a class="btn btn-call" href="/call/">10 Phone Fault Calls (60 Sec) →</a>
-          <a class="btn" href="#tracks">Browse All 17 Labs</a>
-          <a class="quiet-link" href="https://www.youtube.com/@UrsaSys?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube</a>
+          <a class="btn btn-primary" href="/call/?id=vfd">Take a 60-Second Fault Call →</a>
+          <a class="btn" href="/lab/?ex=m3_vfd60hz">Open the Full PLC Lab</a>
         </div>
+        <p class="hero-note">Free for self-study · No login · No install</p>
         <a class="progress mono" id="progressStrip" href="./lab/">
           <span class="dot"></span>
           <span id="progressText">17 Free PLC &amp; Controls Labs + 3 Data Center Architecture Scenarios — 100% Free, Zero Paywalls</span>
         </a>
+      </div>
+    </section>
+
+    <section class="quick-launch">
+      <div class="container">
         <ul class="quick mono" aria-label="Quick launch">
           <li><a href="/vfd"><b>/vfd</b>60 Hz / 0 RPM Fault</a></li>
           <li><a href="/estop"><b>/estop</b>Cat-3 E-Stop Discrepancy</a></li>
@@ -616,7 +616,7 @@
           <details class="qa">
             <summary><span><span class="qtag mono">Q05</span>Why do industrial plants prefer 4–20mA over 0–10V analog signals?</span><span class="plus">+</span></summary>
             <div class="qa-body">
-              <strong>1. Live-Zero Fault Detection:</strong> 4mA represents 0%, so 0mA (or &lt;3.6mA / ≥21mA per NAMUR NE43) immediately flags a broken wire or dead transmitter—whereas 0V could mean either an empty tank or a cut cable.
+              <strong>1. Live-Zero Fault Detection:</strong> 4mA represents 0%, so 0mA (or ≤3.6mA / ≥21mA per NAMUR NE43) immediately flags a broken wire or dead transmitter—whereas 0V could mean either an empty tank or a cut cable.
               <br /><strong>2. Distance &amp; Noise Immunity:</strong> Voltage sags over long cable runs and picks up VFD noise, while current in a series loop remains identical everywhere in the loop.
               <div class="qa-links">
                 <a class="btn btn-primary" href="/lab/?ex=m7_analog420">Fix It in the Lab →</a>
@@ -708,6 +708,9 @@
           `Your Progress: ${labDone} / 17 PLC Labs • ${archDone} / 3 DC Arch • ${callsDone} / 10 Calls — Continue →`;
         strip.classList.add('active');
       }
+
+      // Back button can restore a frozen page with old counts.
+      window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
     })();
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

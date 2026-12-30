@@ -184,7 +184,7 @@
       <div class="controls">
         <div class="field">
           <label for="name">Learner Name (optional)</label>
-          <input id="name" type="text" maxlength="80" autocomplete="name" aria-describedby="nameHint" />
+          <input id="name" type="text" maxlength="80" autocomplete="off" aria-describedby="nameHint" />
         </div>
         <button class="btn" id="print" type="button">Print / Save Practice Summary (PDF)</button>
         <p class="hint" id="nameHint">Your name stays on this page. It is never uploaded or saved, and it clears when you leave.</p>
@@ -208,7 +208,7 @@
         <p class="disclaimer">Self-paced practice record generated from local browser storage. Not a formal certification. Not independently proctored or verified.</p>
 
         <ul class="kpis" aria-label="Totals">
-          <li><strong id="kAll">0 / 40</strong> Mastered</li>
+          <li><strong id="kAll">0 / 40</strong> Completed or reviewed</li>
           <li><strong id="kLab">0 / 17</strong> Labs</li>
           <li><strong id="kCall">0 / 10</strong> Calls</li>
           <li><strong id="kArch">0 / 3</strong> DC Arch</li>
@@ -231,7 +231,7 @@
 
       <section class="hiring">
         <h2>For hiring managers</h2>
-        <p>This page is a learner's own record, not evidence for a hiring decision. If you want candidate-submitted, timestamped fault logs, see <a href="/teams">Teams &amp; Hiring</a> and try a <a href="/call/">Phone Fault Call</a> yourself. Each call report lists every step with its elapsed time. Reports are not proctored, and candidates can edit them.</p>
+        <p>This page is a learner's own record, not evidence for a hiring decision. If you want candidate-submitted, timed step logs, see <a href="/teams">Teams &amp; Hiring</a> and try a <a href="/call/">Phone Fault Call</a> yourself. Each call report lists every step with its elapsed time. Reports are not proctored, and candidates can edit them.</p>
       </section>
     </div>
   </main>
@@ -368,6 +368,8 @@
     /* Pick up new solves from other tabs or the back button, and refresh before a Ctrl+P print */
     window.addEventListener('storage', render);
     window.addEventListener('pageshow', () => { render(); showName(); });
+    /* Shared PCs: clear the name on leave so the back/forward cache cannot restore it */
+    window.addEventListener('pagehide', () => { $('name').value = ''; showName(); });
     window.addEventListener('beforeprint', () => { render(); showName(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

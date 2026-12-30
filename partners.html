@@ -125,9 +125,9 @@
   </script>
   <style>
     :root {
-      --bg: #0f1115; --panel: #15181e; --card: #1b1f27; --border: #262b36; --border-strong: #343b48;
-      --text: #e5e7eb; --muted: #8b95a5;
-      --green: #22c55e; --amber: #eab308; --accent: #60a5fa;
+      --bg: #0b1018; --panel: #131b27; --card: #1a2433; --border: #263346; --border-strong: #3a4a62;
+      --text: #e5e7eb; --muted: #9aa6b8;
+      --green: #22c55e; --amber: #f59e0b; --accent: #60a5fa;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
@@ -144,8 +144,8 @@
 
     .btn { display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; background: var(--card); border: 1px solid var(--border-strong); text-align: center; overflow-wrap: anywhere; }
     .btn:hover, .btn[aria-current="page"] { border-color: var(--accent); }
-    .btn-primary { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
-    .btn-primary:hover { border-color: var(--green); }
+    .btn-primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    .btn-primary:hover { background: #fbbf24; border-color: #fbbf24; }
 
     section { padding: 34px 0; border-bottom: 1px solid var(--border); }
     .kicker { color: var(--accent); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
@@ -180,6 +180,13 @@
     .cols a { display: block; color: var(--muted); padding: 4px 0; }
     .cols a:hover, .cols a[aria-current] { color: var(--accent); }
     @media (max-width: 640px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+    @media screen and (max-width: 640px) {
+      /* One swipeable row that runs to the screen edges */
+      header .nav-group { flex: 0 0 calc(100% + 36px); min-width: 0; margin: 0 -18px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+      header .nav-group::-webkit-scrollbar { display: none; }
+      header .nav-group a { flex: none; min-height: 44px; white-space: nowrap; }
+      header .nav-group a:focus-visible { outline-offset: -2px; }
+    }
     button.btn { font-family: inherit; color: inherit; line-height: inherit; cursor: pointer; }
     .stats-note { color: var(--muted); font-size: 0.85rem; margin: -8px 0 14px; }
     .steps { list-style: none; counter-reset: step; display: grid; gap: 10px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -187,6 +194,15 @@
     .steps li::before { content: counter(step, decimal-leading-zero); display: block; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
     @media (max-width: 820px) { .steps { grid-template-columns: minmax(0, 1fr); } }
     .print-only { display: none; }
+    .hero-email { align-self: center; font-size: 0.9rem; overflow-wrap: anywhere; user-select: all; }
+    .quiet-link { align-self: center; color: var(--muted); font-size: 0.85rem; text-decoration: underline; text-underline-offset: 3px; }
+    .quiet-link:hover { color: var(--text); }
+    .terms { width: 100%; margin-top: 18px; border-collapse: collapse; background: var(--card); font-size: 0.9rem; }
+    .terms caption { text-align: left; font-size: 1rem; font-weight: 700; padding-bottom: 8px; }
+    .terms th, .terms td { border: 1px solid var(--border); padding: 10px 14px; text-align: left; vertical-align: top; }
+    .terms tbody th { width: 34%; font-weight: 600; }
+    .terms td { color: var(--muted); }
+    .terms a { color: var(--accent); }
 
     @page { margin: 0.4in; }
     @media print {
@@ -216,6 +232,10 @@
       .stats span { margin: 1px 0 2px; }
       .stats-note { font-size: 7.5pt; margin: -2px 0 5px; }
       .steps li::before { margin-bottom: 1px; }
+      .terms { margin-top: 6px; font-size: 7.5pt; }
+      .terms caption { font-size: 9pt; padding-bottom: 2px; }
+      .terms th, .terms td { padding: 2px 6px; }
+      .terms tr { break-inside: avoid; }
     }
   </style>
 </head>
@@ -241,14 +261,16 @@
     <section>
       <div class="container">
         <div class="kicker mono">Brand &amp; Hardware Review Media Kit</div>
-        <h1>Ursa Systems Automation</h1>
+        <h1>Put Your Hardware Through a Documented Bench Test</h1>
         <p class="sub">Hands-on bench testing, interactive branded fault labs and real-world engineering evaluation for controls engineers, maintenance technicians, electricians and panel builders. Gear is shown doing real work, not sitting in a tabletop unboxing.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="mailto:sl@ursasystemsautomation.com?subject=Hardware%20Review%20Inquiry">sl@ursasystemsautomation.com</a>
+          <a class="btn btn-primary" href="mailto:sl@ursasystemsautomation.com?subject=Hardware%20Loaner%20%2F%20Sponsored%20Test%20Inquiry&amp;body=Model%3A%0ARetail%20value%3A%0ALoan%20dates%3A%0AFeatures%20to%20test%3A%0AReturn%20deadline%3A">Propose a Loaner or Sponsored Test →</a>
+          <span class="hero-email mono">sl@ursasystemsautomation.com</span>
+          <a class="quiet-link" href="/about/">Who runs this?</a>
           <button type="button" class="btn" id="btnCopyKit">📋 Copy Media Kit Summary</button>
           <button type="button" class="btn" id="btnPrintKit">🖨 Save as PDF</button>
         </div>
-        <p class="print-only">Contact: sl@ursasystemsautomation.com • ursasystemsautomation.com/partners • YouTube: @UrsaSys</p>
+        <p class="print-only">Ursa Systems Automation • Contact: sl@ursasystemsautomation.com • ursasystemsautomation.com/partners • YouTube: @UrsaSys</p>
       </div>
     </section>
 
@@ -352,6 +374,19 @@
             <p>OSHA Lockout/Tagout and NFPA 70E boundaries are respected on camera. No defeated guards, no bypassed safety circuits and no unsafe live-work shortcuts for a better shot.</p>
           </div>
         </div>
+        <table class="terms" id="loaner-terms">
+          <caption>Loaner Terms at a Glance</caption>
+          <thead><tr><th scope="col">Term</th><th scope="col">What to expect</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Loan period</th><td>2–3 weeks, confirmed in writing</td></tr>
+            <tr><th scope="row">Shipping both ways</th><td>Agreed in writing before shipment</td></tr>
+            <tr><th scope="row">Loss/damage &amp; condition record</th><td>Photos + serial number at arrival and return; responsibility agreed in writing</td></tr>
+            <tr><th scope="row">Deliverables</th><td>One 4K review + 3–5 Shorts</td></tr>
+            <tr><th scope="row">Publish target</th><td>Agreed in writing with sponsor</td></tr>
+            <tr><th scope="row">Unit fails or underperforms</th><td>Findings remain ours to publish; sponsor checks factual specs only</td></tr>
+            <tr><th scope="row">Class 4 lasers</th><td>Safety checks completed before first firing — see <a href="/bench/#lasers">/bench/#lasers</a></td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -390,13 +425,13 @@
       </div>
     </section>
 
-    <section class="contact-section">
+    <section class="contact-section" id="contact">
       <div class="container">
         <h2>Get In Touch</h2>
         <p class="sub">Include the model, the features you want covered, whether it is a loaner, and your timeline.</p>
         <div class="actions">
           <a class="btn btn-primary" href="mailto:sl@ursasystemsautomation.com?subject=Hardware%20Review%20Inquiry">Email sl@ursasystemsautomation.com</a>
-          <a class="btn" href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">Commercial &amp; Hiring License Inquiry</a>
+          <a class="btn" href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Commercial%20License%20Inquiry">Commercial &amp; Hiring License Inquiry</a>
           <button type="button" class="btn" data-copy-kit>📋 Copy Media Kit Summary</button>
           <button type="button" class="btn" data-print-kit>🖨 Save as PDF</button>
         </div>

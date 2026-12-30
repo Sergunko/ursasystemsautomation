@@ -10,7 +10,10 @@
 
 /assets/*
   ! Cache-Control
-  Cache-Control: public, max-age=2592000, immutable
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/LICENSE
+  Content-Type: text/plain; charset=utf-8
 
 /favicon.svg
   ! Cache-Control

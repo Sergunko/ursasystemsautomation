@@ -43,7 +43,6 @@
         "dateModified": "2026-12-30",
         "inLanguage": "en",
         "isAccessibleForFree": true,
-        "proficiencyLevel": "Intermediate",
         "isPartOf": { "@id": "https://ursasystemsautomation.com/guides/#page" },
         "author": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" },
         "publisher": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" }
@@ -237,7 +236,7 @@
             <rect class="box c1" x="604" y="92" width="60" height="36" rx="3" /><text x="634" y="114">CH1 IN</text>
             <rect class="box c2" x="604" y="202" width="60" height="36" rx="3" /><text x="634" y="224">CH2 IN</text>
             <rect class="box c3" x="604" y="318" width="60" height="40" rx="3" /><text x="634" y="334">EDM +</text><text x="634" y="349">RESET</text>
-            <rect class="box" x="680" y="135" width="70" height="60" rx="3" /><text x="715" y="161">AND</text><text class="dim" x="715" y="178">CH1 = CH2</text>
+            <rect class="box" x="680" y="135" width="70" height="60" rx="3" /><text x="715" y="161">AND</text><text class="dim" x="715" y="178">both closed</text>
             <path class="wire c1" d="M634 128V150H680" />
             <path class="wire c2" d="M634 202V180H680" />
             <path class="wire c3" d="M664 338H708V195" />
@@ -325,6 +324,7 @@
           <h2 id="traps">Traps to know</h2>
           <ul>
             <li><b>Cat 3 is not fault-proof.</b> One fault must not lose the safety function, but some faults go undetected and can add up.</li>
+            <li><b>Two contacts are not two switches.</b> A broken actuator or loose mounting can defeat both channels. Cat 3 needs a justified fault exclusion or a second switch.</li>
             <li><b>Series devices can mask faults.</b> Operating a second device can clear a discrepancy that is still there.</li>
             <li><b>Pulsed or opposite-polarity channels</b> may not read a steady 24 V DC to 0 V. Check the manual for expected readings.</li>
             <li><b>Repeated resets are not a repair.</b></li>

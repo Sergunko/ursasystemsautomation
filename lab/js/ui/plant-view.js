@@ -355,9 +355,9 @@ export function initPlantView(sim, onStateChanged) {
   });
 
   $('actMotorLeads').addEventListener('click', () => {
-    if (sim.elec.mainDisconnectClosed || sim.vfd.dcBusV > 10) {
+    if (sim.elec.mainDisconnectClosed || !sim.elec.lotoApplied || sim.vfd.dcBusV > 10) {
       $('mrPoint').textContent = 'HAZARDOUS ENERGY';
-      $('mrVal').textContent = 'Open Main 480V Disconnect and let DC Bus discharge (<10V) before unhooking motor leads!';
+      $('mrVal').textContent = 'Open Main 480V Disconnect, apply your LOTO Lock, and let DC Bus discharge (<10V) before unhooking motor leads!';
       $('meterReadout').className = 'meter-lcd danger';
       return;
     }

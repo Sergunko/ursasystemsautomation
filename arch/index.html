@@ -60,7 +60,7 @@
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "USD",
-          "description": "Free for individual personal learning and self-study. Corporate training, technical interviewing, or commercial use requires a paid license."
+          "description": "Free for individual personal learning and self-study. Commercial, classroom, corporate training, onboarding, or technical interview/assessment use requires a separate paid license."
         },
         "publisher": { "@id": "https://ursasystemsautomation.com/#organization" }
       },
@@ -93,6 +93,15 @@
   }
   </script>
   <link rel="stylesheet" href="./css/arch.css" />
+  <style>
+    .site-footer { max-width: 1180px; margin: 0 auto; padding: 18px 16px 32px; color: var(--muted); font-size: 0.75rem; line-height: 1.55; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+    .site-footer .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 16px; }
+    .site-footer .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .site-footer .cols a { display: block; color: var(--muted); padding: 4px 0; }
+    .site-footer a { color: var(--accent); }
+    .site-footer .cols a:hover { color: var(--accent); }
+    @media (max-width: 640px) { .site-footer .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
 </head>
 <body>
   <header class="topbar">
@@ -135,6 +144,7 @@
       <a class="btn btn-quiet" href="/lab/">Labs</a>
       <a class="btn btn-quiet" href="/call/">Phone Calls</a>
       <a class="btn btn-quiet" href="/ursa40/">Ursa 40</a>
+      <a class="btn btn-quiet" href="/guides/">Guides</a>
       <a class="btn btn-quiet" href="/tools">Tools</a>
       <a class="btn btn-quiet" href="/teams">Teams &amp; Hiring</a>
       <a class="btn btn-quiet" href="/partners">Partners</a>
@@ -183,9 +193,15 @@
     </section>
   </main>
 
-  <footer class="mono" style="max-width:1180px;margin:0 auto;padding:18px 16px 32px;color:#8b95a5;font-size:0.75rem;line-height:1.55;border-top:1px solid #262b36;">
+  <footer class="site-footer mono">
+    <div class="cols">
+      <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+      <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+      <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+      <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+    </div>
     <div>URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener" style="color:#60a5fa;">@UrsaSys</a> • <a href="/lab/" style="color:#60a5fa;">PLC Workbench (17 Labs)</a> • <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaArch%20Feedback" style="color:#60a5fa;">Send Feedback</a> • <a href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Commercial%20License%20Inquiry" style="color:#60a5fa;">Commercial &amp; Hiring License</a></div>
-    <div style="margin-top:6px;"><strong>License:</strong> Free for individual personal learning &amp; self-study. Corporate training, technical interviewing, or commercial use requires a paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Commercial%20License%20Inquiry" style="color:#60a5fa;">sl@ursasystemsautomation.com</a>). Independent educational simulator illustrating 2N fault-tolerant and concurrently maintainable concepts; not affiliated with or endorsed by any manufacturer, certification body, or employer. Not for engineering design or live-facility operation.</div>
+    <div style="margin-top:6px;"><strong>License:</strong> Free for individual personal learning and self-study. Commercial, classroom, corporate training, onboarding, or technical interview/assessment use requires a separate paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Commercial%20License%20Inquiry" style="color:#60a5fa;">sl@ursasystemsautomation.com</a>). Independent educational simulator illustrating 2N fault-tolerant and concurrently maintainable concepts; not affiliated with or endorsed by any manufacturer, certification body, or employer. Not for engineering design or live-facility operation.</div>
   </footer>
 
   <dialog id="modal" aria-labelledby="mTitle"></dialog>

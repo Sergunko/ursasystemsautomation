@@ -37,6 +37,10 @@ function loadStore() {
 }
 const store = loadStore();
 function save() {
+  // Another tab may have saved since this one loaded: merge its progress, and only overwrite the current design
+  const disk = loadStore();
+  store.completed = { ...disk.completed, ...store.completed };
+  store.designs = { ...store.designs, ...disk.designs };
   store.current = state.scenarioId;
   store.designs[state.scenarioId] = { slots: state.slots, edges: state.edges };
   try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch { /* private mode */ }

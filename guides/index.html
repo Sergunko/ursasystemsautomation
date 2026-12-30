@@ -105,7 +105,14 @@
     .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
     .cols a:hover { color: var(--amber); }
     .legal { font-size: .78rem; }
-    @media screen and (max-width: 640px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+    @media screen and (max-width: 640px) {
+      .cols { grid-template-columns: repeat(2, 1fr); }
+      /* One swipeable row that runs to the screen edges; the breadcrumb nav is outside the header */
+      header.site nav { flex: 0 0 calc(100% + 36px); min-width: 0; margin: 0 -18px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+      header.site nav::-webkit-scrollbar { display: none; }
+      header.site nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+      header.site nav a:focus-visible { outline-offset: -2px; }
+    }
     @media print {
       :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #777; --text: #000; --muted: #222; --amber: #92400e; --green: #166534; --red: #b91c1c; --blue: #075985; }
       .site, .foot, .actions, .crumb, .pill { display: none; }

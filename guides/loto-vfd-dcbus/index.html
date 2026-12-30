@@ -43,7 +43,6 @@
         "dateModified": "2026-12-30",
         "inLanguage": "en",
         "isAccessibleForFree": true,
-        "proficiencyLevel": "Intermediate",
         "isPartOf": { "@id": "https://ursasystemsautomation.com/guides/#page" },
         "author": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" },
         "publisher": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" }
@@ -205,11 +204,11 @@
         <h2 id="steps">Zero-energy checklist</h2>
         <ol class="steps">
           <li><label><input type="checkbox"><span class="n">1</span><span><b>Stop the drive.</b> Use the normal stop and confirm the motor and load are at rest. Identify every energy source, including control power, shared DC buses, brakes and gravity.</span></label></li>
-          <li><label><input type="checkbox"><span class="n">2</span><span><b>Open the main disconnect.</b> Its line-side terminals stay live. Note the time the power went off.</span></label></li>
-          <li><label><input type="checkbox"><span class="n">3</span><span><b>Apply your personal LOTO lock and tag.</b> Keep the key. Try to start the machine, then return the controls to off.</span></label></li>
+          <li><label><input type="checkbox"><span class="n">2</span><span><b>Open the main disconnect and isolate every other source.</b> The main disconnect’s line-side terminals stay live. Note the time the power went off.</span></label></li>
+          <li><label><input type="checkbox"><span class="n">3</span><span><b>Lock and tag every isolation point. Block or release gravity, spring and brake energy.</b> Use your personal lock and keep the key. Try to start the machine, then return the controls to off.</span></label></li>
           <li><label><input type="checkbox"><span class="n">4</span><span><b>Wait the DC bus discharge time printed on the drive label.</b> Keep the drive closed. If power comes back on, start the wait again.</span></label></li>
           <li><label><input type="checkbox"><span class="n">5</span><span><b class="live">LIVE #1: prove the meter.</b> Check the multimeter on a proving unit, on the AC and DC functions you will use. Meter and leads must be rated for the system.</span></label></li>
-          <li><label><input type="checkbox"><span class="n">6</span><span><b class="dead">DEAD: test every point.</b> <b>AC</b> at TP1 and TP3: each phase to phase (1–2, 2–3, 1–3) and each phase to ground. <b>DC</b> at TP2: DC+ to DC−, DC+ to ground, DC− to ground. The bus must be below the limit in the drive manual.</span></label></li>
+          <li><label><input type="checkbox"><span class="n">6</span><span><b class="dead">DEAD: test every point.</b> <b>AC and DC</b> at TP1 and TP3: each phase to phase (1–2, 2–3, 1–3) and each phase to ground. <b>DC</b> at TP2: DC+ to DC−, DC+ to ground, DC− to ground. The bus must be below the limit in the drive manual.</span></label></li>
           <li><label><input type="checkbox"><span class="n">7</span><span><b class="live">LIVE #2: prove the meter again.</b> Same proving unit, same functions. If it fails, none of the DEAD readings count: go back to step 5 with a good meter.</span></label></li>
         </ol>
       </section>

@@ -20,7 +20,7 @@
 
 ## Key technical values
 - IEEE 43 insulation test: 500 VDC for motor windings rated <1,000 V (including 480 V motors). Disconnect `T1/T2/T3` from the VFD first.
-- NAMUR NE43 limits for 4–20 mA loops: <3.6 mA = underrange fault; 20.5–21.0 mA = saturated high; ≥21.0 mA = overrange fault.
+- NAMUR NE43 limits for 4–20 mA loops: ≤3.6 mA = underrange fault; >3.6 to <3.8 mA = low band, not valid span; 3.8–20.5 mA = measuring range (4–20 mA = 0–100%); >20.5 to <21.0 mA = saturated high; ≥21.0 mA = overrange fault.
 
 ## PLC emulator at a glance (`/lab/`)
 - Runs client-side in a web browser on a 10 ms scan cycle. No install, no login.

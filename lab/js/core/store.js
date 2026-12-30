@@ -355,14 +355,6 @@ export function stepSimulation(sim, dtMs) {
   const v = sim.vfd;
   const prevHz = v.actualHz;
 
-  if (e.mainDisconnectClosed && !e.vfdIgbtFried) {
-    const deceling = (prevHz - v.actualHz) > 0.25 && safetyOk;
-    const goalBus = deceling ? 736 : 652 + Math.sin(sim.ui.tickTime * 5) * 2.0;
-    v.dcBusV += (goalBus - v.dcBusV) * Math.min(1, dt * 6);
-  } else {
-    v.dcBusV = Math.max(0, v.dcBusV - 290 * dt);
-  }
-
   const baseDriveReady = e.mainDisconnectClosed && !e.vfdIgbtFried && safetyOk && !v.faulted && sim.plc.bools.Conv_Run_Cmd;
   const vfd1Run = Boolean(baseDriveReady && netStatus.vfd1CommOk);
   const vfd2Run = Boolean(baseDriveReady && netStatus.vfd2CommOk);
@@ -375,6 +367,15 @@ export function stepSimulation(sim, dtMs) {
   const g2 = vfd2Run ? v.targetHz : 0;
   if (v.actualHz < g2) v.actualHz = Math.min(g2, v.actualHz + ramp * dt);
   else if (v.actualHz > g2) v.actualHz = Math.max(g2, v.actualHz - ramp * dt);
+
+  // DC bus: runs after the ramp so a falling actualHz shows up as regen voltage rise
+  if (e.mainDisconnectClosed && !e.vfdIgbtFried) {
+    const deceling = (prevHz - v.actualHz) > 0.25 && safetyOk;
+    const goalBus = deceling ? 736 : 652 + Math.sin(sim.ui.tickTime * 5) * 2.0;
+    v.dcBusV += (goalBus - v.dcBusV) * Math.min(1, dt * 6);
+  } else {
+    v.dcBusV = Math.max(0, v.dcBusV - 290 * dt);
+  }
 
   v.outputVolts = (e.mainDisconnectClosed && !e.vfdIgbtFried) ? Math.round((v.actualHz / 60) * 480) : 0;
 
