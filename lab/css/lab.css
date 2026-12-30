@@ -4,21 +4,21 @@
    ========================================================================== */
 
 :root {
-  --bg: #0f1115;
-  --panel: #15181e;
-  --card: #1b1f27;
-  --inset: #101318;
-  --border: #262b36;
-  --border-strong: #343b48;
+  --bg: #0b1018;
+  --panel: #131b27;
+  --card: #1a2433;
+  --inset: #080c13;
+  --border: #263346;
+  --border-strong: #3a4a62;
   --text: #e5e7eb;
-  --muted: #8b95a5;
-  --dim: #5c6472;
+  --muted: #9aa6b8;
+  --dim: #8b97a9;
 
   /* Functional ISA-101 live state indicators */
   --green: #22c55e;
   --green-bg: rgba(34, 197, 94, 0.12);
-  --amber: #eab308;
-  --amber-bg: rgba(234, 179, 8, 0.13);
+  --amber: #f59e0b;
+  --amber-bg: rgba(245, 158, 11, 0.14);
   --red: #ef4444;
   --red-bg: rgba(239, 68, 68, 0.13);
   --accent: #60a5fa;
@@ -40,6 +40,56 @@ body {
 a { color: inherit; text-decoration: none; }
 .mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
 
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+/* Skip link: off-screen until focused */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--amber);
+  color: #0b1018;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transform: translateY(-300%);
+}
+.skip-link:focus {
+  transform: none;
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Fixed-width digits so live values never shift their neighbors */
+.s-pill,
+.cell-kpis strong,
+.op-speed span,
+.insp-val,
+.lock-hint,
+.ex-prog,
+.ex-stage,
+.fb-row,
+.meter-lcd,
+.telemetry-grid strong,
+.trend-bar,
+.ping-term,
+.net-table td,
+.xref-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Top inner highlight (on header strips where they cover the card's own edge) */
+.exercise-bar,
+.cell-header,
+.wb-tabs,
+.hw-card,
+.net-card-hdr,
+.lab-catalog {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
@@ -55,12 +105,13 @@ a { color: inherit; text-decoration: none; }
   color: var(--text);
   border: 1px solid var(--border-strong);
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
 }
-.btn:hover:not(:disabled) {
-  background: #222731;
-  border-color: #4b5563;
+.btn:where(:hover:not(:disabled)) {
+  background: #222e42;
+  border-color: #4d6080;
 }
+.btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled {
   opacity: 0.42;
   cursor: not-allowed;
@@ -79,7 +130,7 @@ a { color: inherit; text-decoration: none; }
 }
 .btn-amber {
   background: var(--amber-bg);
-  border-color: rgba(234, 179, 8, 0.5);
+  border-color: rgba(245, 158, 11, 0.5);
   color: #fde047;
 }
 .btn-red {
@@ -212,7 +263,7 @@ a { color: inherit; text-decoration: none; }
 }
 .ex-brief.fail {
   border-left-color: var(--amber);
-  background: rgba(234, 179, 8, 0.08);
+  background: rgba(245, 158, 11, 0.08);
   color: #fef9c3;
 }
 .ex-stage {
@@ -272,7 +323,7 @@ a { color: inherit; text-decoration: none; }
 .cell-viewport {
   width: 100%;
   height: 256px;
-  background: #0c0e12;
+  background: var(--inset);
   position: relative;
 }
 canvas#plantCanvas {
@@ -406,7 +457,7 @@ canvas#plantCanvas {
   transition: color 0.12s ease, border-color 0.12s ease;
 }
 .wb-tab:focus-visible {
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--amber);
   outline-offset: -2px;
 }
 .wb-tab:hover { color: var(--text); }
@@ -449,7 +500,7 @@ canvas#plantCanvas {
 }
 .mode-edit.active {
   background: var(--amber-bg);
-  border-color: rgba(234, 179, 8, 0.55);
+  border-color: rgba(245, 158, 11, 0.55);
   color: #fde047;
 }
 .lock-hint {
@@ -500,7 +551,7 @@ canvas#plantCanvas {
   margin-bottom: 10px;
   border-radius: 6px;
   background: var(--inset);
-  border: 1px solid rgba(234, 179, 8, 0.35);
+  border: 1px solid rgba(245, 158, 11, 0.35);
   font-size: 0.75rem;
 }
 .prop-bar select,
@@ -534,10 +585,10 @@ canvas#plantCanvas {
   min-width: 780px;
 }
 .ld-rung.selected {
-  background: rgba(234, 179, 8, 0.035);
+  background: rgba(245, 158, 11, 0.035);
 }
 .ld-rung.drag-target {
-  background: rgba(234, 179, 8, 0.075);
+  background: rgba(245, 158, 11, 0.075);
 }
 
 .ld-rung-num {
@@ -547,7 +598,7 @@ canvas#plantCanvas {
   font-size: 0.74rem;
   font-weight: 700;
   color: var(--muted);
-  background: #13161c;
+  background: var(--panel);
   border-right: 1px solid var(--border);
   cursor: pointer;
   user-select: none;
@@ -557,7 +608,7 @@ canvas#plantCanvas {
 }
 
 .ld-rung + .ld-rung .ld-rung-num {
-  border-top: 1px solid #1b2029;
+  border-top: 1px solid #1a2433;
 }
 
 /* Continuous Power Rails: drawn on the full-height rung body so adjacent rungs join */
@@ -581,7 +632,7 @@ canvas#plantCanvas {
 }
 /* Rung separator sits between the rails, never across them */
 .ld-rung + .ld-rung .ld-rung-hdr {
-  border-top: 1px solid #1b2029;
+  border-top: 1px solid #1a2433;
 }
 .ld-comment {
   font-size: 0.71rem;
@@ -648,7 +699,7 @@ canvas#plantCanvas {
   width: 3px;
   border-radius: 2px;
   background: var(--amber);
-  box-shadow: 0 0 6px rgba(234, 179, 8, 0.7);
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.7);
   pointer-events: none;
   z-index: 5;
 }
@@ -668,8 +719,8 @@ canvas#plantCanvas {
 .ld-node.editable { cursor: grab; }
 .ld-node.editable:hover { background: rgba(255, 255, 255, 0.03); }
 .ld-node.sel {
-  background: rgba(234, 179, 8, 0.1);
-  outline: 1px dashed rgba(234, 179, 8, 0.7);
+  background: rgba(245, 158, 11, 0.1);
+  outline: 1px dashed rgba(245, 158, 11, 0.7);
 }
 .ld-node.drag-wrap {
   background: rgba(96, 165, 250, 0.16);
@@ -772,10 +823,10 @@ canvas#plantCanvas {
 .fb-box.done { border-color: var(--amber); }
 .fb-box.sel {
   outline: 1.5px dashed var(--amber);
-  background: #222631;
+  background: #222e42;
 }
 .fb-head {
-  background: #232834;
+  background: #222e42;
   padding: 3px 8px;
   font-weight: 700;
   color: #e2e8f0;
@@ -835,7 +886,7 @@ canvas#plantCanvas {
 .cmp-box .fb-row { gap: 8px; }
 .fb-box.drag-wrap {
   outline: 1px dashed var(--accent);
-  background: #222a3a;
+  background: #222e42;
 }
 
 /* Right-click test bits while Online */
@@ -852,7 +903,7 @@ canvas#plantCanvas {
   min-width: 0;
   background: var(--card);
   color: var(--text);
-  border: 1px solid rgba(234, 179, 8, 0.55);
+  border: 1px solid rgba(245, 158, 11, 0.55);
   border-radius: 4px;
   padding: 1px 6px;
   font-size: 0.71rem;
@@ -924,7 +975,7 @@ canvas#plantCanvas {
   color: #fca5a5;
 }
 .sw-btn.warn {
-  border-color: rgba(234, 179, 8, 0.55);
+  border-color: rgba(245, 158, 11, 0.55);
   background: var(--amber-bg);
   color: #fde047;
 }
@@ -970,14 +1021,14 @@ canvas#plantCanvas {
 }
 
 .meter-lcd {
-  background: #0b0d11;
+  background: #05080d;
   border: 1px solid var(--border-strong);
   border-radius: 5px;
   padding: 9px 10px;
   min-height: 66px;
 }
 .meter-lcd.ok { border-color: rgba(34, 197, 94, 0.55); }
-.meter-lcd.warn { border-color: rgba(234, 179, 8, 0.6); }
+.meter-lcd.warn { border-color: rgba(245, 158, 11, 0.6); }
 .meter-lcd.danger { border-color: rgba(239, 68, 68, 0.7); background: rgba(127, 29, 29, 0.16); }
 .mr-pt {
   font-size: 0.68rem;
@@ -1029,7 +1080,7 @@ canvas#plantCanvas {
 }
 .probe-pt:hover {
   border-color: var(--accent);
-  background: #222732;
+  background: #222e42;
 }
 .probe-pt strong { font-size: 0.73rem; }
 .probe-pt small { font-size: 0.64rem; color: var(--muted); }
@@ -1079,7 +1130,7 @@ canvas#plantCanvas {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--muted);
-  background: #14171e;
+  background: var(--panel);
 }
 .net-input {
   background: var(--card);
@@ -1109,7 +1160,7 @@ canvas#plantCanvas {
   color: var(--muted);
 }
 .ping-term {
-  background: #0a0c10;
+  background: #05080d;
   border: 1px solid var(--border);
   border-radius: 5px;
   padding: 8px 10px;
@@ -1168,7 +1219,7 @@ canvas#plantCanvas {
 }
 .ex-feedback.fail {
   border-left-color: var(--amber);
-  background: rgba(234, 179, 8, 0.08);
+  background: rgba(245, 158, 11, 0.08);
   color: #fef9c3;
 }
 
@@ -1194,7 +1245,7 @@ canvas#plantCanvas {
   height: 230px;
   position: relative;
   overflow: hidden;
-  background: #0c0e12;
+  background: var(--inset);
   border: 1px solid var(--border);
   border-radius: 6px;
 }
@@ -1302,4 +1353,31 @@ canvas#trendCanvas {
     font-size: 0.66rem;
   }
   .s-pill { padding: 3px 7px; }
+}
+
+/* One swipeable row of 44px nav links */
+@media (max-width: 640px) {
+  .top-actions {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: nowrap !important; /* the nav has an inline flex-wrap */
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .top-actions::-webkit-scrollbar { display: none; }
+  .top-actions .btn {
+    flex: 0 0 auto;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .top-actions .btn:focus-visible { outline-offset: -2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

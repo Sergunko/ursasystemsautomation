@@ -3,7 +3,7 @@
    are never refreshed inside one CACHE version, so returning visitors keep the old code until it changes. */
 'use strict';
 
-const CACHE = 'ursa-field-v6';
+const CACHE = 'ursa-field-v7';
 
 /* All or nothing: if one of these fails, the install fails and the old worker keeps its old cache */
 const REQUIRED_SHELL = [

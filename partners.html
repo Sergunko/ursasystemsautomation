@@ -54,7 +54,7 @@
         "publisher": { "@id": "https://ursasystemsautomation.com/#organization" },
         "breadcrumb": { "@id": "https://ursasystemsautomation.com/partners#breadcrumb" },
         "mainEntity": { "@id": "https://ursasystemsautomation.com/partners#service" },
-        "relatedLink": "https://ursasystemsautomation.com/teams"
+        "relatedLink": "https://ursasystemsautomation.com/teams/"
       },
       {
         "@type": "Service",
@@ -204,6 +204,14 @@
     .terms td { color: var(--muted); }
     .terms a { color: var(--accent); }
 
+    .skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 99px; background: #f59e0b; color: #0b1018; font-size: 0.9rem; font-weight: 700; }
+    .skip-link:focus { top: 8px; outline: 2px solid var(--text); outline-offset: 2px; }
+    /* Fixed-width digits for prices, stats, step numbers and loaner terms */
+    .stats, .stats-note, .card, .steps, .terms { font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+
     @page { margin: 0.4in; }
     @media print {
       :root {
@@ -211,7 +219,7 @@
         --text: #111; --muted: #333; --accent: #1d4ed8; --amber: #a16207;
       }
       body { font-size: 8.5pt; line-height: 1.35; }
-      header, footer, .actions, .contact-section { display: none; }
+      .skip-link, header, footer, .actions, .contact-section { display: none; }
       .print-only { display: block; margin-top: 4px; font-weight: 600; }
       .container { max-width: none; padding: 0; }
       section { padding: 6px 0; }
@@ -240,6 +248,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <div class="container nav">
       <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34" />Ursa Systems Automation</a>
@@ -257,7 +266,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section>
       <div class="container">
         <div class="kicker mono">Brand &amp; Hardware Review Media Kit</div>

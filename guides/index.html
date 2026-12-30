@@ -72,7 +72,10 @@
     body { background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
     a { color: var(--blue); }
     :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 99px; background: var(--amber); color: #0b1018; font-size: .9rem; font-weight: 700; text-decoration: none; }
+    .skip-link:focus { top: 8px; outline: 2px solid var(--text); }
     .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
+    body, .num, .mono { font-variant-numeric: tabular-nums; }
     .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
     .site { background: var(--panel); border-bottom: 1px solid var(--line); }
     .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
@@ -113,15 +116,20 @@
       header.site nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
       header.site nav a:focus-visible { outline-offset: -2px; }
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    @page { margin: 8mm; }
     @media print {
       :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #777; --text: #000; --muted: #222; --amber: #92400e; --green: #166534; --red: #b91c1c; --blue: #075985; }
-      .site, .foot, .actions, .crumb, .pill { display: none; }
+      .skip-link, .site, .foot, .actions, .crumb, .pill { display: none; }
       body { font-size: 10pt; }
       .card { break-inside: avoid; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site">
     <div class="container bar">
       <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
@@ -139,7 +147,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="container">
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / Field Guides</nav>
       <h1>Printable Field Reference Pocket Cards</h1>

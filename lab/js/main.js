@@ -478,6 +478,47 @@ $('btnScanStep').addEventListener('click', () => {
   sim.debug.singleStepPending = true;
 });
 
+// Keyboard Shortcuts
+const keysDialog = $('keysDialog');
+const TOOL_KEYS = { 1: 'HAND', 2: 'MULTIMETER', 3: 'CLAMP', 4: 'IR_TESTER' };
+
+function toggleKeysDialog() {
+  if (keysDialog.open) keysDialog.close();
+  else keysDialog.showModal();
+}
+
+$('btnKeysHelp').addEventListener('click', toggleKeysDialog);
+
+document.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  const focused = document.activeElement;
+  // Sliders and checkboxes take no typed text, so they only reserve Space
+  const isToggleInput = focused?.tagName === 'INPUT' && /^(range|checkbox)$/.test(focused.type);
+  if (focused?.isContentEditable || (!isToggleInput && /^(INPUT|TEXTAREA|SELECT)$/.test(focused?.tagName))) return;
+  // Space natively activates (or belongs to) a focused control
+  if (e.key === ' ' && (isToggleInput || /^(BUTTON|A|SUMMARY)$/i.test(focused?.tagName))) return;
+
+  if (e.key === '?') {
+    if (!e.repeat) toggleKeysDialog();
+    return;
+  }
+  if (keysDialog.open) return; // the simulator is inert behind the dialog
+
+  if (e.key === ' ') {
+    if (activeTab !== 'ladder') return; // the scan debugger lives on the ladder tab
+    e.preventDefault(); // also on repeats, so holding Space never scrolls the page
+    if (!e.repeat) $('btnScanPause').click();
+    return;
+  }
+  if (e.repeat) return;
+  if (Object.hasOwn(TOOL_KEYS, e.key)) {
+    switchTab('hardware'); // the instruments live on this tab
+    document.querySelector(`.tool-btn[data-tool="${TOOL_KEYS[e.key]}"]`)?.click();
+  } else if (e.key === 'v' || e.key === 'V') {
+    $('btnVerifyMission').click();
+  }
+});
+
 function handleUserChange() {
   saveRungs();
   ladderUI.renderLadder(true);
@@ -485,8 +526,12 @@ function handleUserChange() {
 }
 
 function updateTopStatus(stepInfo) {
-  $('stPlc').className = 'dot ' + (sim.mode === 'RUN' ? 'g' : 'a');
-  $('stPlcTxt').textContent = sim.mode === 'RUN' ? 'PLC: ONLINE / RUN' : 'PLC: OFFLINE / EDIT';
+  const running = sim.mode === 'RUN';
+  const scanPaused = running && sim.debug.paused;
+  $('stPlc').className = 'dot ' + (running && !scanPaused ? 'g' : 'a');
+  $('stPlcTxt').textContent = scanPaused
+    ? 'PLC: SCAN PAUSED'
+    : (running ? 'PLC: ONLINE / RUN' : 'PLC: OFFLINE / EDIT');
 
   $('stSafety').className = 'dot ' + (stepInfo.safetyOk ? 'g' : 'r');
   $('stSafetyTxt').textContent = stepInfo.safetyOk ? 'SAFETY: K1/K2 OK' : 'SAFETY: STO OPEN';

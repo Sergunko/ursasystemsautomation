@@ -71,7 +71,7 @@
   }
   </script>
   <style>
-    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
+    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --card: #1a2433; --line: #263346; --line-strong: #3a4a62; --text: #e5e7eb; --muted: #9aa6b8; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; overflow-wrap: anywhere; }
     a { color: var(--blue); }
@@ -89,7 +89,7 @@
     h1 { font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.15; margin-bottom: 10px; }
     .sub { color: var(--muted); max-width: 720px; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--card); color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; text-decoration: none; cursor: pointer; }
     .btn:hover { border-color: var(--amber); }
     .btn.primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
     section { margin-top: 38px; }
@@ -139,12 +139,20 @@
       header.site nav a:focus-visible { outline-offset: -2px; }
     }
 
+    .skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 99px; background: #f59e0b; color: #0b1018; font-size: .9rem; font-weight: 700; text-decoration: none; }
+    .skip-link:focus { top: 8px; outline: 2px solid var(--text); outline-offset: 2px; }
+    /* Fixed-width digits for protocol values and the test record */
+    .rules, .test, .stop, .sheet { font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+
     /* Printing this page produces only the blank test record */
     @page { margin: 0.5in; }
     @media print {
       :root { color-scheme: light; }
       body { background: #fff; color: #111; font-size: 10pt; line-height: 1.35; }
-      .site, .foot, main > .container > :not(#record), #record > :not(.sheet) { display: none; }
+      .skip-link, .site, .foot, main > .container > :not(#record), #record > :not(.sheet) { display: none; }
       main, section { margin: 0; padding: 0; }
       .container { max-width: none; padding: 0; }
       .sheet { margin: 0; padding: 0; border-radius: 0; font-size: 9.5pt; }
@@ -154,6 +162,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site">
     <div class="container bar">
       <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
@@ -171,7 +180,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="container">
       <p class="banner">PROTOCOL PUBLISHED. No completed test records are posted on this page yet. The first will be linked here.</p>
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / Test Methodology</nav>

@@ -203,10 +203,30 @@
       header nav a:focus-visible { outline-offset: -2px; }
     }
     @media (max-width: 520px) { summary { grid-template-columns: 22px 30px minmax(0, 1fr); } summary .badge { grid-column: 3; justify-self: start; } }
-    @media (prefers-reduced-motion: reduce) { .track i { transition: none; } }
+
+    .skip-link { position: absolute; top: 8px; left: 8px; z-index: 10; padding: 10px 16px; border-radius: 6px; background: var(--amber); color: #0b1018; font-weight: 700; transform: translateY(-200%); }
+    .skip-link:focus { transform: none; }
+
+    .minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    .mini { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); text-align: left; cursor: pointer; }
+    .mini:hover { border-color: var(--muted); }
+    .mini[aria-pressed="true"] { border-color: var(--amber); }
+    .mini-name { color: var(--muted); font-size: 0.76rem; line-height: 1.3; }
+    .mini-count { font-size: 0.88rem; font-weight: 700; }
+    .mini-bar { display: block; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+    .mini-bar i { display: block; width: 0; height: 100%; background: var(--green); transition: width 0.3s; }
+    @media (max-width: 640px) { .minis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    /* after .num, whose font shorthand would reset it */
+    .progress, .pill, .count, .num, .name, .body { font-variant-numeric: tabular-nums; }
+    #list { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+    /* content-visibility clips at the list edge, so keep the focus ring inside the row */
+    summary:focus-visible { outline-offset: -2px; }
+    @media (prefers-reduced-motion: reduce) { .track i, .mini-bar i { transition: none; } }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <div class="wrap">
       <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34" />Ursa Systems Automation</a>
@@ -224,13 +244,14 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main">
     <h1>The <span>Ursa 40</span></h1>
     <p class="sub">40 faults every controls engineer should be able to talk through. Open one for the symptom, the first 2 checks and a one-line interview answer, then fix the live ones yourself.</p>
 
     <section class="progress" aria-label="Your progress">
       <p><strong id="score">0 / 40 Completed or reviewed</strong> <small id="split"></small></p>
       <div class="track" id="meter" role="progressbar" aria-label="Faults completed or reviewed" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><i id="fill"></i></div>
+      <div class="minis" id="minis" role="group" aria-label="Progress by track; choose one to filter the list"></div>
       <div class="bar">
         <a class="btn go" id="next" href="/lab/">Launch Next Unsolved Live Lab →</a>
         <button class="btn" id="copy" type="button">Copy Progress</button>
@@ -487,6 +508,14 @@
     const rows = [...$('list').children];
     const text = FAULTS.map((f) => [f.num, f.n, f.s, ...f.c, f.i, TRACKS[f.t]].map(norm).join('|'));
 
+    /* one mini-card per track, sharing data-track with the filter pills */
+    $('minis').innerHTML = Object.entries(TRACKS).filter(([k]) => k !== 'all').map(([k, v]) => `
+      <button class="mini" type="button" data-track="${k}">
+        <span class="mini-name">${esc(v)}</span> <span class="mini-count"></span>
+        <span class="mini-bar" aria-hidden="true"><i></i></span>
+      </button>`).join('');
+    const minis = [...$('minis').children];
+
     function refresh() {
       sync();
       FAULTS.forEach((f, i) => {
@@ -506,6 +535,12 @@
       $('split').textContent = `${live} live solved, ${done.length - live} reviewed`;
       $('meter').setAttribute('aria-valuenow', done.length);
       $('fill').style.width = (done.length / FAULTS.length) * 100 + '%';
+      minis.forEach((card) => {
+        const inTrack = (f) => f.t === card.dataset.track;
+        const n = done.filter(inTrack).length, total = FAULTS.filter(inTrack).length;
+        card.querySelector('.mini-count').textContent = `${n} / ${total}`;
+        card.querySelector('.mini-bar i').style.width = (n / total) * 100 + '%';
+      });
 
       /* untouched faults first, then labs solved only as a phone call (call-only faults have no lab to go back to) */
       const next = FAULTS.find((f) => f.live && !mastered(f)) || FAULTS.find((f) => (f.lab || f.arch) && !labDone(f));
@@ -532,7 +567,9 @@
     }
     $('q').addEventListener('input', filter);
     $('live').addEventListener('change', filter);
-    $('pills').addEventListener('click', (e) => { const b = e.target.closest('[data-track]'); if (b) { track = b.dataset.track; filter(); } });
+    const pickTrack = (e) => { const b = e.target.closest('[data-track]'); if (b) { track = b.dataset.track; filter(); } };
+    $('pills').addEventListener('click', pickTrack);
+    $('minis').addEventListener('click', pickTrack);
     function clearFilters() { track = 'all'; $('q').value = ''; $('live').checked = false; filter(); }
     $('clear').addEventListener('click', () => { clearFilters(); $('q').focus(); });
 
@@ -542,6 +579,8 @@
       if (!target) return;
       if (target.hidden) clearFilters();
       target.open = true;
+      /* lay the list out at full height first; its 600px placeholder would cut the scroll short */
+      $('list').style.contentVisibility = 'visible';
       target.scrollIntoView({ block: 'start' });
     }
     window.addEventListener('hashchange', openFromHash);

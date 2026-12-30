@@ -119,7 +119,21 @@
   }
   </script>
   <link rel="stylesheet" href="./css/lab.css" />
+  <link rel="modulepreload" href="./js/main.js" />
+  <link rel="modulepreload" href="./js/core/store.js" />
+  <link rel="modulepreload" href="./js/core/ladder.js" />
+  <link rel="modulepreload" href="./js/core/electrical.js" />
+  <link rel="modulepreload" href="./js/missions/missions.js" />
+  <link rel="modulepreload" href="./js/ui/plant-view.js" />
+  <link rel="modulepreload" href="./js/ui/ladder-editor.js" />
   <style>
+    /* Keyboard shortcuts dialog (margin restores the centering that the global reset removes) */
+    #keysDialog { margin: auto; width: min(360px, calc(100vw - 32px)); padding: 18px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--panel); color: var(--text); }
+    #keysDialog::backdrop { background: rgba(5, 6, 8, 0.7); }
+    #keysDialog h2 { font-size: 1rem; margin-bottom: 10px; }
+    #keysDialog dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; margin-bottom: 16px; font-size: 0.82rem; }
+    #keysDialog kbd { display: inline-block; min-width: 28px; padding: 2px 8px; border: 1px solid var(--border-strong); border-radius: 5px; background: var(--inset); font: inherit; font-size: 0.75rem; text-align: center; }
+
     /* Footer only: every rule is scoped so the simulator layout is untouched */
     .lab-footer { display: block; color: var(--muted); font-size: 0.75rem; line-height: 1.55; overflow-wrap: anywhere; }
     .lab-footer > div { max-width: 1384px; margin: 0 auto 6px; }
@@ -131,6 +145,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <!-- TOP HEADER -->
   <header class="topbar">
     <a href="../" class="brand" title="Back to Ursa Systems Automation">
@@ -185,10 +200,11 @@
       <a class="btn btn-sm btn-quiet" href="/tools">Tools</a>
       <a class="btn btn-sm btn-quiet" href="/teams">Teams &amp; Hiring</a>
       <a class="btn btn-sm btn-quiet" href="/partners">Partners</a>
+      <button type="button" class="btn btn-sm btn-quiet" id="btnKeysHelp" aria-haspopup="dialog" title="Keyboard shortcuts (?)">? Keys</button>
     </nav>
   </header>
 
-  <main class="shell">
+  <main class="shell" id="main">
     <noscript>
       <p class="ex-feedback fail">The UrsaLadder simulator needs JavaScript. Please enable it and reload, or browse the exercise list at the bottom of this page and the <a href="/tools" style="text-decoration:underline;">field tools</a>.</p>
     </noscript>
@@ -204,7 +220,7 @@
         <button class="btn btn-sm" id="btnShareUrl" title="Copy a shareable URL containing your current ladder logic, scene, and network config">🔗 Share Link</button>
         <button class="btn btn-sm" id="btnChallengeUrl" title="Copy clean exercise link to challenge a coworker without revealing your ladder solution">⚔ Challenge</button>
         <button class="btn btn-sm btn-verify" id="btnNextMission" style="display:none;">Next Exercise →</button>
-        <span class="ex-prog mono" id="exProgress" style="cursor:pointer;" title="Click to copy your Practice Record summary">0 / 17 Done</span>
+        <button type="button" class="ex-prog mono" id="exProgress" style="cursor:pointer;background:none;border:0;" title="Click to copy your Practice Record summary">0 / 17 Done</button>
       </div>
       <div class="ex-brief" id="missionBrief">
         <span class="ex-stage mono" id="missionStageBadge">SANDBOX</span>
@@ -545,6 +561,21 @@
     <div>URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a> • <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Feedback">Send Feedback</a> • <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">Commercial &amp; Hiring License</a></div>
     <div><strong>License:</strong> Free for individual personal learning and self-study. Commercial, classroom, corporate training, onboarding, or technical interview/assessment use requires a separate paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">sl@ursasystemsautomation.com</a>). Independent educational simulator; not affiliated with or endorsed by any manufacturer or employer. Not for engineering design, safety validation, or live-equipment work.</div>
   </footer>
+
+  <dialog id="keysDialog" class="mono" aria-labelledby="keysTitle">
+    <h2 id="keysTitle">Keyboard Shortcuts</h2>
+    <dl>
+      <dt><kbd>1</kbd></dt><dd>Hand</dd>
+      <dt><kbd>2</kbd></dt><dd>Multimeter</dd>
+      <dt><kbd>3</kbd></dt><dd>Clamp Meter</dd>
+      <dt><kbd>4</kbd></dt><dd>IR Tester</dd>
+      <dt><kbd>V</kbd></dt><dd>Verify Mission</dd>
+      <dt><kbd>Space</kbd></dt><dd>Pause / Resume Scan (Ladder tab)</dd>
+      <dt><kbd>?</kbd></dt><dd>Toggle Help</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close Dialog</dd>
+    </dl>
+    <form method="dialog"><button class="btn btn-sm">Close</button></form>
+  </dialog>
 
   <script type="module" src="./js/main.js"></script>
   <script>

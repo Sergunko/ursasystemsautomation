@@ -106,9 +106,9 @@
           { "@type": "ListItem", "position": 5, "name": "Dead 4–20 mA Loop", "description": "Tank level reads 0%, operator wants to fill", "url": "https://ursasystemsautomation.com/call/?id=loop" },
           { "@type": "ListItem", "position": 6, "name": "Backwards Motor", "description": "New motor strains backwards and hums", "url": "https://ursasystemsautomation.com/call/?id=motor" },
           { "@type": "ListItem", "position": 7, "name": "Seal-In Drop", "description": "Conveyor only runs while START is held", "url": "https://ursasystemsautomation.com/call/?id=sealin" },
-          { "@type": "ListItem", "position": 8, "name": "PNP vs NPN", "description": "Photoeye lights up, PLC input stays dark", "url": "https://ursasystemsautomation.com/call/?id=pnp" },
-          { "@type": "ListItem", "position": 9, "name": "Subnet Fault", "description": "Link light on, VFD comms timed out", "url": "https://ursasystemsautomation.com/call/?id=subnet" },
-          { "@type": "ListItem", "position": 10, "name": "DC Bus Regen", "description": "VFD trips on overvoltage at every STOP", "url": "https://ursasystemsautomation.com/call/?id=regen" }
+          { "@type": "ListItem", "position": 8, "name": "Dark PLC Input", "description": "Photoeye lights up, PLC input stays dark", "url": "https://ursasystemsautomation.com/call/?id=pnp" },
+          { "@type": "ListItem", "position": 9, "name": "VFD Comm Timeout", "description": "Link light on, VFD comms timed out", "url": "https://ursasystemsautomation.com/call/?id=subnet" },
+          { "@type": "ListItem", "position": 10, "name": "Trips on STOP", "description": "VFD trips on overvoltage at every STOP", "url": "https://ursasystemsautomation.com/call/?id=regen" }
         ]
       },
       {
@@ -152,6 +152,18 @@
     .brand small { display: block; color: var(--amber); font-size: 0.68rem; font-weight: 600; }
     .solved { flex: none; padding: 5px 10px; border: 1px solid var(--border-strong); border-radius: 999px; font: 700 0.75rem var(--mono); }
     .solved.all { color: var(--green); border-color: var(--green); }
+    /* Sits over the header's bottom border, so the 53px sticky offset below does not change. */
+    .hdr-prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--border); overflow: hidden; pointer-events: none; }
+    .hdr-prog i { display: block; width: 0; height: 100%; background: var(--amber); transition: width 0.45s ease-out, background-color 0.45s; }
+    .hdr-prog i.all { background: var(--green); }
+    .skip-link { position: fixed; top: 8px; left: 8px; z-index: 20; padding: 12px 16px; background: var(--amber); color: #0b1018; border-radius: 8px; font-size: 0.9rem; font-weight: 700; transform: translateY(-200%); }
+    .skip-link:focus { transform: none; }
+
+    .chips { display: flex; gap: 6px; margin: 0 -14px; padding: 10px 14px 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex: none; min-height: 40px; padding: 4px 11px; background: transparent; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 0.74rem; font-weight: 600; white-space: nowrap; }
+    .chip[aria-pressed="true"] { background: rgba(96, 165, 250, 0.14); border-color: var(--accent); color: var(--text); }
+    .chip:focus-visible { outline-offset: -2px; } /* the scroll strip would clip an outer ring */
     .tabs { display: flex; gap: 6px; margin: 0 -14px; padding: 10px 14px 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab { flex: 1 0 auto; min-width: 92px; min-height: 48px; padding: 4px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 0.75rem; font-weight: 600; line-height: 1.2; white-space: nowrap; }
@@ -283,10 +295,22 @@
     .copybox:not([open]) { display: none; }
     .copybox::backdrop { background: rgba(0, 0, 0, 0.7); }
     .copybox textarea { display: block; width: 100%; height: 50vh; margin: 8px 0 10px; padding: 10px; background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px; font: 16px/1.4 var(--mono); resize: vertical; user-select: text; -webkit-user-select: text; }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+    #timer, #strip span, .stats span, .solved { font-variant-numeric: tabular-nums; }
+    .choice, .btn, .tab, .chip { transition: transform 0.09s ease-out; }
+    .btn:active { transform: translateY(1px) scale(0.985); }
+    .tab:active, .chip:active { transform: scale(0.96); }
+    .entry { animation: logIn 0.28s ease-out; }
+    @keyframes logIn { from { opacity: 0; transform: translateY(-4px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .choice:active, .btn:active, .tab:active, .chip:active { transform: none; }
+    }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <div class="wrap">
       <div class="bar">
@@ -324,9 +348,12 @@
         <div class="solved" id="solved">Solved: 0/10</div>
       </div>
     </div>
+    <!-- Visual only: the "Solved" pill already gives the count as text. -->
+    <div class="hdr-prog" aria-hidden="true"><i id="hdrFill"></i></div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main">
+    <div class="chips" id="chips" role="group" aria-label="Filter fault calls by track"></div>
     <nav class="tabs" id="tabs" aria-label="Fault calls"></nav>
     <noscript><p style="margin-top:14px">Fault Calls need JavaScript turned on.</p></noscript>
 
@@ -411,6 +438,12 @@
     'use strict';
     const KEY = 'ursaCalls_v1';
     const ORDER = ['megger', 'vfd', 'estop', 'crah', 'loop', 'motor', 'sealin', 'pnp', 'subnet', 'regen'];
+    const TRACKS = {
+      all: { label: `All ${ORDER.length}`, ids: ORDER },
+      drives: { label: 'VFDs & Motors', ids: ['vfd', 'megger', 'motor', 'regen'] },
+      safety: { label: 'Safety & PLC', ids: ['estop', 'sealin', 'pnp'] },
+      dc: { label: 'Data Center & Loops', ids: ['crah', 'loop', 'subnet'] }
+    };
     const LAB = 'https://ursasystemsautomation.com/lab/?ex=';
     const READINGS_TO_UNLOCK = 2;
 
@@ -551,7 +584,7 @@
           { id: 'loto', label: 'Open disconnect, apply personal LOTO, wait per drive label for DC bus discharge & Live-Dead-Live verify 0 V',
             read: '✅ Verified 0 VAC & DC bus discharged.', tel: { 0: ['STOPPED', 'ok'], 2: ['APPLIED', 'ok'], 3: ['0 V', 'ok'] } },
           { id: 'input', label: 'Swap L1 & L2 on the VFD input (after LOTO)',
-            hazard: d => !d.has('loto') ? LOTO : { kind: 'process', head: '⚠️ ROOKIE MISTAKE!', text: 'VFD input feeds a rectifier (AC → DC) — swapping input phases does NOT reverse motor rotation! Swap two output leads T1/T2/T3.' } },
+            hazard: d => !d.has('loto') ? LOTO : { kind: 'process', head: '⚠️ ROOKIE MISTAKE!', text: 'VFD input feeds a rectifier (AC → DC) — swapping input phases does NOT reverse motor rotation!' } },
           /* The missing coil leads are visible, so this reading holds with power on or locked out. */
           { id: 'brake', label: 'Inspect & measure brake coil terminals (with PPE)',
             read: '0 VAC and no leads landed — fail-safe spring brake coil isn’t wired; spring brake needs power to release!', tel: { 1: ['NO POWER', 'bad'] } },
@@ -592,7 +625,7 @@
         takeaway: 'A momentary START needs a holding path: an XIC Conv_Run_Cmd branch in parallel with PB_Start_NO. Keep the stop and permissives in series outside that branch so any of them drops the run command, then prove STOP works and the belt stays off until START is pressed again.'
       },
       pnp: {
-        tab: 'PNP vs NPN', badge: 'SENSOR BLIND', lab: 'm0_commission', proof: 'label',
+        tab: 'Dark PLC Input', badge: 'SENSOR BLIND', lab: 'm0_commission', proof: 'label',
         title: 'Photoeye lights up, PLC input stays dark',
         radio: '“New photoeye installed on the divert line. The yellow LED on the sensor lights up when a box passes — but the PLC input card LED stays completely dark.”',
         strip: [['SENSOR LED', 'ON', 'ok'], ['INPUT LED', 'DARK', 'bad'], ['PE_01 BIT', '0', 'bad'], ['SUPPLY', '?', 'warn']],
@@ -613,7 +646,7 @@
         takeaway: 'A sinking input with its common at 0 V needs a PNP (sourcing) sensor to deliver +24 VDC. An NPN sensor only pulls to 0 V, so its own LED lights while the input stays dark. Fit the PNP version, or use an input group designed for NPN sensors, and never force the bit to keep the line moving.'
       },
       subnet: {
-        tab: 'Subnet Fault', badge: 'COMM TIMEOUT', lab: 'm2_network', proof: 'vfdip',
+        tab: 'VFD Comm Timeout', badge: 'COMM TIMEOUT', lab: 'm2_network', proof: 'vfdip',
         title: 'Link light on, VFD comms timed out',
         radio: '“Spare VFD wired on Line 3. Green Ethernet link LED is blinking on the switch — yet the PLC reports ‘Module Comm Fault (Timed Out)’.”',
         strip: [['LINK LED', 'BLINKING', 'ok'], ['PLC COMM', 'TIMEOUT', 'bad'], ['PLC IP', '?', 'warn'], ['VFD IP', '?', 'warn']],
@@ -635,7 +668,7 @@
         takeaway: 'A link LED only proves the physical connection. The PLC and VFD also need matching subnets, or a router between them. Give the spare an unused address in the PLC subnet that matches the PLC’s I/O configuration, cycle drive power if it needs it, then prove it with a ping and a cleared comm fault.'
       },
       regen: {
-        tab: 'DC Bus Regen', badge: 'F07 OVERVOLT', lab: 'm3_vfd60hz', proof: 'res',
+        tab: 'Trips on STOP', badge: 'F07 OVERVOLT', lab: 'm3_vfd60hz', proof: 'res',
         title: 'VFD trips on overvoltage at every STOP',
         radio: '“Heavy palletizer conveyor accelerates and runs smoothly all shift — then trips ‘F07 DC Bus Overvoltage’ every single time you press STOP.”',
         strip: [['FAULT', 'F07', 'bad'], ['DC BUS', '?', 'warn'], ['LINE', '?', 'warn'], ['DECEL', '?', 'warn']],
@@ -822,9 +855,24 @@
     function tick() { if (!finished) showTime(elapsed()); }
     setInterval(tick, 500);
 
+    /* ---------- Track filter: only hides pills, so tab order and numbering never change ---------- */
+    let track = 'all';
+    function setTrack(t) {
+      track = t;
+      [...$('chips').children].forEach((b, i) => b.setAttribute('aria-pressed', String(Object.keys(TRACKS)[i] === t)));
+      [...$('tabs').children].forEach((b, i) => { b.hidden = !TRACKS[t].ids.includes(ORDER[i]); });
+    }
+    /* Centers the current call's pill; if the filter hides it, the strip goes back to its start. */
+    function centerTab() {
+      const tabs = $('tabs'), tab = tabs.children[ORDER.indexOf(id)];
+      tabs.scrollLeft = tab.hidden ? 0 : tab.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;
+    }
+
     function renderHeader() {
       $('solved').textContent = `Solved: ${solved.size}/${ORDER.length}`;
       $('solved').classList.toggle('all', solved.size === ORDER.length);
+      $('hdrFill').style.width = (solved.size / ORDER.length) * 100 + '%';
+      $('hdrFill').classList.toggle('all', solved.size === ORDER.length);
       [...$('tabs').children].forEach((b, i) => {
         const k = ORDER[i];
         b.setAttribute('aria-pressed', String(k === id));
@@ -882,8 +930,8 @@
       }));
       renderHeader(); refreshChecks(); tick();
       $('schematic').className = 'scene';
-      const tabs = $('tabs'), tab = tabs.children[ORDER.indexOf(id)];
-      tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;
+      if (!TRACKS[track].ids.includes(id)) setTrack('all'); // deep link, Next or Retry outside the filter
+      centerTab();
     }
 
     const spent = c => done.has(c.id) || (tripped.has(c.id) && !c.retryable) || Boolean(c.moot && c.moot(done));
@@ -913,6 +961,7 @@
       taps++;
       const danger = c.hazard ? c.hazard(done) : null;
       const isProcess = Boolean(danger) && (danger.kind || c.kind) === 'process';
+      try { if (danger && !isProcess && navigator.vibrate) navigator.vibrate(25); } catch (e) { /* haptics are optional */ }
       if (taps === 1) history_[id].attempts++;
       steps.push({ t: elapsed(), label: c.label, tag: isProcess ? 'MISTAKE' : danger ? 'HAZARD' : 'OK', read: danger ? danger.text : c.read });
       const entry = el('div', isProcess ? 'entry hazard mistake' : danger ? 'entry hazard' : 'entry');
@@ -1089,6 +1138,13 @@
       b.addEventListener('click', () => { if (k !== id || finished) go(k); });
       $('tabs').append(b);
     });
+    Object.entries(TRACKS).forEach(([t, { label }]) => {
+      const b = el('button', 'chip', label);
+      b.type = 'button';
+      b.addEventListener('click', () => { setTrack(t); centerTab(); });
+      $('chips').append(b);
+    });
+    setTrack('all');
     $('next').addEventListener('click', () => go(nextId()));
     $('retry').addEventListener('click', () => go(id));
     $('send').addEventListener('click', sendLab);

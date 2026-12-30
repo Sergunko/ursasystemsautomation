@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Controls Hiring Screens &amp; PLC Training Licenses | Ursa Teams</title>
   <meta name="description" content="Pre-interview PLC and VFD troubleshooting screens from $300 / 10 candidates, classroom licenses from $500/yr and sponsored fault labs. Free for individuals." />
-  <link rel="canonical" href="https://ursasystemsautomation.com/teams" />
+  <link rel="canonical" href="https://ursasystemsautomation.com/teams/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -14,7 +14,7 @@
   <meta property="og:site_name" content="Ursa Systems Automation" />
   <meta property="og:title" content="Verify Troubleshooting Skill Before Day One — Ursa Teams &amp; Hiring" />
   <meta property="og:description" content="Hands-on troubleshooting screens for hiring teams, classroom licensing and sponsored fault labs. Free for individual learners." />
-  <meta property="og:url" content="https://ursasystemsautomation.com/teams" />
+  <meta property="og:url" content="https://ursasystemsautomation.com/teams/" />
   <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -39,27 +39,27 @@
       },
       {
         "@type": "Service",
-        "@id": "https://ursasystemsautomation.com/teams#service",
+        "@id": "https://ursasystemsautomation.com/teams/#service",
         "name": "Ursa Teams & Hiring",
-        "url": "https://ursasystemsautomation.com/teams",
+        "url": "https://ursasystemsautomation.com/teams/",
         "serviceType": "Commercial licensing for controls troubleshooting screens, classroom access and sponsored fault labs",
         "description": "Give candidates and students a realistic fault in the browser, then review how they worked it: what they made safe, what they measured, and in what order. A structured hands-on input to technical interviews, not an automated sole pass/fail hiring filter.",
         "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
         "audience": { "@type": "BusinessAudience", "audienceType": "Hiring managers, technical colleges, apprenticeships, plant training teams and hardware vendors" },
         "provider": { "@id": "https://ursasystemsautomation.com/#organization" },
-        "hasOfferCatalog": { "@id": "https://ursasystemsautomation.com/teams#pilots" }
+        "hasOfferCatalog": { "@id": "https://ursasystemsautomation.com/teams/#pilots" }
       },
       {
         "@type": "OfferCatalog",
-        "@id": "https://ursasystemsautomation.com/teams#pilots",
+        "@id": "https://ursasystemsautomation.com/teams/#pilots",
         "name": "Commercial pilot tiers",
-        "url": "https://ursasystemsautomation.com/teams#pilots",
+        "url": "https://ursasystemsautomation.com/teams/#pilots",
         "numberOfItems": 3,
         "itemListElement": [
           {
             "@type": "Offer",
             "name": "Hiring & Controls Recruiting Pilot",
-            "url": "https://ursasystemsautomation.com/teams#pilots",
+            "url": "https://ursasystemsautomation.com/teams/#pilots",
             "description": "$300–$500 / 10 candidates",
             "priceSpecification": {
               "@type": "UnitPriceSpecification",
@@ -77,7 +77,7 @@
           {
             "@type": "Offer",
             "name": "Technical Colleges, Apprenticeships & Plant Training",
-            "url": "https://ursasystemsautomation.com/teams#pilots",
+            "url": "https://ursasystemsautomation.com/teams/#pilots",
             "description": "$500–$1,500 / year",
             "priceSpecification": {
               "@type": "UnitPriceSpecification",
@@ -95,7 +95,7 @@
           {
             "@type": "Offer",
             "name": "OEM / Vendor Sponsored Fault Lab",
-            "url": "https://ursasystemsautomation.com/teams#pilots",
+            "url": "https://ursasystemsautomation.com/teams/#pilots",
             "description": "$1,500–$3,000 per sponsored lab. 90-day 4K clip license available as a separately quoted add-on.",
             "priceSpecification": {
               "@type": "UnitPriceSpecification",
@@ -114,10 +114,10 @@
       },
       {
         "@type": "BreadcrumbList",
-        "@id": "https://ursasystemsautomation.com/teams#breadcrumb",
+        "@id": "https://ursasystemsautomation.com/teams/#breadcrumb",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Teams & Hiring", "item": "https://ursasystemsautomation.com/teams" }
+          { "@type": "ListItem", "position": 2, "name": "Teams & Hiring", "item": "https://ursasystemsautomation.com/teams/" }
         ]
       }
     ]
@@ -218,9 +218,19 @@
       header .nav-group a { flex: none; min-height: 44px; white-space: nowrap; }
       header .nav-group a:focus-visible { outline-offset: -2px; }
     }
+
+    .skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 99px; background: #f59e0b; color: #0b1018; font-size: 0.9rem; font-weight: 700; }
+    .skip-link:focus { top: 8px; outline: 2px solid var(--text); outline-offset: 2px; }
+    /* Fixed-width digits for prices, metrics, timestamps and step numbers */
+    .price, .metrics, .report-meta, .log, .steps, .card { font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    @media print { .skip-link { display: none; } }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <div class="container nav">
       <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34" />Ursa Systems Automation</a>
@@ -237,7 +247,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section>
       <div class="container">
         <p class="kicker">Commercial licensing, hiring screens &amp; classroom access</p>

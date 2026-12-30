@@ -200,9 +200,37 @@
       .out { padding: 9px 10px; }
       .out output { font-size: 1rem; }
     }
+
+    .skip-link { position: absolute; top: 8px; left: 8px; z-index: 10; padding: 10px 16px; border-radius: 6px; background: var(--amber); color: #0b1018; font-weight: 700; transform: translateY(-200%); }
+    .skip-link:focus { transform: none; }
+
+    /* NE43 gauge: positions are mA / 24 as a percentage */
+    .gauge { margin-top: 16px; }
+    .gauge-title { color: var(--muted); font-size: 0.76rem; font-weight: 600; }
+    .gauge-bar { position: relative; margin-top: 12px; }
+    .gauge-segs { display: flex; height: 18px; border-radius: 4px; overflow: hidden; }
+    .gauge-segs i { flex: none; }
+    .gauge-tick { position: absolute; top: 0; width: 2px; height: 24px; background: rgba(11, 16, 24, 0.6); transform: translateX(-50%); }
+    .gauge-tick::after { content: ""; position: absolute; top: 18px; left: 0; width: 2px; height: 6px; background: var(--muted); }
+    .gauge-needle { position: absolute; top: -6px; left: 0; width: 4px; height: 30px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 2px var(--bg); transform: translateX(-50%); transition: left 0.14s ease; }
+    .gauge-scale { position: relative; height: 34px; margin-top: 8px; color: var(--muted); font-size: 0.68rem; line-height: 1.3; }
+    .gauge-scale span { position: absolute; top: 0; text-align: center; white-space: nowrap; transform: translateX(-50%); }
+    .gauge-scale span:first-child { transform: none; }
+    .gauge-scale span:last-child { transform: translateX(-100%); }
+    .gauge-readout { font-size: 0.84rem; font-weight: 700; overflow-wrap: anywhere; }
+
+    /* after the "font: inherit" rules, which would reset it */
+    input, output, .out, .badge, .note.mono, .gauge { font-variant-numeric: tabular-nums; }
+    #vfd-motor, #subnet, #reference { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .gauge-needle { transition: none; }
+    }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header>
     <div class="container nav">
       <a href="/" class="brand">
@@ -251,7 +279,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <section>
       <div class="container">
         <div class="kicker mono">Field Calculators &amp; Reference Hub</div>
@@ -312,6 +340,28 @@
               <div><label for="eng">Engineering value <span id="engUnits"></span></label><input type="number" class="mono" id="eng" step="any" /></div>
               <div><label for="raw">PLC raw count</label><input type="number" class="mono" id="raw" step="any" /></div>
               <div class="wide"><input type="range" id="maRange" min="0" max="24" step="0.01" value="12" aria-label="Loop current slider" /></div>
+            </div>
+            <div class="gauge">
+              <div class="gauge-title">NAMUR NE43 range, 0 mA → 24 mA</div>
+              <div class="gauge-bar" aria-hidden="true">
+                <div class="gauge-segs">
+                  <i style="width:15%;background:#ef4444" title="0–3.6 mA: fault"></i>
+                  <i style="width:0.8333%;background:#f59e0b" title="3.6–3.8 mA: low band"></i>
+                  <i style="width:69.5833%;background:#22c55e" title="3.8–20.5 mA: measuring range"></i>
+                  <i style="width:2.0833%;background:#f59e0b" title="20.5–21.0 mA: saturated high"></i>
+                  <i style="width:12.5%;background:#ef4444" title="21.0–24.0 mA: overrange fault"></i>
+                </div>
+                <span class="gauge-tick" style="left:16.6667%"></span>
+                <span class="gauge-tick" style="left:83.3333%"></span>
+                <span class="gauge-needle" id="neNeedle" hidden></span>
+              </div>
+              <div class="gauge-scale mono" aria-hidden="true">
+                <span style="left:0">0</span>
+                <span style="left:16.6667%">4 mA<br />(0%)</span>
+                <span style="left:83.3333%">20 mA<br />(100%)</span>
+                <span style="left:100%">24</span>
+              </div>
+              <p class="gauge-readout mono" id="neReadout" aria-live="polite">—</p>
             </div>
             <div class="presets">
               <button type="button" class="btn" data-ma="3.2">3.2 mA Fault</button>
@@ -546,6 +596,15 @@
       const LIVE = ['ma', 'pct', 'eng', 'raw'];
       let driver = 'ma'; /* the field last typed in; its text is never rewritten */
 
+      /* NE43 gauge: NaN hides the needle; readings past either end hold it there */
+      function gauge(ma, text) {
+        const needle = $('neNeedle');
+        needle.hidden = !Number.isFinite(ma);
+        if (!needle.hidden) needle.style.left = Math.min(100, Math.max(0, ma / 24 * 100)) + '%';
+        /* unchanged text is left alone so screen readers do not repeat it */
+        if ($('neReadout').textContent !== text) set('neReadout', text);
+      }
+
       function analog() {
         const custom = $('rawPreset').value === 'custom';
         document.querySelectorAll('[data-custom]').forEach((el) => { el.hidden = !custom; });
@@ -562,6 +621,7 @@
           LIVE.forEach((id) => put(id, ''));
           set('formula', '');
           badge('neBadge', cls, text);
+          gauge(NaN, 'No valid loop current');
         };
 
         let frac;
@@ -579,7 +639,11 @@
 
         /* strip floating-point noise so the fault limits compare cleanly */
         const ma = Math.round((4 + frac * 16) * 1e9) / 1e9;
-        if (ma < 0 || ma > 24) return stop('bad', 'OUTSIDE THE 0–24 mA LOOP RANGE: CHECK VALUE AND SETUP');
+        if (ma < 0 || ma > 24) {
+          stop('bad', 'OUTSIDE THE 0–24 mA LOOP RANGE: CHECK VALUE AND SETUP');
+          gauge(ma, ma < 0 ? 'Below 0 mA: off scale' : 'Above 24 mA: off scale');
+          return;
+        }
 
         if (ma <= 3.6) badge('neBadge', 'bad', 'OPEN LOOP / UNDERRANGE FAULT (≤ 3.6 mA)');
         else if (ma < 3.8) badge('neBadge', 'warn', 'LOW BAND (>3.6–3.8 mA)');
@@ -591,8 +655,11 @@
 
         const maText = String(Number(ma.toFixed(4)));
         put('ma', maText);
-        put('pct', String(Number((frac * 100).toFixed(3))));
+        const pctText = String(Number((frac * 100).toFixed(3)));
+        put('pct', pctText);
         $('maRange').value = ma;
+        const band = ma <= 3.6 ? 'Low fault' : ma < 3.8 ? 'Low band' : ma <= 20.5 ? 'Measuring range' : ma < 21 ? 'Saturated high' : 'Overrange fault';
+        gauge(ma, maText + ' mA (' + pctText + '%): ' + band);
 
         const notes = [];
         if (rawOk) {

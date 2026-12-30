@@ -65,6 +65,8 @@
     body { background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
     a { color: var(--blue); }
     :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 99px; background: var(--amber); color: #0b1018; font-size: .9rem; font-weight: 700; text-decoration: none; }
+    .skip-link:focus { top: 8px; outline: 2px solid var(--text); }
     .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
     .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
     .site { background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -134,21 +136,35 @@
     .cols a:hover { color: var(--amber); }
     .legal { font-size: .78rem; }
     @media screen and (max-width: 760px) { .two { grid-template-columns: 1fr; } }
-    @media screen and (max-width: 640px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+    /* After the svg text rule: its font shorthand resets font-variant-numeric */
+    body, table, .num, .mono, svg text { font-variant-numeric: tabular-nums; }
+    @media screen and (max-width: 640px) {
+      .cols { grid-template-columns: repeat(2, 1fr); }
+      /* One swipeable row that runs to the screen edges; the breadcrumb nav is outside the header */
+      header.site nav { flex: 0 0 calc(100% + 36px); min-width: 0; margin: 0 -18px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+      header.site nav::-webkit-scrollbar { display: none; }
+      header.site nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+      header.site nav a:focus-visible { outline-offset: -2px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
 
-    /* One portrait sheet, Letter or A4 */
-    @page { size: portrait; margin: 9mm; }
+    /* One portrait sheet, Letter or A4. SVG text is in viewBox units: 15.5 prints at about 8.5pt */
+    @page { size: portrait; margin: 8mm; }
     @media print {
       :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #999; --text: #000; --muted: #222; --amber: #92400e; --green: #166534; --red: #b91c1c; --blue: #075985; }
-      .site, .foot, .actions, .crumb, .sub, .practice-panel { display: none; }
+      .skip-link, .site, .foot, .actions, .crumb, .sub, .practice-panel { display: none; }
       html, body { background: #fff; }
-      body { font-size: 8.5pt; line-height: 1.3; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      body { font-size: 8.5pt; line-height: 1.22; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       .container { max-width: none; padding: 0; }
       main { padding: 0; }
-      .num { font-size: 8.5pt; }
+      .num { float: right; font-size: 9pt; line-height: 23px; }
       h1 { font-size: 15pt; margin: 0; }
-      h2 { font-size: 10pt; margin-bottom: 3px; }
-      .panel { padding: 6px 9px; margin-top: 6px; border-radius: 4px; break-inside: avoid; }
+      h2 { font-size: 10pt; line-height: 1.2; margin-bottom: 3px; }
+      .panel { padding: 5px 9px; margin-top: 5px; border-radius: 4px; }
+      .panel, table, tr, svg { break-inside: avoid; }
+      svg text { font-size: 15.5px; }
       .panel p, .panel ul, .steps label, table { font-size: 8.5pt; }
       .blanks { margin-top: 7px; }
       .steps label { grid-template-columns: 13px 12px 1fr; gap: 7px; padding: 3px 0; }
@@ -156,16 +172,17 @@
       .scroll { overflow: visible; }
       .scroll svg { min-width: 0; }
       .two { gap: 6px; }
-      caption { font-size: 7.5pt; padding-bottom: 2px; }
+      caption { font-size: 8.5pt; padding-bottom: 2px; }
       th, td { padding: 2px 5px; }
       .panel li { padding: 1px 0; }
       .panel .steps li { padding: 0; }
-      .note { margin-top: 6px; padding: 0 0 0 8px; font-size: 7.5pt; }
-      .src { display: block; margin-top: 4px; font-size: 7.5pt; color: #222; }
+      .note { margin-top: 5px; padding: 0 0 0 8px; font-size: 8.5pt; }
+      .src { display: block; margin-top: 3px; font-size: 8.5pt; color: #222; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site">
     <div class="container bar">
       <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
@@ -183,7 +200,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="container">
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Field Guides</a> / LOTO &amp; VFD DC Bus</nav>
       <div class="num mono">URSA-FRC-001 Rev A</div>
@@ -243,7 +260,7 @@
             <text x="335" y="117">RECTIFIER</text><text class="dim" x="335" y="133">AC → DC</text>
             <path class="wire dc" d="M380 90H580M380 150H580" />
             <text x="490" y="62">DC BUS CAPACITORS</text>
-            <text x="394" y="82">DC+</text><text x="394" y="170">DC−</text>
+            <text x="400" y="82">DC+</text><text x="400" y="170">DC−</text>
             <path class="wire" d="M475 90V114M457 114H493M457 126H493M475 126V150M535 90V114M517 114H553M517 126H553M535 126V150" />
             <rect class="box" x="580" y="75" width="90" height="90" rx="4" />
             <text x="625" y="117">INVERTER</text><text class="dim" x="625" y="133">DC → AC</text>

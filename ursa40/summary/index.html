@@ -56,7 +56,7 @@
   }
   </script>
   <style>
-    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --blue: #38bdf8; }
+    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --card: #1a2433; --line: #263346; --line-strong: #3a4a62; --text: #e5e7eb; --muted: #9aa6b8; --amber: #f59e0b; --green: #22c55e; --blue: #38bdf8; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     [hidden] { display: none !important; }
     body { background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; overflow-wrap: anywhere; }
@@ -78,7 +78,7 @@
     .controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 20px 0; }
     .field { flex: 1 1 260px; max-width: 420px; }
     .field label { display: block; margin-bottom: 4px; font-size: .88rem; font-weight: 600; }
-    .field input { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; }
+    .field input { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--card); color: var(--text); font: inherit; }
     .btn { min-height: 44px; padding: 8px 16px; border: 1px solid var(--amber); border-radius: 6px; background: var(--amber); color: #0b1018; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
     .btn:hover { filter: brightness(1.1); }
     .hint { flex-basis: 100%; color: var(--muted); font-size: .82rem; }
@@ -129,13 +129,28 @@
       .num { width: 36px; }
       .state { white-space: normal; }
     }
+    @media screen and (max-width: 640px) {
+      /* One swipeable row that runs to the screen edges; the breadcrumb nav is outside the header */
+      header.site nav { flex: 0 0 calc(100% + 36px); min-width: 0; margin: 0 -18px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+      header.site nav::-webkit-scrollbar { display: none; }
+      header.site nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+      header.site nav a:focus-visible { outline-offset: -2px; }
+    }
+
+    .skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 99px; background: var(--amber); color: #0b1018; font-size: .9rem; font-weight: 700; text-decoration: none; }
+    .skip-link:focus { top: 8px; outline: 2px solid var(--text); outline-offset: 2px; }
+    /* Fixed-width digits for the date, totals and breakdown table */
+    .meta, .kpis, table { font-variant-numeric: tabular-nums; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
 
     @media print {
       @page { margin: 14mm; }
-      :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #bbb; --text: #000; --muted: #333; --amber: #000; --green: #000; --blue: #000; }
+      :root { color-scheme: light; --bg: #fff; --panel: #fff; --card: #fff; --line: #bbb; --line-strong: #777; --text: #000; --muted: #333; --amber: #000; --green: #000; --blue: #000; }
       html, body { background: #fff; color: #000; }
       body { font-size: 10pt; line-height: 1.35; }
-      .site, .crumb, .intro, .controls, .hiring, .foot { display: none !important; }
+      .skip-link, .site, .crumb, .intro, .controls, .hiring, .foot { display: none !important; }
       main, .container, .sheet { max-width: none; margin: 0; padding: 0; border: 0; }
       .kpis { grid-template-columns: repeat(5, 1fr); }
       .kpis li:first-child { grid-column: auto; border-color: #000; }
@@ -156,6 +171,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site">
     <div class="container bar">
       <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
@@ -173,7 +189,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="container">
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/ursa40/">Ursa 40</a> / Practice Summary</nav>
       <div class="intro">

@@ -65,6 +65,8 @@
     body { background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
     a { color: var(--blue); }
     :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 99px; background: var(--amber); color: #0b1018; font-size: .9rem; font-weight: 700; text-decoration: none; }
+    .skip-link:focus { top: 8px; outline: 2px solid var(--text); }
     .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
     .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
     .site { background: var(--panel); border-bottom: 1px solid var(--line); }
@@ -123,37 +125,60 @@
     .cols a:hover { color: var(--amber); }
     .legal { font-size: .78rem; }
     @media screen and (max-width: 760px) { .two { grid-template-columns: 1fr; } }
-    @media screen and (max-width: 640px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+    .panel .fig { margin-top: 6px; color: var(--muted); font-size: .82rem; }
+    /* After the svg text rule: its font shorthand resets font-variant-numeric */
+    body, table, .num, .mono, svg text { font-variant-numeric: tabular-nums; }
+    @media screen and (max-width: 640px) {
+      .cols { grid-template-columns: repeat(2, 1fr); }
+      /* One swipeable row that runs to the screen edges; the breadcrumb nav is outside the header */
+      header.site nav { flex: 0 0 calc(100% + 36px); min-width: 0; margin: 0 -18px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+      header.site nav::-webkit-scrollbar { display: none; }
+      header.site nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+      header.site nav a:focus-visible { outline-offset: -2px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
 
-    /* One portrait sheet, Letter or A4 */
-    @page { size: portrait; margin: 9mm; }
+    /* One portrait sheet, Letter or A4. SVG text is in viewBox units: 15.5 prints at about 8.5pt */
+    @page { size: portrait; margin: 8mm; }
     @media print {
       :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #999; --text: #000; --muted: #222; --amber: #92400e; --green: #166534; --red: #b91c1c; --blue: #075985; }
-      .site, .foot, .actions, .crumb, .sub, .practice-panel { display: none; }
+      .skip-link, .site, .foot, .actions, .crumb, .sub, .practice-panel { display: none; }
       html, body { background: #fff; }
-      body { font-size: 8pt; line-height: 1.25; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      body { font-size: 8.5pt; line-height: 1.15; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
       .container { max-width: none; padding: 0; }
       main { padding: 0; }
-      .num { font-size: 8pt; }
-      h1 { font-size: 14pt; margin: 0; }
-      h2 { font-size: 9.5pt; margin-bottom: 2px; }
-      .panel { padding: 5px 8px; margin-top: 5px; border-radius: 4px; break-inside: avoid; }
-      .panel p, .panel ul, .panel ol, table { font-size: 8pt; }
-      .panel p + p, .panel ul + p { margin-top: 3px; }
+      .num { float: right; font-size: 9pt; line-height: 23px; }
+      h1 { font-size: 15pt; margin: 0; }
+      h2 { font-size: 9.5pt; line-height: 1.2; margin-bottom: 1px; }
+      .panel { padding: 3px 7px; margin-top: 3px; border-radius: 4px; }
+      .panel, table, tr, svg { break-inside: avoid; }
+      svg text { font-size: 15.5px; }
+      .panel p, .panel ul, .panel ol, .panel .fig, table { font-size: 8.5pt; }
+      .panel p + p, .panel ul + p { margin-top: 2px; }
+      .panel .fig { margin-top: 0; }
       .panel ul, .panel ol { margin-left: 14px; }
       .panel li { padding: 0; }
-      .two { gap: 0 5px; }
+      .two { gap: 0 4px; }
+      .work { grid-template-columns: 1fr 1.35fr; }
       .scroll { overflow: visible; }
-      .scroll svg { min-width: 0; width: 94%; margin: 0 auto; }
-      table { min-width: 0; }
-      caption { font-size: 7.5pt; padding-bottom: 1px; }
-      th, td { padding: 2px 4px; }
-      .note { margin-top: 5px; padding: 0 0 0 8px; font-size: 7.5pt; }
-      .src { display: block; margin-top: 3px; font-size: 7.5pt; color: #222; }
+      .scroll svg { min-width: 0; }
+      /* Fixed widths matched to the text length in each column, to keep the rows short */
+      table { min-width: 0; table-layout: fixed; }
+      thead th:nth-child(1) { width: 14%; }
+      thead th:nth-child(2) { width: 24%; }
+      thead th:nth-child(3) { width: 30%; }
+      thead th:nth-child(4) { width: 32%; }
+      caption { font-size: 8.5pt; padding-bottom: 0; }
+      th, td { padding: 1px 4px; }
+      .note { margin-top: 4px; padding: 0 0 0 8px; font-size: 8.5pt; }
+      .src { display: block; margin-top: 2px; font-size: 8.5pt; color: #222; }
     }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site">
     <div class="container bar">
       <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
@@ -171,7 +196,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="container">
       <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Field Guides</a> / Dual-Channel Safety</nav>
       <div class="num mono">URSA-FRC-003 Rev A</div>
@@ -205,14 +230,14 @@
       <section class="panel" aria-labelledby="path">
         <h2 id="path">Dual-channel string, relay, contactors and EDM loop</h2>
         <div class="scroll" tabindex="0" role="region" aria-labelledby="path">
-          <svg viewBox="0 0 1000 420" role="img" aria-labelledby="svgT svgD">
+          <svg viewBox="0 48 1000 328" role="img" aria-labelledby="svgT svgD">
             <title id="svgT">Dual-channel safety relay circuit</title>
             <desc id="svgD">Channel 1 runs from S11 to S12 and channel 2 from S21 to S22. Each passes through its own normally closed contact in the E-Stop, pull-cord and guard gate switch. The safety relay compares both channels, checks the EDM and reset circuit, then drives contactor coils K1 and K2. The K1 and K2 main contacts are in series between the supply and the motor. The EDM loop runs through normally closed mirror contacts of K1 and K2 and a normally open manual reset button.</desc>
 
             <!-- Safety devices: one NC contact per channel in each -->
-            <rect class="encl" x="80" y="104" width="100" height="122" rx="5" />
-            <rect class="encl" x="220" y="104" width="100" height="122" rx="5" />
-            <rect class="encl" x="360" y="104" width="100" height="122" rx="5" />
+            <rect class="encl" x="72" y="104" width="116" height="122" rx="5" />
+            <rect class="encl" x="212" y="104" width="116" height="122" rx="5" />
+            <rect class="encl" x="352" y="104" width="116" height="122" rx="5" />
             <text x="130" y="163">E-STOP</text><text class="dim" x="130" y="178">NC + NC</text>
             <text x="270" y="163">PULL-CORD</text><text class="dim" x="270" y="178">NC + NC</text>
             <text x="410" y="163">GUARD GATE</text><text class="dim" x="410" y="178">NC + NC</text>
@@ -228,18 +253,18 @@
             <path class="wire c2" d="M122 188V212M138 188V212M118 212L142 188M262 188V212M278 188V212M258 212L282 188M402 188V212M418 188V212M398 212L422 188" />
 
             <!-- Relay -->
-            <text x="660" y="40">SAFETY RELAY</text>
-            <rect class="box" x="560" y="50" width="200" height="335" rx="6" />
+            <text x="660" y="64">SAFETY RELAY</text>
+            <rect class="box" x="560" y="74" width="200" height="289" rx="6" />
             <text class="t1" x="579" y="94">S11</text><text class="t1" x="579" y="134">S12</text>
             <text class="t2" x="579" y="204">S22</text><text class="t2" x="579" y="244">S21</text>
-            <text class="t3" x="580" y="314">EDM</text><text class="t3" x="580" y="369">RST</text>
+            <text class="t3" x="580" y="300">EDM</text><text class="t3" x="580" y="347">RST</text>
             <rect class="box c1" x="604" y="92" width="60" height="36" rx="3" /><text x="634" y="114">CH1 IN</text>
             <rect class="box c2" x="604" y="202" width="60" height="36" rx="3" /><text x="634" y="224">CH2 IN</text>
-            <rect class="box c3" x="604" y="318" width="60" height="40" rx="3" /><text x="634" y="334">EDM +</text><text x="634" y="349">RESET</text>
-            <rect class="box" x="680" y="135" width="70" height="60" rx="3" /><text x="715" y="161">AND</text><text class="dim" x="715" y="178">both closed</text>
+            <rect class="box c3" x="604" y="299" width="60" height="40" rx="3" /><text x="634" y="315">EDM +</text><text x="634" y="331">RESET</text>
+            <rect class="box" x="680" y="135" width="70" height="60" rx="3" /><text x="715" y="154">AND</text><text class="dim" x="715" y="171">both</text><text class="dim" x="715" y="187">closed</text>
             <path class="wire c1" d="M634 128V150H680" />
             <path class="wire c2" d="M634 202V180H680" />
-            <path class="wire c3" d="M664 338H708V195" />
+            <path class="wire c3" d="M664 319H708V195" />
             <path class="wire" d="M738 135V110H810M738 195V220H810" />
 
             <!-- Contactor coils -->
@@ -252,24 +277,23 @@
             <path class="link" d="M846 110H928M846 220H928" />
 
             <!-- Power path: K1 and K2 main contacts in series -->
-            <text x="940" y="40">MOTOR SUPPLY</text>
-            <path class="wire" d="M940 50V102M928 102H952M928 118H952M940 118V212M928 212H952M928 228H952M940 228V290" />
+            <text x="940" y="64">MOTOR SUPPLY</text>
+            <path class="wire" d="M940 72V102M928 102H952M928 118H952M940 118V212M928 212H952M928 228H952M940 228V290" />
             <text x="970" y="114">K1</text><text x="970" y="224">K2</text>
             <circle class="box" cx="940" cy="315" r="25" /><text class="big" x="940" y="321">M</text>
-            <text class="dim" x="900" y="362">K1 and K2 in series:</text><text class="dim" x="900" y="378">either one stops the motor</text>
+            <text class="dim" x="900" y="356">K1 and K2 in series:</text><text class="dim" x="900" y="371">either one stops the motor</text>
 
             <!-- EDM loop and manual reset -->
-            <text class="t3" x="120" y="300">EDM LOOP</text>
-            <text x="270" y="290">K2 NC mirror</text><text x="410" y="290">K1 NC mirror</text>
-            <path class="wire c3" d="M560 310H418M402 310H278M262 310H40V365H254M286 365H560" />
-            <path class="wire c3" d="M402 298V322M418 298V322M398 322L422 298M262 298V322M278 298V322M258 322L282 298" />
-            <circle class="wire c3" cx="258" cy="365" r="4" /><circle class="wire c3" cx="282" cy="365" r="4" />
-            <path class="wire c3" d="M250 352H290M270 352V340" />
-            <text x="270" y="390">MANUAL RESET (NO)</text>
-
-            <text class="dim" x="400" y="413">Simplified. Shown with safety devices closed, K1 and K2 off. Terminal numbers and wiring vary by relay: use its manual.</text>
+            <text class="t3" x="120" y="286">EDM LOOP</text>
+            <text x="270" y="276">K2 NC mirror</text><text x="410" y="276">K1 NC mirror</text>
+            <path class="wire c3" d="M560 296H418M402 296H278M262 296H40V343H254M286 343H560" />
+            <path class="wire c3" d="M402 284V308M418 284V308M398 308L422 284M262 284V308M278 284V308M258 308L282 284" />
+            <circle class="wire c3" cx="258" cy="343" r="4" /><circle class="wire c3" cx="282" cy="343" r="4" />
+            <path class="wire c3" d="M250 330H290M270 330V318" />
+            <text x="270" y="368">MANUAL RESET (NO)</text>
           </svg>
         </div>
+        <p class="fig">Simplified. Shown with safety devices closed, K1 and K2 off. Terminal numbers and wiring vary by relay: use its manual.</p>
       </section>
 
       <section class="panel" aria-labelledby="diag">
@@ -308,7 +332,7 @@
         </div>
       </section>
 
-      <div class="two">
+      <div class="two work">
         <section class="panel" aria-labelledby="order">
           <h2 id="order">Safe order of work</h2>
           <ol>

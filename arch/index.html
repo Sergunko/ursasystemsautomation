@@ -93,6 +93,8 @@
   }
   </script>
   <link rel="stylesheet" href="./css/arch.css" />
+  <link rel="modulepreload" href="./js/arch-ui.js" />
+  <link rel="modulepreload" href="./js/arch-core.js" />
   <style>
     .site-footer { max-width: 1180px; margin: 0 auto; padding: 18px 16px 32px; color: var(--muted); font-size: 0.75rem; line-height: 1.55; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
     .site-footer .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 16px; }
@@ -104,6 +106,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <a href="/" class="brand" title="Back to Ursa Systems Automation">
       <svg width="32" height="32" viewBox="0 0 100 100" fill="none" role="img" aria-label="Ursa Systems Automation">
@@ -151,7 +154,7 @@
     </nav>
   </header>
 
-  <main>
+  <main id="main">
     <section class="bar" aria-label="Scenario and actions">
       <div class="scenarios" id="scenarios" role="group" aria-label="Scenario"></div>
       <div class="actions">
