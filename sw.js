@@ -3,7 +3,7 @@
    are never refreshed inside one CACHE version, so returning visitors keep the old code until it changes. */
 'use strict';
 
-const CACHE = 'ursa-field-v4';
+const CACHE = 'ursa-field-v5';
 
 /* All or nothing: if one of these fails, the install fails and the old worker keeps its old cache */
 const REQUIRED_SHELL = [
@@ -27,12 +27,20 @@ const REQUIRED_SHELL = [
 const OPTIONAL_ALIASES = [
   '/index.html', '/tools', '/call/index.html', '/ursa40/index.html', '/lab/index.html', '/arch/index.html',
   '/teams/index.html', '/partners.html',
+  '/guides/', '/guides/index.html',
+  '/guides/loto-vfd-dcbus/', '/guides/ieee43-420ma/', '/guides/dual-channel-safety/',
+  '/ursa40/summary/',
   '/favicon.svg', '/manifest.webmanifest',
   '/assets/icon-192.png', '/assets/icon-512.png', '/assets/icon-maskable-512.png', '/assets/apple-touch-icon.png'
 ];
 
-/* These pages load ./css/ and ./js/, which only resolve when the address ends in a slash */
-const SLASH_ROUTES = ['/lab', '/arch', '/call', '/ursa40', '/teams'];
+/* Folder pages: offline, send the slashless address to the slash form (query kept) so relative
+   links such as ./css/ and ./js/ resolve */
+const SLASH_ROUTES = [
+  '/lab', '/arch', '/call', '/ursa40', '/ursa40/summary', '/teams',
+  '/guides', '/guides/loto-vfd-dcbus', '/guides/ieee43-420ma', '/guides/dual-channel-safety',
+  '/about', '/privacy', '/changelog', '/bench'
+];
 
 /* Short links, resolved here when the server cannot be reached */
 const OFFLINE_REDIRECTS = {

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About &amp; Technical Accuracy Standards | Ursa Systems</title>
+  <meta name="description" content="Who builds Ursa Systems, how it is funded, the IEEE 43, NAMUR NE43, OSHA LOTO and NFPA 70E references behind the labs, and how to report an error." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/about/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1018">
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="About &amp; Technical Accuracy Standards | Ursa Systems" />
+  <meta property="og:description" content="Who builds Ursa Systems, how it is funded, the IEEE 43, NAMUR NE43, OSHA LOTO and NFPA 70E references behind the labs, and how to report an error." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/about/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="About &amp; Technical Accuracy Standards | Ursa Systems" />
+  <meta name="twitter:description" content="Who builds Ursa Systems, how it is funded, the IEEE 43, NAMUR NE43, OSHA LOTO and NFPA 70E references behind the labs, and how to report an error." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "AboutPage",
+        "@id": "https://ursasystemsautomation.com/about/#page",
+        "name": "About Ursa Systems Automation",
+        "url": "https://ursasystemsautomation.com/about/",
+        "description": "Who builds Ursa Systems Automation, how it is funded, its technical accuracy standards and how to report an error.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "inLanguage": "en",
+        "isPartOf": { "@id": "https://ursasystemsautomation.com/#website" },
+        "about": { "@id": "https://ursasystemsautomation.com/#organization" },
+        "mainEntity": { "@id": "https://ursasystemsautomation.com/#organization" },
+        "publisher": { "@id": "https://ursasystemsautomation.com/#organization" },
+        "breadcrumb": { "@id": "https://ursasystemsautomation.com/about/#breadcrumb" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://ursasystemsautomation.com/#organization",
+        "name": "Ursa Systems Automation",
+        "url": "https://ursasystemsautomation.com/",
+        "logo": "https://ursasystemsautomation.com/assets/icon-512.png",
+        "email": "sl@ursasystemsautomation.com",
+        "description": "Independent publisher of free industrial controls troubleshooting practice for individual learners.",
+        "sameAs": ["https://www.youtube.com/@UrsaSys", "https://github.com/Sergunko/ursasystemsautomation"]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/about/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "About", "item": "https://ursasystemsautomation.com/about/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; overflow-wrap: anywhere; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    .site { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .84rem; }
+    .site nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
+    .site nav a:hover { color: var(--amber); }
+    main { padding: 24px 0 36px; }
+    .crumb { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
+    h1 { font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.15; margin-bottom: 10px; }
+    .sub { color: var(--muted); max-width: 720px; }
+    .founder { max-width: 720px; margin-top: 18px; padding: 12px 16px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 6px; }
+    section { margin-top: 34px; }
+    h2 { font-size: 1.3rem; line-height: 1.3; margin-bottom: 8px; }
+    section > p { max-width: 720px; }
+    section > p + p { margin-top: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin-top: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+    .card h3 { font-size: 1rem; color: var(--amber); margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: .92rem; }
+    .note { max-width: 720px; margin-top: 16px; border-left: 3px solid var(--red); padding: 4px 0 4px 14px; color: var(--muted); font-size: .92rem; }
+    .report { margin: 12px 0 0 20px; max-width: 700px; }
+    .report li { padding: 2px 0; }
+    .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 16px; }
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border: 1px solid var(--amber); border-radius: 6px; background: var(--amber); color: #0b1018; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+    .status { color: var(--green); font-size: .9rem; }
+    .links { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; margin-top: 14px; }
+    .links a { display: block; height: 100%; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font-size: .86rem; text-decoration: none; }
+    .links a:hover { border-color: var(--amber); }
+    .links b { display: block; color: var(--text); font-size: .94rem; }
+    .foot { background: var(--panel); border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .84rem; }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
+    .cols a:hover, .cols a[aria-current] { color: var(--amber); }
+    .legal { font-size: .78rem; }
+    @media (max-width: 640px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="container bar">
+      <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
+      <nav aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/lab/">Labs</a>
+        <a href="/call/">Phone Calls</a>
+        <a href="/ursa40/">Ursa 40</a>
+        <a href="/arch/">Data Center</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools">Tools</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+        <a href="/partners">Partners</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / About</nav>
+      <h1>About Ursa Systems Automation</h1>
+      <p class="sub">Browser-based troubleshooting practice for maintenance techs, electricians and aspiring controls engineers.</p>
+      <p class="founder">Built by a working industrial controls engineer (warehouse automation → data center critical facilities).</p>
+
+      <section>
+        <h2>Mission</h2>
+        <p>Free, accurate, plant-floor troubleshooting practice for individual learners, forever.</p>
+        <p>Commercial, hiring and classroom licensing pays for it. If your organization wants to train, teach or screen candidates with Ursa, start at <a href="/teams">Teams &amp; Hiring</a>.</p>
+      </section>
+
+      <section>
+        <h2>Engineering review and accuracy standards</h2>
+        <p>Technical content is checked against these published references. When a simulation simplifies something, the real standard and the equipment manual win.</p>
+        <div class="grid">
+          <article class="card">
+            <h3>IEEE 43: insulation resistance</h3>
+            <p>Labs use a 500 VDC test for motor windings rated below 1,000 V, a 1-minute reading corrected to 40&nbsp;°C, and the 5&nbsp;MΩ minimum for low-voltage random-wound motors. Motor leads come off the drive before any test.</p>
+          </article>
+          <article class="card">
+            <h3>NAMUR NE43: 4–20 mA faults</h3>
+            <p>Normal measurement can run slightly past the span, from 3.8 to 20.5&nbsp;mA. The failure-signal thresholds are 3.6&nbsp;mA on the low side and 21&nbsp;mA on the high side. We keep saturation and fault separate.</p>
+          </article>
+          <article class="card">
+            <h3>OSHA LOTO and NFPA 70E: the boundary</h3>
+            <p>Labs rehearse the order of isolation, lockout, stored-energy release and Live-Dead-Live verification. They do not replace your employer’s energy control procedure, arc-flash risk assessment, PPE selection or qualified-person training.</p>
+          </article>
+        </div>
+        <p class="note"><strong>Simulations are teaching models, not design or safety validation tools.</strong> They simplify timing, physics and device behavior so one fault can be learned at a time. They do not model your equipment, tolerances or failure rates. Never use a passed lab to size equipment, prove a safety function or justify work on live gear.</p>
+      </section>
+
+      <section id="report">
+        <h2>Report a technical error or bug</h2>
+        <p>If something here is wrong, we want to fix it. Please include:</p>
+        <ul class="report">
+          <li>The page address, or the lab or call number</li>
+          <li>What it says or does, and what you expected</li>
+          <li>For a technical correction, the standard or manual section</li>
+          <li>For a bug, your browser and device</li>
+        </ul>
+        <div class="contact">
+          <a class="mono" id="email" href="mailto:sl@ursasystemsautomation.com?subject=Technical%20Error%20or%20Bug%20Report">sl@ursasystemsautomation.com</a>
+          <button class="btn" type="button" id="copyEmail">Copy email</button>
+          <span class="status" id="copyStatus" role="status"></span>
+        </div>
+      </section>
+
+      <section>
+        <h2>Independence</h2>
+        <p>Ursa Systems Automation is an independent educational project. It is not affiliated with, sponsored by or endorsed by any equipment manufacturer, employer or standards body. Standards are named only to identify the reference, and all third-party trademarks belong to their owners.</p>
+      </section>
+
+      <section>
+        <h2>Explore</h2>
+        <ul class="links">
+          <li><a href="/guides/"><b>Field Guides</b>Printable reference pocket cards</a></li>
+          <li><a href="/bench/"><b>Test Methodology</b>How hardware bench tests are run</a></li>
+          <li><a href="/ursa40/"><b>The Ursa 40</b>Interview fault checklist</a></li>
+          <li><a href="/teams"><b>Teams &amp; Hiring</b>Commercial and classroom licensing</a></li>
+          <li><a href="/partners"><b>Partners</b>Media kit and hardware reviews</a></li>
+          <li><a href="/changelog/"><b>Changelog</b>What shipped, and when</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="container">
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/" aria-current="page">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+      </div>
+      <p class="legal">Free for individual learning. Commercial, classroom, training and hiring use is licensed separately: <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a>. Not affiliated with or endorsed by any manufacturer or standards body.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('copyEmail').addEventListener('click', async () => {
+      const status = document.getElementById('copyStatus');
+      const email = document.getElementById('email');
+      try {
+        await navigator.clipboard.writeText(email.textContent);
+        status.textContent = 'Copied!';
+      } catch (e) {
+        /* No clipboard access: select the address so it can be copied by hand */
+        getSelection().selectAllChildren(email);
+        status.textContent = 'Address selected. Copy it manually.';
+      }
+    });
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  </script>
+</body>
+</html>

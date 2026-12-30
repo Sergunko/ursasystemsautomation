@@ -193,6 +193,11 @@
     footer { padding: 24px 0 36px; color: var(--muted); font-size: 0.8rem; }
     footer a { color: var(--accent); }
     footer a:hover { text-decoration: underline; }
+    .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; color: var(--muted); padding: 4px 0; }
+    .cols a:hover { color: var(--accent); }
+    @media (max-width: 640px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
 </head>
 <body>
@@ -204,6 +209,7 @@
         <a class="btn" href="/call/">Phone Calls</a>
         <a class="btn" href="/ursa40/">Ursa 40</a>
         <a class="btn" href="/arch/">Data Center</a>
+        <a class="btn" href="/guides/">Guides</a>
         <a class="btn" href="/tools">Tools</a>
         <a class="btn" href="/teams" aria-current="page">Teams &amp; Hiring</a>
         <a class="btn" href="/partners">Partners</a>
@@ -255,6 +261,7 @@
         </article>
         <p class="disclaimer">Designed as a structured hands-on input to technical interviews — never as an automated sole pass/fail hiring filter.</p>
         <p class="disclaimer">Pilot reports are candidate-submitted using the built-in Copy Full Diagnostic Report button on <a class="mono" href="/call/">/call/</a> and can be edited by the candidate; there is no automated proctoring or admin dashboard yet.</p>
+        <p class="disclaimer">Learning on your own? Individual learners can print a self-paced <a href="/ursa40/summary/">Practice Summary</a> of their Ursa 40 progress. It is a personal study record, separate from the timestamped <a class="mono" href="/call/">/call/</a> diagnostic report that candidates submit in hiring pilots.</p>
       </div>
     </section>
 
@@ -287,7 +294,15 @@
   </main>
 
   <footer>
-    <div class="container">URSA SYSTEMS AUTOMATION • Free for individual learners. Commercial, hiring and classroom use is licensed separately. See the <a href="/LICENSE">LICENSE</a>. Third-party trademarks belong to their respective owners.</div>
+    <div class="container">
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+      </div>
+      <p>URSA SYSTEMS AUTOMATION • Free for individual learners. Commercial, hiring and classroom use is licensed separately. See the <a href="/LICENSE">LICENSE</a>. Third-party trademarks belong to their respective owners.</p>
+    </div>
   </footer>
 
   <script>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOTO &amp; VFD DC Bus Discharge Pocket Card | Ursa Systems</title>
+  <meta name="description" content="Free printable one-page card: LOTO, Live-Dead-Live and VFD DC bus discharge checklist, power-path schematic and no-load DC bus voltages from 208 V to 600 V." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/guides/loto-vfd-dcbus/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1018">
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="LOTO &amp; VFD DC Bus Discharge Pocket Card | Ursa Systems" />
+  <meta property="og:description" content="Free printable one-page card: LOTO, Live-Dead-Live and VFD DC bus discharge checklist, power-path schematic and no-load DC bus voltages from 208 V to 600 V." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/guides/loto-vfd-dcbus/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LOTO &amp; VFD DC Bus Discharge Pocket Card | Ursa Systems" />
+  <meta name="twitter:description" content="Free printable one-page card: LOTO, Live-Dead-Live and VFD DC bus discharge checklist, power-path schematic and no-load DC bus voltages from 208 V to 600 V." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://ursasystemsautomation.com/guides/loto-vfd-dcbus/#article",
+        "headline": "LOTO, Live-Dead-Live & VFD DC Bus Discharge Pocket Card",
+        "alternativeHeadline": "URSA-FRC-001 Rev A",
+        "description": "Printable one-page zero-energy checklist for VFD work, with a power-path schematic and theoretical no-load DC bus voltages.",
+        "url": "https://ursasystemsautomation.com/guides/loto-vfd-dcbus/",
+        "mainEntityOfPage": "https://ursasystemsautomation.com/guides/loto-vfd-dcbus/",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "datePublished": "2026-12-30",
+        "dateModified": "2026-12-30",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "proficiencyLevel": "Intermediate",
+        "isPartOf": { "@id": "https://ursasystemsautomation.com/guides/#page" },
+        "author": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" },
+        "publisher": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/guides/loto-vfd-dcbus/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Field Guides", "item": "https://ursasystemsautomation.com/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "LOTO & VFD DC Bus Discharge", "item": "https://ursasystemsautomation.com/guides/loto-vfd-dcbus/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    .site { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .84rem; }
+    .site nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
+    .site nav a:hover, .site nav a[aria-current] { color: var(--amber); }
+    main { padding: 24px 0 36px; }
+    .crumb { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
+    .num { color: var(--amber); font-size: .8rem; font-weight: 700; }
+    h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.15; margin: 4px 0 10px; }
+    .sub { color: var(--muted); max-width: 720px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: .88rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { border-color: var(--amber); }
+    .primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-top: 16px; }
+    h2 { font-size: 1.12rem; line-height: 1.3; margin-bottom: 8px; }
+    .panel p { font-size: .9rem; }
+    .warn { border: 2px solid var(--red); }
+    .warn h2 { color: var(--red); }
+    .blanks { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 10px; }
+    .blank { display: inline-block; width: 90px; border-bottom: 1px solid var(--muted); }
+    .steps { list-style: none; }
+    .steps li { border-top: 1px solid var(--line); }
+    .steps li:first-child { border-top: 0; }
+    .steps label { display: grid; grid-template-columns: 20px 22px 1fr; gap: 10px; padding: 10px 0; font-size: .92rem; cursor: pointer; }
+    .steps input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--amber); }
+    .steps .n { color: var(--amber); font-weight: 700; }
+    .live { color: var(--green); }
+    .dead { color: var(--red); }
+    .scroll { overflow-x: auto; }
+    .scroll svg { display: block; width: 100%; min-width: 780px; height: auto; }
+    svg text { fill: var(--text); font: 600 12px "Segoe UI", Roboto, Arial, sans-serif; text-anchor: middle; }
+    svg .dim { fill: var(--muted); font-weight: 400; }
+    svg .hot { fill: var(--red); }
+    svg .tpt { fill: var(--green); }
+    svg .big { font-size: 20px; }
+    .wire, .box, .encl, .lockb, .shackle, .tp { fill: none; stroke: var(--text); stroke-width: 2; }
+    .wire.hotw { stroke: var(--red); }
+    .wire.dc { stroke: var(--amber); stroke-width: 3; }
+    .box { stroke: var(--muted); }
+    .encl { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .lockb { fill: var(--red); stroke: var(--red); }
+    .shackle { stroke: var(--red); stroke-width: 3; }
+    .tp { fill: var(--panel); stroke: var(--green); }
+    .dot { fill: var(--text); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    caption { text-align: left; color: var(--muted); font-size: .82rem; padding-bottom: 6px; }
+    th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    th:first-child, td:first-child { text-align: left; }
+    .panel ul { margin-left: 18px; font-size: .9rem; }
+    .panel li { padding: 2px 0; }
+    .steps li { padding: 0; }
+    .panel .steps { margin-left: 0; }
+    .practice { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 4px 18px; }
+    .panel .practice { margin-left: 0; }
+    .practice a { display: block; padding: 8px 0; }
+    .note { border-left: 3px solid var(--red); padding: 4px 0 4px 14px; margin-top: 18px; color: var(--muted); font-size: .88rem; }
+    .src { display: none; }
+    .foot { background: var(--panel); border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .84rem; }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
+    .cols a:hover { color: var(--amber); }
+    .legal { font-size: .78rem; }
+    @media screen and (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+    @media screen and (max-width: 640px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+
+    /* One portrait sheet, Letter or A4 */
+    @page { size: portrait; margin: 9mm; }
+    @media print {
+      :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #999; --text: #000; --muted: #222; --amber: #92400e; --green: #166534; --red: #b91c1c; --blue: #075985; }
+      .site, .foot, .actions, .crumb, .sub, .practice-panel { display: none; }
+      html, body { background: #fff; }
+      body { font-size: 8.5pt; line-height: 1.3; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .container { max-width: none; padding: 0; }
+      main { padding: 0; }
+      .num { font-size: 8.5pt; }
+      h1 { font-size: 15pt; margin: 0; }
+      h2 { font-size: 10pt; margin-bottom: 3px; }
+      .panel { padding: 6px 9px; margin-top: 6px; border-radius: 4px; break-inside: avoid; }
+      .panel p, .panel ul, .steps label, table { font-size: 8.5pt; }
+      .blanks { margin-top: 7px; }
+      .steps label { grid-template-columns: 13px 12px 1fr; gap: 7px; padding: 3px 0; }
+      .steps input { width: 12px; height: 12px; margin-top: 1px; }
+      .scroll { overflow: visible; }
+      .scroll svg { min-width: 0; }
+      .two { gap: 6px; }
+      caption { font-size: 7.5pt; padding-bottom: 2px; }
+      th, td { padding: 2px 5px; }
+      .panel li { padding: 1px 0; }
+      .panel .steps li { padding: 0; }
+      .note { margin-top: 6px; padding: 0 0 0 8px; font-size: 7.5pt; }
+      .src { display: block; margin-top: 4px; font-size: 7.5pt; color: #222; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="container bar">
+      <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
+      <nav aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/lab/">Labs</a>
+        <a href="/call/">Phone Calls</a>
+        <a href="/ursa40/">Ursa 40</a>
+        <a href="/arch/">Data Center</a>
+        <a href="/guides/" aria-current="true">Guides</a>
+        <a href="/tools">Tools</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+        <a href="/partners">Partners</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Field Guides</a> / LOTO &amp; VFD DC Bus</nav>
+      <div class="num mono">URSA-FRC-001 Rev A</div>
+      <h1>LOTO, Live-Dead-Live &amp; VFD DC Bus Discharge</h1>
+      <p class="sub">Opening the disconnect stops the supply. It does not empty the drive’s capacitors. Work through these steps in order before you touch a conductor.</p>
+      <div class="actions">
+        <button class="btn primary" type="button" id="printBtn">Print / Save 1-Page PDF</button>
+        <a class="btn" href="/guides/">All field guides</a>
+      </div>
+
+      <section class="panel warn" aria-labelledby="wait">
+        <h2 id="wait">⚠ Read the discharge time on the drive label</h2>
+        <p>Capacitors can hold a lethal charge after power is removed. There is <b>no universal wait time and no universal safe voltage</b>: both depend on the drive. Use the wait time on the drive label and the voltage limit in its manual, then prove it with a meter. If the label is missing or unreadable, stop and get the manual. A dark display or charge light is not proof.</p>
+        <p class="blanks"><span>Label wait time: <span class="blank"></span></span><span>Manual DC bus limit: <span class="blank"></span></span><span>Drive ID: <span class="blank"></span></span></p>
+      </section>
+
+      <section class="panel" aria-labelledby="steps">
+        <h2 id="steps">Zero-energy checklist</h2>
+        <ol class="steps">
+          <li><label><input type="checkbox"><span class="n">1</span><span><b>Stop the drive.</b> Use the normal stop and confirm the motor and load are at rest. Identify every energy source, including control power, shared DC buses, brakes and gravity.</span></label></li>
+          <li><label><input type="checkbox"><span class="n">2</span><span><b>Open the main disconnect.</b> Its line-side terminals stay live. Note the time the power went off.</span></label></li>
+          <li><label><input type="checkbox"><span class="n">3</span><span><b>Apply your personal LOTO lock and tag.</b> Keep the key. Try to start the machine, then return the controls to off.</span></label></li>
+          <li><label><input type="checkbox"><span class="n">4</span><span><b>Wait the DC bus discharge time printed on the drive label.</b> Keep the drive closed. If power comes back on, start the wait again.</span></label></li>
+          <li><label><input type="checkbox"><span class="n">5</span><span><b class="live">LIVE #1: prove the meter.</b> Check the multimeter on a proving unit, on the AC and DC functions you will use. Meter and leads must be rated for the system.</span></label></li>
+          <li><label><input type="checkbox"><span class="n">6</span><span><b class="dead">DEAD: test every point.</b> <b>AC</b> at TP1 and TP3: each phase to phase (1–2, 2–3, 1–3) and each phase to ground. <b>DC</b> at TP2: DC+ to DC−, DC+ to ground, DC− to ground. The bus must be below the limit in the drive manual.</span></label></li>
+          <li><label><input type="checkbox"><span class="n">7</span><span><b class="live">LIVE #2: prove the meter again.</b> Same proving unit, same functions. If it fails, none of the DEAD readings count: go back to step 5 with a good meter.</span></label></li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-labelledby="path">
+        <h2 id="path">Drive power path and test points</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="path">
+          <svg viewBox="0 0 1000 250" role="img" aria-labelledby="svgT svgD">
+            <title id="svgT">VFD power path from AC line to motor</title>
+            <desc id="svgD">AC line L1, L2, L3 feeds an open main disconnect with a LOTO padlock, then the drive’s rectifier, DC bus capacitors and inverter, then a local disconnect and the motor on T1, T2, T3. Test point 1 is the drive input, test point 2 is DC plus and DC minus, and test point 3 is the drive output.</desc>
+
+            <!-- AC line -->
+            <text x="48" y="52">AC LINE</text>
+            <text x="20" y="94">L1</text><text x="20" y="124">L2</text><text x="20" y="154">L3</text>
+            <path class="wire hotw" d="M34 90H115M34 120H115M34 150H115" />
+            <text class="hot" x="44" y="180">STAYS</text><text class="hot" x="44" y="195">LIVE</text>
+
+            <!-- Main disconnect, open, with padlock -->
+            <text x="140" y="36">MAIN DISCONNECT</text><text class="dim" x="140" y="52">open + locked</text>
+            <rect class="box" x="90" y="65" width="100" height="105" rx="4" />
+            <path class="wire" d="M115 90L160 74M115 120L160 104M115 150L160 134" />
+            <path class="wire" d="M166 90H290M166 120H290M166 150H290" />
+            <g class="dot"><circle cx="115" cy="90" r="3.5" /><circle cx="115" cy="120" r="3.5" /><circle cx="115" cy="150" r="3.5" /><circle cx="166" cy="90" r="3.5" /><circle cx="166" cy="120" r="3.5" /><circle cx="166" cy="150" r="3.5" /></g>
+            <path class="shackle" d="M131 198v-9a9 9 0 0 1 18 0v9" />
+            <rect class="lockb" x="126" y="198" width="28" height="20" rx="3" />
+            <text class="hot" x="140" y="236">LOTO LOCK + TAG</text>
+
+            <!-- Drive -->
+            <rect class="encl" x="262" y="40" width="474" height="145" rx="6" />
+            <text class="dim" x="499" y="34">VFD (DRIVE)</text>
+            <rect class="box" x="290" y="75" width="90" height="90" rx="4" />
+            <text x="335" y="117">RECTIFIER</text><text class="dim" x="335" y="133">AC → DC</text>
+            <path class="wire dc" d="M380 90H580M380 150H580" />
+            <text x="490" y="62">DC BUS CAPACITORS</text>
+            <text x="394" y="82">DC+</text><text x="394" y="170">DC−</text>
+            <path class="wire" d="M475 90V114M457 114H493M457 126H493M475 126V150M535 90V114M517 114H553M517 126H553M535 126V150" />
+            <rect class="box" x="580" y="75" width="90" height="90" rx="4" />
+            <text x="625" y="117">INVERTER</text><text class="dim" x="625" y="133">DC → AC</text>
+
+            <!-- Local disconnect -->
+            <path class="wire" d="M670 90H795M670 120H795M670 150H795" />
+            <text x="810" y="36">LOCAL DISCONNECT</text><text class="dim" x="810" y="52">motor side only</text>
+            <rect class="box" x="770" y="65" width="80" height="105" rx="4" />
+            <path class="wire" d="M795 90L824 76M795 120L824 106M795 150L824 136" />
+            <path class="wire" d="M829 90H906M829 120H893M829 150H906" />
+            <g class="dot"><circle cx="795" cy="90" r="3.5" /><circle cx="795" cy="120" r="3.5" /><circle cx="795" cy="150" r="3.5" /><circle cx="829" cy="90" r="3.5" /><circle cx="829" cy="120" r="3.5" /><circle cx="829" cy="150" r="3.5" /></g>
+            <text class="dim" x="810" y="190">does not isolate</text><text class="dim" x="810" y="205">the DC bus</text>
+
+            <!-- Motor -->
+            <text x="872" y="84">T1</text><text x="872" y="114">T2</text><text x="872" y="144">T3</text>
+            <circle class="box" cx="935" cy="120" r="42" />
+            <text class="big" x="935" y="121">M</text><text class="dim" x="935" y="139">3~</text>
+            <text x="935" y="66">MOTOR</text>
+
+            <!-- Test points -->
+            <g class="tp"><circle cx="228" cy="90" r="6" /><circle cx="228" cy="120" r="6" /><circle cx="228" cy="150" r="6" /><circle cx="428" cy="90" r="6" /><circle cx="428" cy="150" r="6" /><circle cx="704" cy="90" r="6" /><circle cx="704" cy="120" r="6" /><circle cx="704" cy="150" r="6" /></g>
+            <text class="tpt" x="228" y="206">TP1</text><text class="dim" x="228" y="221">drive input</text>
+            <text class="tpt" x="428" y="206">TP2</text><text class="dim" x="428" y="221">DC+ / DC− terminals</text>
+            <text class="tpt" x="704" y="206">TP3</text><text class="dim" x="704" y="221">drive output</text>
+          </svg>
+        </div>
+      </section>
+
+      <div class="two">
+        <section class="panel" aria-labelledby="volts">
+          <h2 id="volts">What the bus holds when charged</h2>
+          <table>
+            <caption>Theoretical, three-phase diode rectifier at nominal line voltage</caption>
+            <thead><tr><th scope="col">AC line (RMS)</th><th scope="col">No load, V × √2</th><th scope="col">Loaded, ~V × 1.35</th></tr></thead>
+            <tbody class="mono">
+              <tr><td>208 V</td><td>~294 V DC</td><td>~281 V DC</td></tr>
+              <tr><td>230 V</td><td>~325 V DC</td><td>~311 V DC</td></tr>
+              <tr><td>400 V</td><td>~566 V DC</td><td>~540 V DC</td></tr>
+              <tr><td>415 V</td><td>~587 V DC</td><td>~560 V DC</td></tr>
+              <tr><td>480 V</td><td>~679 V DC</td><td>~648 V DC</td></tr>
+              <tr><td>600 V</td><td>~849 V DC</td><td>~810 V DC</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel" aria-labelledby="stop">
+          <h2 id="stop">Stop and escalate if…</h2>
+          <ul>
+            <li>The bus is still above the manual’s limit after the label wait. Treat it as charged: a discharge circuit may have failed.</li>
+            <li>The bus voltage falls, then rises again. Look for another source.</li>
+            <li>The motor can be turned by its load. A spinning motor can generate voltage.</li>
+            <li>You are tempted to short the bus. Never do this; follow the drive manual.</li>
+          </ul>
+          <p>The table shows <b>charged</b> voltages, not safe limits. High line or regeneration can push the bus higher still.</p>
+        </section>
+      </div>
+
+      <section class="panel practice-panel" aria-labelledby="practice">
+        <h2 id="practice">Practice it</h2>
+        <ul class="practice">
+          <li><a href="/lab/?ex=m6_irtest">Lab: Safe motor IR test</a></li>
+          <li><a href="/lab/?ex=m11_motor_wiring">Lab: Motor and brake wiring</a></li>
+          <li><a href="/call/?id=megger">Phone call: Insulation test</a></li>
+          <li><a href="/call/?id=motor">Phone call: Backwards motor</a></li>
+          <li><a href="/guides/">All field reference cards</a></li>
+        </ul>
+      </section>
+
+      <p class="note">Training reference, not a work procedure. For qualified persons only. Your site’s LOTO program, electrical safety rules, PPE requirements and the equipment manuals always take priority.</p>
+      <p class="src">URSA-FRC-001 Rev A · Ursa Systems Automation · ursasystemsautomation.com/guides/loto-vfd-dcbus/ · Free for individual learning</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="container">
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+      </div>
+      <p class="legal">Free for individual learning. Commercial, classroom, training and hiring use is licensed separately: <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a>. Not affiliated with or endorsed by any manufacturer or standards body.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    window.addEventListener('load', () => {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+      /* The Print button on /guides/ links here with #print */
+      if (location.hash === '#print') setTimeout(() => window.print(), 300);
+    });
+  </script>
+</body>
+</html>

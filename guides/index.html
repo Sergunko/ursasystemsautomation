@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Printable Controls Field Reference Cards | Ursa Systems</title>
+  <meta name="description" content="Free printable one-page pocket cards for controls techs: LOTO and VFD DC bus discharge, IEEE 43 and 4–20 mA NE43 limits, and dual-channel safety relays." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/guides/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1018">
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="Printable Controls Field Reference Cards | Ursa Systems" />
+  <meta property="og:description" content="Free printable one-page pocket cards for controls techs: LOTO and VFD DC bus discharge, IEEE 43 and 4–20 mA NE43 limits, and dual-channel safety relays." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/guides/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Printable Controls Field Reference Cards | Ursa Systems" />
+  <meta name="twitter:description" content="Free printable one-page pocket cards for controls techs: LOTO and VFD DC bus discharge, IEEE 43 and 4–20 mA NE43 limits, and dual-channel safety relays." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": "https://ursasystemsautomation.com/guides/#page",
+        "name": "Printable Field Reference Pocket Cards",
+        "url": "https://ursasystemsautomation.com/guides/",
+        "description": "Printable one-page field reference cards for industrial controls technicians.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "isPartOf": { "@id": "https://ursasystemsautomation.com/#website" },
+        "publisher": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" },
+        "breadcrumb": { "@id": "https://ursasystemsautomation.com/guides/#breadcrumb" },
+        "mainEntity": { "@id": "https://ursasystemsautomation.com/guides/#cards" }
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://ursasystemsautomation.com/guides/#cards",
+        "name": "Ursa Field Reference Cards",
+        "numberOfItems": 3,
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "URSA-FRC-001 Rev A: LOTO, Live-Dead-Live & VFD DC Bus Discharge", "url": "https://ursasystemsautomation.com/guides/loto-vfd-dcbus/" },
+          { "@type": "ListItem", "position": 2, "name": "URSA-FRC-002 Rev A: IEEE 43 Motor Insulation & 4–20 mA NAMUR NE43", "url": "https://ursasystemsautomation.com/guides/ieee43-420ma/" },
+          { "@type": "ListItem", "position": 3, "name": "URSA-FRC-003 Rev A: Dual-Channel Cat-3 Safety Relay & Discrepancy", "url": "https://ursasystemsautomation.com/guides/dual-channel-safety/" }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/guides/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Field Guides", "item": "https://ursasystemsautomation.com/guides/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    .site { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .84rem; }
+    .site nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
+    .site nav a:hover, .site nav a[aria-current] { color: var(--amber); }
+    main { padding: 24px 0 36px; }
+    .crumb { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
+    h1 { font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.15; margin-bottom: 10px; }
+    .sub { color: var(--muted); max-width: 680px; }
+    .pill { display: inline-block; margin-top: 14px; padding: 3px 11px; border: 1px solid var(--green); border-radius: 99px; color: var(--green); font-size: .78rem; }
+    .pill[hidden] { display: none; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin: 24px 0; }
+    .card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--amber); border-radius: 8px; padding: 18px; }
+    .num { color: var(--amber); font-size: .8rem; font-weight: 700; }
+    h2 { font-size: 1.12rem; line-height: 1.3; margin: 6px 0 8px; }
+    .card p { color: var(--muted); font-size: .9rem; }
+    .card h3 { margin-top: 14px; font-size: .78rem; color: var(--muted); }
+    .card ul { margin: 4px 0 18px 18px; font-size: .86rem; }
+    .card li { padding: 2px 0; }
+    .actions { display: flex; gap: 10px; margin-top: auto; }
+    .btn { flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font-size: .88rem; font-weight: 600; text-decoration: none; }
+    .btn:hover { border-color: var(--amber); }
+    .primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    .note { border-left: 3px solid var(--red); padding: 4px 0 4px 14px; color: var(--muted); font-size: .88rem; }
+    .foot { background: var(--panel); border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .84rem; }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
+    .cols a:hover { color: var(--amber); }
+    .legal { font-size: .78rem; }
+    @media screen and (max-width: 640px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+    @media print {
+      :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #777; --text: #000; --muted: #222; --amber: #92400e; --green: #166534; --red: #b91c1c; --blue: #075985; }
+      .site, .foot, .actions, .crumb, .pill { display: none; }
+      body { font-size: 10pt; }
+      .card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="container bar">
+      <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
+      <nav aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/lab/">Labs</a>
+        <a href="/call/">Phone Calls</a>
+        <a href="/ursa40/">Ursa 40</a>
+        <a href="/arch/">Data Center</a>
+        <a href="/guides/" aria-current="page">Guides</a>
+        <a href="/tools">Tools</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+        <a href="/partners">Partners</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / Field Guides</nav>
+      <h1>Printable Field Reference Pocket Cards</h1>
+      <p class="sub">Three one-page cards for the panel door, the tool bag or the study desk. Open one on your phone, or print it on a single Letter or A4 sheet.</p>
+      <div role="status"><span class="pill mono" id="offlinePill" hidden>● Offline Ready: all 3 cards saved</span></div>
+
+      <div class="grid">
+        <article class="card">
+          <div class="num mono">URSA-FRC-001 Rev A</div>
+          <h2>LOTO, Live-Dead-Live &amp; VFD DC Bus Discharge</h2>
+          <p>Zero-energy checklist, drive power-path schematic with test points, and no-load DC bus voltages from 208 V to 600 V lines.</p>
+          <h3>Practice it</h3>
+          <ul>
+            <li><a href="/lab/?ex=m6_irtest">Lab: Safe motor IR test</a></li>
+            <li><a href="/lab/?ex=m11_motor_wiring">Lab: Motor and brake wiring</a></li>
+            <li><a href="/call/?id=megger">Phone call: Insulation test</a></li>
+            <li><a href="/call/?id=motor">Phone call: Backwards motor</a></li>
+          </ul>
+          <div class="actions">
+            <a class="btn primary" href="/guides/loto-vfd-dcbus/" aria-label="Open card URSA-FRC-001">Open</a>
+            <a class="btn" href="/guides/loto-vfd-dcbus/#print" aria-label="Print card URSA-FRC-001">Print</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="num mono">URSA-FRC-002 Rev A</div>
+          <h2>IEEE 43 Motor Insulation &amp; 4–20 mA NAMUR NE43</h2>
+          <p>Insulation test voltages and minimums, a 4–20 mA loop diagram, the NE43 fault scale and a quick lookup table.</p>
+          <h3>Practice it</h3>
+          <ul>
+            <li><a href="/lab/?ex=m7_analog420">Lab: 4–20 mA broken loop</a></li>
+            <li><a href="/call/?id=loop">Phone call: 4–20 mA loop</a></li>
+            <li><a href="/tools#analog-420">Tool: 4–20 mA scaling</a></li>
+            <li><a href="/tools#megger-ieee43">Tool: IEEE 43 guide</a></li>
+          </ul>
+          <div class="actions">
+            <a class="btn primary" href="/guides/ieee43-420ma/" aria-label="Open card URSA-FRC-002">Open</a>
+            <a class="btn" href="/guides/ieee43-420ma/#print" aria-label="Print card URSA-FRC-002">Print</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="num mono">URSA-FRC-003 Rev A</div>
+          <h2>Dual-Channel Cat-3 Safety Relay &amp; Discrepancy</h2>
+          <p>Why safety strings use NC contacts, a full CH1/CH2 schematic with K1/K2 and EDM, and a fault diagnosis table.</p>
+          <h3>Practice it</h3>
+          <ul>
+            <li><a href="/lab/?ex=m4_discrepancy">Lab: E-Stop discrepancy fault</a></li>
+            <li><a href="/lab/?ex=m10_safety_dumper">Lab: Dumper gate and pull-cord</a></li>
+            <li><a href="/call/?id=estop">Phone call: E-Stop open</a></li>
+          </ul>
+          <div class="actions">
+            <a class="btn primary" href="/guides/dual-channel-safety/" aria-label="Open card URSA-FRC-003">Open</a>
+            <a class="btn" href="/guides/dual-channel-safety/#print" aria-label="Print card URSA-FRC-003">Print</a>
+          </div>
+        </article>
+      </div>
+
+      <p class="note">These cards are training references, not work procedures. Your site’s LOTO program, electrical safety rules and the equipment manuals always take priority.</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="container">
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+      </div>
+      <p class="legal">Free for individual learning. Commercial, classroom, training and hiring use is licensed separately: <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a>. Not affiliated with or endorsed by any manufacturer or standards body.</p>
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('load', () => {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+      saveOffline().catch(() => {});
+    });
+
+    /* The service worker stores what it fetches. Show the badge only once every card is really in the cache. */
+    async function saveOffline() {
+      if (!('serviceWorker' in navigator) || !('caches' in window)) return;
+      const pages = ['/guides/', '/guides/loto-vfd-dcbus/', '/guides/ieee43-420ma/', '/guides/dual-channel-safety/'];
+      const sw = navigator.serviceWorker;
+      await sw.ready;
+      if (!sw.controller) await new Promise((done) => sw.addEventListener('controllerchange', done, { once: true }));
+      await Promise.all(pages.map((page) => fetch(page)));
+      for (let i = 0; i < 10; i++) {
+        const hits = await Promise.all(pages.map((page) => caches.match(page)));
+        if (hits.every(Boolean)) { document.getElementById('offlinePill').hidden = false; return; }
+        await new Promise((done) => setTimeout(done, 500));
+      }
+    }
+  </script>
+</body>
+</html>

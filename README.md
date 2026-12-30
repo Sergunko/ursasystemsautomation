@@ -2,7 +2,7 @@
 
 [![Ursa Systems Automation](assets/og-workbench-17.png)](https://ursasystemsautomation.com/)
 
-**A browser-based PLC, VFD and controls troubleshooting simulator.** Write ladder logic, probe circuits with virtual meters, practice lockout steps and find real plant-floor faults. Nothing to install, no login.
+**A free browser PLC emulator and ladder logic simulator for VFD and controls troubleshooting practice.** Write ladder logic, probe circuits with virtual meters, practice lockout steps and find real plant-floor faults. Nothing to install, no login.
 
 **[Open the labs](https://ursasystemsautomation.com/lab/)** or **[take a 60-second fault call on your phone](https://ursasystemsautomation.com/call/)**
 
@@ -13,11 +13,18 @@
 | [Home](https://ursasystemsautomation.com/) | Overview and controls interview questions |
 | [Phone Fault Calls](https://ursasystemsautomation.com/call/) | 10 phone fault calls, 60 seconds each: pick test points, avoid the hazard, call the fault |
 | [The Ursa 40](https://ursasystemsautomation.com/ursa40/) | Roadmap of 40 classic controls faults, 22 linked to live practice |
+| [Ursa 40 Practice Summary](https://ursasystemsautomation.com/ursa40/summary/) | Printable practice summary |
 | [UrsaLadder Workbench](https://ursasystemsautomation.com/lab/) | 17 PLC, VFD and wiring labs in 5 industry tracks |
 | [Data Center Architecture](https://ursasystemsautomation.com/arch/) | 3 scenarios: 2N power, chilled water, and BMS/EPMS networks |
 | [Field Calculators](https://ursasystemsautomation.com/tools) | Offline-ready 4–20 mA scaling, VFD speed/slip/DC bus and IPv4 subnet tools |
+| [Field Guides](https://ursasystemsautomation.com/guides/) | 3 printable pocket cards: VFD lockout and DC bus, insulation resistance and 4–20 mA, dual-channel safety |
+| [Bench](https://ursasystemsautomation.com/bench/) | Published test methodology |
 | [Teams](https://ursasystemsautomation.com/teams) | Hiring and classroom pilots |
 | [Partners](https://ursasystemsautomation.com/partners) | Hardware reviews and media kit |
+| [About](https://ursasystemsautomation.com/about/) | About Ursa Systems Automation |
+| [Changelog](https://ursasystemsautomation.com/changelog/) | Site and lab updates |
+| [Privacy](https://ursasystemsautomation.com/privacy/) | Privacy policy |
+| [llms-full.txt](https://ursasystemsautomation.com/llms-full.txt) | Full plain-text site reference for AI assistants |
 | [YouTube: @UrsaSys](https://www.youtube.com/@UrsaSys) | Video channel |
 
 ## Start with a fault

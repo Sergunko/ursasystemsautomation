@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Changelog &amp; Release History | Ursa Systems Automation</title>
+  <meta name="description" content="Dated release history for Ursa Systems Automation: PLC labs, phone fault calls, data center scenarios, field reference cards and engineering corrections." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/changelog/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1018">
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="Changelog &amp; Release History | Ursa Systems Automation" />
+  <meta property="og:description" content="Dated release history for Ursa Systems Automation: PLC labs, phone fault calls, data center scenarios, field reference cards and engineering corrections." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/changelog/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Changelog &amp; Release History | Ursa Systems Automation" />
+  <meta name="twitter:description" content="Dated release history for Ursa Systems Automation: PLC labs, phone fault calls, data center scenarios, field reference cards and engineering corrections." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://ursasystemsautomation.com/changelog/#page",
+        "name": "Changelog",
+        "url": "https://ursasystemsautomation.com/changelog/",
+        "description": "Dated release history for Ursa Systems Automation.",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "inLanguage": "en",
+        "dateModified": "2026-12-30",
+        "isPartOf": { "@id": "https://ursasystemsautomation.com/#website" },
+        "publisher": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" },
+        "breadcrumb": { "@id": "https://ursasystemsautomation.com/changelog/#breadcrumb" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/changelog/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Changelog", "item": "https://ursasystemsautomation.com/changelog/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; overflow-wrap: anywhere; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .mono, code { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
+    code { font-size: .88em; color: var(--text); }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    .site { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .84rem; }
+    .site nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
+    .site nav a:hover { color: var(--amber); }
+    main { padding: 24px 0 36px; }
+    .crumb { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
+    h1 { font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.15; margin-bottom: 10px; }
+    .sub { color: var(--muted); max-width: 720px; }
+    .log { list-style: none; max-width: 820px; margin-top: 28px; }
+    .log > li { padding: 0 0 28px 20px; border-left: 2px solid var(--line); position: relative; }
+    .log > li::before { content: ""; position: absolute; left: -7px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--amber); }
+    .log > li:last-child { padding-bottom: 0; }
+    time { color: var(--amber); font-size: .86rem; font-weight: 700; }
+    h2 { font-size: 1.16rem; line-height: 1.3; margin: 2px 0 8px; }
+    .log ul { margin-left: 18px; color: var(--muted); font-size: .93rem; }
+    .log ul li { padding: 3px 0; }
+    .foot { background: var(--panel); border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .84rem; }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
+    .cols a:hover, .cols a[aria-current] { color: var(--amber); }
+    .legal { font-size: .78rem; }
+    @media (max-width: 640px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="container bar">
+      <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
+      <nav aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/lab/">Labs</a>
+        <a href="/call/">Phone Calls</a>
+        <a href="/ursa40/">Ursa 40</a>
+        <a href="/arch/">Data Center</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools">Tools</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+        <a href="/partners">Partners</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / Changelog</nav>
+      <h1>Changelog</h1>
+      <p class="sub">What shipped and what was corrected, newest first. Found something wrong? <a href="/about/#report">Report an error</a>.</p>
+
+      <ol class="log">
+        <li>
+          <time class="mono" datetime="2026-12-30">2026-12-30</time>
+          <h2>Field reference cards and trust pages</h2>
+          <ul>
+            <li><a href="/guides/">Field Reference Pocket Cards</a>: <code>URSA-FRC-001</code> through <code>003</code></li>
+            <li><a href="/bench/">Hardware Bench Test Methodology</a></li>
+            <li>Trust Layer: <a href="/about/">About</a>, <a href="/privacy/">Privacy</a> and this changelog</li>
+            <li><a href="/ursa40/summary/">Printable Practice Summary</a> for The Ursa 40</li>
+            <li><code>llms-full.txt</code>, Cloudflare security and caching <code>_headers</code>, and <code>/.well-known/security.txt</code></li>
+            <li>PLC emulator SEO/GEO upgrades</li>
+          </ul>
+        </li>
+        <li>
+          <time class="mono" datetime="2026-12-29">2026-12-29</time>
+          <h2>Favicon and canonical address</h2>
+          <ul>
+            <li>Multi-size Chamfered Plate <code>favicon.ico</code>, eliminating <code>/favicon.ico</code> 404s</li>
+            <li><code>www.</code> → root <code>301</code> canonical redirect</li>
+          </ul>
+        </li>
+        <li>
+          <time class="mono" datetime="2026-12-28">2026-12-28</time>
+          <h2>Ten phone fault calls and an engineering audit</h2>
+          <ul>
+            <li><a href="/call/">60-Second Phone Fault Calls</a> expanded from 5 to 10, with zero-spoiler live SVG schematics (<code>motor</code>, <code>sealin</code>, <code>pnp</code>, <code>subnet</code>, <code>regen</code>)</li>
+            <li>Phase 1 engineering audit:
+              <ul>
+                <li>NAMUR NE43 saturation and fault alignment</li>
+                <li>VFD supply voltage separated from motor nameplate voltage</li>
+                <li>IEEE 43 500 VDC enforcement in Lab 08</li>
+              </ul>
+            </li>
+            <li>JSON-LD and <code>og-workbench-17.png</code> preview cards across all pages</li>
+          </ul>
+        </li>
+        <li>
+          <time class="mono" datetime="2026-12-27">2026-12-27</time>
+          <h2>The Ursa 40, phone calls and offline use</h2>
+          <ul>
+            <li>Launched <a href="/ursa40/">The Ursa 40</a> and <a href="/call/">60-Second Phone Fault Calls</a></li>
+            <li><a href="/teams">Teams</a> pilot page for hiring and classrooms</li>
+            <li>Lab Shift Scorecard and downtime stakes</li>
+            <li>Offline Field PWA (<code>sw.js</code>) with maskable and Apple Touch PNG icons</li>
+            <li>Chamfered Plate logo rollout</li>
+          </ul>
+        </li>
+        <li>
+          <time class="mono" datetime="2026-12-26">2026-12-26</time>
+          <h2>Data center lab, industry tracks and calculators</h2>
+          <ul>
+            <li>Launched the <a href="/arch/">Data Center Architecture &amp; Redundancy Lab</a></li>
+            <li>5 Industry Tracks</li>
+            <li>Labs 15–17: CRAH failover, cooling tower and vision reject stretcher</li>
+            <li><a href="/tools">Field Calculators</a></li>
+            <li><a href="/partners">Partners Media Kit</a></li>
+          </ul>
+        </li>
+        <li>
+          <time class="mono" datetime="2026-12-25">2026-12-25</time>
+          <h2>Initial public launch</h2>
+          <ul>
+            <li><a href="/lab/">UrsaLadder Workbench</a> with a PLC ladder logic IDE</li>
+            <li>Live Trend oscilloscope, I/O Force Table, Scan Debugger and virtual meters</li>
+            <li>EtherNet/IP lab, dumper and pull-cord safety, motor and brake wiring, and the barcode sorter shift quest</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="container">
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/" aria-current="page">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+      </div>
+      <p class="legal">Free for individual learning. Commercial, classroom, training and hiring use is licensed separately: <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a>. Not affiliated with or endorsed by any manufacturer or standards body.</p>
+    </div>
+  </footer>
+
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  </script>
+</body>
+</html>

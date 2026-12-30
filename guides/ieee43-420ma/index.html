@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IEEE 43 &amp; 4–20 mA NAMUR NE43 Pocket Card | Ursa Systems</title>
+  <meta name="description" content="Free printable one-page card: IEEE 43 motor insulation test voltages and minimums, 4–20 mA loop diagram, NAMUR NE43 fault limits and a quick mA lookup table." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/guides/ieee43-420ma/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1018">
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="IEEE 43 &amp; 4–20 mA NAMUR NE43 Pocket Card | Ursa Systems" />
+  <meta property="og:description" content="Free printable one-page card: IEEE 43 motor insulation test voltages and minimums, 4–20 mA loop diagram, NAMUR NE43 fault limits and a quick mA lookup table." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/guides/ieee43-420ma/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="IEEE 43 &amp; 4–20 mA NAMUR NE43 Pocket Card | Ursa Systems" />
+  <meta name="twitter:description" content="Free printable one-page card: IEEE 43 motor insulation test voltages and minimums, 4–20 mA loop diagram, NAMUR NE43 fault limits and a quick mA lookup table." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://ursasystemsautomation.com/guides/ieee43-420ma/#article",
+        "headline": "IEEE 43 Motor Insulation & 4–20 mA NAMUR NE43 Pocket Card",
+        "alternativeHeadline": "URSA-FRC-002 Rev A",
+        "description": "Printable one-page reference for motor insulation test voltages and minimums, 4–20 mA loop wiring and NAMUR NE43 fault limits.",
+        "url": "https://ursasystemsautomation.com/guides/ieee43-420ma/",
+        "mainEntityOfPage": "https://ursasystemsautomation.com/guides/ieee43-420ma/",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "datePublished": "2026-12-30",
+        "dateModified": "2026-12-30",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "proficiencyLevel": "Intermediate",
+        "isPartOf": { "@id": "https://ursasystemsautomation.com/guides/#page" },
+        "author": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" },
+        "publisher": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/guides/ieee43-420ma/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Field Guides", "item": "https://ursasystemsautomation.com/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "IEEE 43 & 4–20 mA NE43", "item": "https://ursasystemsautomation.com/guides/ieee43-420ma/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    .site { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .84rem; }
+    .site nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
+    .site nav a:hover, .site nav a[aria-current] { color: var(--amber); }
+    main { padding: 24px 0 36px; }
+    .crumb { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
+    .num { color: var(--amber); font-size: .8rem; font-weight: 700; }
+    h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.15; margin: 4px 0 10px; }
+    .sub { color: var(--muted); max-width: 720px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: .88rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { border-color: var(--amber); }
+    .primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-top: 16px; }
+    h2 { font-size: 1.12rem; line-height: 1.3; margin-bottom: 8px; }
+    .panel p { font-size: .9rem; }
+    .panel ul, .panel ol { margin-left: 20px; font-size: .9rem; }
+    .panel li { padding: 2px 0; }
+    .warn { border: 2px solid var(--red); }
+    .warn h2 { color: var(--red); }
+    .scroll { overflow-x: auto; }
+    .scroll svg { display: block; width: 100%; min-width: 780px; height: auto; }
+    svg text { fill: var(--text); font: 600 13px "Segoe UI", Roboto, Arial, sans-serif; text-anchor: middle; }
+    svg .dim { fill: var(--muted); font-weight: 400; }
+    svg .grn { fill: var(--green); }
+    svg .amb { fill: var(--amber); }
+    .wire, .box, .encl, .shield, .clamp { fill: none; stroke: var(--text); stroke-width: 2; }
+    .box { stroke: var(--muted); }
+    .encl { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .shield { stroke: var(--green); stroke-dasharray: 3 4; }
+    .drain { fill: none; stroke: var(--green); stroke-width: 2; }
+    .clamp { stroke: var(--amber); stroke-width: 4; }
+    .arrow { fill: var(--text); }
+    .z { stroke-width: 2; fill-opacity: .2; }
+    .z.bad { fill: var(--red); stroke: var(--red); }
+    .z.sat { fill: var(--amber); stroke: var(--amber); }
+    .z.ok { fill: var(--green); stroke: var(--green); }
+    .tick { stroke: var(--text); stroke-width: 1.5; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    caption { text-align: left; color: var(--muted); font-size: .82rem; padding-bottom: 6px; }
+    th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    tbody th { font-weight: 600; }
+    .lookup th, .lookup td { text-align: right; }
+    .lookup th:first-child { text-align: left; }
+    .ir { margin-bottom: 10px; }
+    .practice { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 4px 18px; }
+    .panel .practice { margin-left: 0; }
+    .practice a { display: block; padding: 8px 0; }
+    .note { border-left: 3px solid var(--red); padding: 4px 0 4px 14px; margin-top: 18px; color: var(--muted); font-size: .88rem; }
+    .src { display: none; }
+    .foot { background: var(--panel); border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .84rem; }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
+    .cols a:hover { color: var(--amber); }
+    .legal { font-size: .78rem; }
+    @media screen and (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+    @media screen and (max-width: 640px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+
+    /* One portrait sheet, Letter or A4 */
+    @page { size: portrait; margin: 9mm; }
+    @media print {
+      :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #999; --text: #000; --muted: #222; --amber: #92400e; --green: #166534; --red: #b91c1c; --blue: #075985; }
+      .site, .foot, .actions, .crumb, .sub, .practice-panel { display: none; }
+      html, body { background: #fff; }
+      body { font-size: 8.5pt; line-height: 1.3; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .container { max-width: none; padding: 0; }
+      main { padding: 0; }
+      .num { font-size: 8.5pt; }
+      h1 { font-size: 15pt; margin: 0; }
+      h2 { font-size: 10pt; margin-bottom: 3px; }
+      .panel { padding: 6px 9px; margin-top: 6px; border-radius: 4px; break-inside: avoid; }
+      .panel p, .panel ul, .panel ol, table { font-size: 8.5pt; }
+      .panel li { padding: 1px 0; }
+      .scroll { overflow: visible; }
+      .scroll svg { min-width: 0; }
+      .z { fill-opacity: .1; }
+      .two { gap: 6px; }
+      caption { font-size: 7.5pt; padding-bottom: 2px; }
+      th, td { padding: 2px 5px; }
+      .ir { margin-bottom: 4px; }
+      .note { margin-top: 6px; padding: 0 0 0 8px; font-size: 7.5pt; }
+      .src { display: block; margin-top: 4px; font-size: 7.5pt; color: #222; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="container bar">
+      <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
+      <nav aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/lab/">Labs</a>
+        <a href="/call/">Phone Calls</a>
+        <a href="/ursa40/">Ursa 40</a>
+        <a href="/arch/">Data Center</a>
+        <a href="/guides/" aria-current="true">Guides</a>
+        <a href="/tools">Tools</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+        <a href="/partners">Partners</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Field Guides</a> / IEEE 43 &amp; 4–20 mA</nav>
+      <div class="num mono">URSA-FRC-002 Rev A</div>
+      <h1>IEEE 43 Motor Insulation &amp; 4–20 mA NAMUR NE43</h1>
+      <p class="sub">Which voltage to test a motor winding at, what reading to expect, and what a loop current is telling you.</p>
+      <div class="actions">
+        <button class="btn primary" type="button" id="printBtn">Print / Save 1-Page PDF</button>
+        <a class="btn" href="/guides/">All field guides</a>
+      </div>
+
+      <section class="panel warn" aria-labelledby="before">
+        <h2 id="before">⚠ Before and after every insulation test</h2>
+        <ol>
+          <li><b>Apply LOTO</b>, then wait the <b>DC bus discharge time printed on the drive label</b>.</li>
+          <li><b>Live-Dead-Live:</b> prove the meter, verify zero voltage on the AC and DC points, prove the meter again.</li>
+          <li><b>Disconnect <span class="mono">T1/T2/T3</span> from the VFD output.</b> Never test into a drive: even 500 VDC can destroy its output transistors.</li>
+          <li>Keep people clear of the motor and the loose leads while the test voltage is on.</li>
+          <li><b>Afterwards, ground the windings for at least 4× the test duration</b> (1-minute test: 4 minutes or more). They hold a charge. Verify zero volts before you touch or reconnect the leads.</li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-labelledby="ir">
+        <h2 id="ir">IEEE 43 insulation resistance</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="ir">
+          <table class="ir">
+            <caption>Winding to ground, 1-minute reading corrected to 40 °C</caption>
+            <thead><tr><th scope="col">Winding rated voltage</th><th scope="col">Test voltage</th><th scope="col">Baseline minimum</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">&lt; 1,000 V (incl. 400 V / 480 V industrial motors)</th><td><b class="mono">500 VDC</b></td><td><b class="mono">&gt; 5 MΩ</b>. Newer, dry windings typically read &gt; 100 MΩ.</td></tr>
+              <tr><th scope="row">1,000–2,500 V</th><td><b class="mono">1,000 VDC</b> (IEEE 43 lists 500–1,000 VDC)</td><td>Depends on winding type and age. Most modern form-wound: 100 MΩ.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><b>Correct for temperature.</b> Resistance roughly halves for every 10 °C rise, so 10 MΩ at 20 °C is only about 2.5 MΩ at 40 °C: a fail.</li>
+          <li><b>Trend it.</b> Record winding temperature, humidity and test voltage. A sharp drop matters even above the minimum.</li>
+          <li>The motor maker’s test limits take priority over this table.</li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="loop">
+        <h2 id="loop">4–20 mA two-wire loop</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="loop">
+          <svg viewBox="0 0 1000 245" role="img" aria-labelledby="loopT loopD">
+            <title id="loopT">Two-wire 4–20 mA loop with single-end shield grounding</title>
+            <desc id="loopD">Current leaves the 24 VDC power supply positive terminal, passes through the field transmitter, enters the PLC analog input card at AI plus, leaves at AI minus and returns to the supply 0 V. The cable shield is grounded at the panel end only. A process clamp goes around one conductor.</desc>
+
+            <!-- Panel -->
+            <rect class="encl" x="12" y="28" width="428" height="210" rx="6" />
+            <text class="dim" x="226" y="20">CONTROL PANEL</text>
+            <rect class="box" x="70" y="52" width="140" height="62" rx="4" />
+            <text x="140" y="80">24 VDC PSU</text><text class="dim" x="140" y="97">loop supply</text>
+            <rect class="box" x="70" y="142" width="140" height="62" rx="4" />
+            <text x="140" y="170">PLC AI CARD</text><text class="dim" x="140" y="187">often 250 Ω input</text>
+            <path class="wire" d="M70 172H32V85H70" />
+            <path class="arrow" d="M32 121l-6 12h12z" />
+            <text x="52" y="77">0 V</text><text x="52" y="191">AI−</text>
+            <text x="234" y="77">+24 V</text><text x="228" y="191">AI+</text>
+
+            <!-- Conductors -->
+            <path class="wire" d="M210 85H800M800 172H210" />
+            <path class="arrow" d="M660 85l-12-6v12zM580 172l12-6v12z" />
+            <text x="620" y="108">4–20 mA out</text><text x="620" y="160">same 4–20 mA back</text>
+
+            <!-- Shield, grounded at the panel end -->
+            <rect class="shield" x="480" y="62" width="280" height="133" rx="18" />
+            <text class="grn" x="620" y="134">SHIELDED TWISTED PAIR</text>
+            <path class="drain" d="M510 195V210H410V218M396 218H424M401 223H419M406 228H414" />
+            <text class="grn" x="306" y="225">SHIELD: GROUND THIS END</text>
+            <text class="dim" x="690" y="216">other end: cut back and insulated</text>
+
+            <!-- Clamp -->
+            <ellipse class="clamp" cx="330" cy="172" rx="11" ry="21" />
+            <text class="amb" x="330" y="126">mA PROCESS CLAMP</text><text class="dim" x="330" y="142">one conductor only</text>
+
+            <!-- Transmitter -->
+            <text class="dim" x="875" y="42">FIELD</text>
+            <rect class="box" x="800" y="55" width="150" height="147" rx="4" />
+            <text x="875" y="122">TRANSMITTER</text><text class="dim" x="875" y="140">sets loop current</text>
+            <text x="786" y="77">+</text><text x="786" y="191">−</text>
+          </svg>
+        </div>
+        <p><b>Ground the shield at one end only</b>, normally the panel. Grounding both ends can create a ground loop. Follow the site or device drawing if it says otherwise.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="ne43">
+        <h2 id="ne43">NAMUR NE43 signal ranges</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="ne43">
+          <svg viewBox="0 0 1000 128" role="img" aria-labelledby="barT barD">
+            <title id="barT">NAMUR NE43 fault and measuring ranges</title>
+            <desc id="barD">Below 3.6 mA is an underrange fault. 3.6 to 3.8 mA is below range. 3.8 to 20.5 mA is the measuring range, with 4 to 20 mA equal to 0 to 100 percent. 20.5 to 21.0 mA is saturated high. 21.0 mA and above is an overrange fault.</desc>
+            <text x="200" y="16">3.6</text><text x="300" y="16">3.8</text><text x="725" y="16">20.5</text><text x="845" y="16">21.0 mA</text>
+            <rect class="z bad" x="20" y="24" width="180" height="52" />
+            <rect class="z sat" x="200" y="24" width="100" height="52" />
+            <rect class="z ok" x="300" y="24" width="425" height="52" />
+            <rect class="z sat" x="725" y="24" width="120" height="52" />
+            <rect class="z bad" x="845" y="24" width="135" height="52" />
+            <text x="110" y="46">UNDERRANGE FAULT</text><text x="110" y="65">&lt; 3.6 mA</text>
+            <text x="250" y="46">LOW BAND</text><text class="dim" x="250" y="65">not valid span</text>
+            <text x="512" y="46">MEASURING RANGE</text><text x="512" y="65">3.8–20.5 mA</text>
+            <text x="785" y="46">SATURATED HIGH</text><text x="785" y="65">20.5–21.0 mA</text>
+            <text x="912" y="46">OVERRANGE FAULT</text><text x="912" y="65">≥ 21.0 mA</text>
+            <path class="tick" d="M335 76V86M424 76V86M512 76V86M601 76V86M690 76V86" />
+            <text x="335" y="101">4 mA</text><text x="424" y="101">8 mA</text><text x="512" y="101">12 mA</text><text x="601" y="101">16 mA</text><text x="690" y="101">20 mA</text>
+            <text class="dim" x="335" y="118">0%</text><text class="dim" x="424" y="118">25%</text><text class="dim" x="512" y="118">50%</text><text class="dim" x="601" y="118">75%</text><text class="dim" x="690" y="118">100%</text>
+            <text class="dim" x="110" y="101">0 mA: open wire or no power</text><text class="dim" x="880" y="101">bar not to scale</text>
+          </svg>
+        </div>
+      </section>
+
+      <div class="two">
+        <section class="panel" aria-labelledby="lookup">
+          <h2 id="lookup">Quick lookup</h2>
+          <table class="lookup">
+            <caption>mA = 4 + (16 × % ÷ 100)</caption>
+            <thead><tr><th scope="col">Span</th><th scope="col">Loop current</th><th scope="col">Across 250 Ω</th></tr></thead>
+            <tbody class="mono">
+              <tr><th scope="row">0%</th><td>4.0 mA</td><td>1.0 V</td></tr>
+              <tr><th scope="row">25%</th><td>8.0 mA</td><td>2.0 V</td></tr>
+              <tr><th scope="row">50%</th><td>12.0 mA</td><td>3.0 V</td></tr>
+              <tr><th scope="row">75%</th><td>16.0 mA</td><td>4.0 V</td></tr>
+              <tr><th scope="row">100%</th><td>20.0 mA</td><td>5.0 V</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel" aria-labelledby="measure">
+          <h2 id="measure">Measuring the loop</h2>
+          <ul>
+            <li><b>Use a DC mA process clamp.</b> An ordinary AC clamp cannot read a 4–20 mA DC signal.</li>
+            <li><b>Clamp one conductor only.</b> Around both, the currents cancel and it reads about 0 mA. Zero the clamp first.</li>
+            <li><b>A clamp keeps the loop closed.</b> Wiring a meter in series opens it, which can trip alarms or interlocks. Get the loop released first.</li>
+            <li><b>Saturated is not failed.</b> At 20.5–21.0 mA, suspect a process above range or a wrong span.</li>
+            <li><b>Check the PLC.</b> Its card or logic must be set to alarm at these limits.</li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="panel practice-panel" aria-labelledby="practice">
+        <h2 id="practice">Practice it</h2>
+        <ul class="practice">
+          <li><a href="/lab/?ex=m7_analog420">Lab: 4–20 mA broken loop</a></li>
+          <li><a href="/call/?id=loop">Phone call: 4–20 mA loop</a></li>
+          <li><a href="/tools#analog-420">Tool: 4–20 mA scaling</a></li>
+          <li><a href="/tools#megger-ieee43">Tool: IEEE 43 guide</a></li>
+          <li><a href="/guides/">All field reference cards</a></li>
+        </ul>
+      </section>
+
+      <p class="note">Training reference, not a work procedure. For qualified persons only. Your site’s LOTO program, electrical safety rules, PPE requirements and the equipment manuals always take priority.</p>
+      <p class="src">URSA-FRC-002 Rev A · Ursa Systems Automation · ursasystemsautomation.com/guides/ieee43-420ma/ · Free for individual learning</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="container">
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+      </div>
+      <p class="legal">Free for individual learning. Commercial, classroom, training and hiring use is licensed separately: <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a>. Not affiliated with or endorsed by any manufacturer or standards body.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    window.addEventListener('load', () => {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+      /* The Print button on /guides/ links here with #print */
+      if (location.hash === '#print') setTimeout(() => window.print(), 300);
+    });
+  </script>
+</body>
+</html>

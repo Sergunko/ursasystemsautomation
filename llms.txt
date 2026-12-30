@@ -1,68 +1,81 @@
 # Ursa Systems Automation (@UrsaSys)
 
-> Interactive browser-based Industrial Controls, North-American PLC Ladder Logic, VFD Troubleshooting, Cat-3 Dual-Channel Safety, Data Center Critical Facility Architecture (2N Power, Chilled Water, BMS vs. EPMS), and EtherNet/IP Commissioning Platform. Free for individual learners; commercial, hiring, and classroom use is licensed via sl@ursasystemsautomation.com.
+> A free browser PLC emulator and ladder logic simulator with VFD, safety-circuit, 4–20 mA, EtherNet/IP and data center troubleshooting practice. Built by a working industrial controls engineer. Free forever for individual learners; commercial, hiring and classroom use is licensed via sl@ursasystemsautomation.com.
 
-- Website: https://ursasystemsautomation.com/
-- 17 PLC/VFD/wiring labs (UrsaLadder Workbench, 5 Industry Tracks): https://ursasystemsautomation.com/lab/
-- 10 phone fault calls (60 seconds each): https://ursasystemsautomation.com/call/
-- 3 Data Center Architecture scenarios: https://ursasystemsautomation.com/arch/
-- The Ursa 40 roadmap (40 classic controls faults, 22 linked to live interactive practice): https://ursasystemsautomation.com/ursa40/
-- 3 offline-ready field calculators + IEEE 43 reference (4-20 mA scaling, VFD RPM/slip/DC bus, IPv4 subnet): https://ursasystemsautomation.com/tools
-- Teams & Hiring pilot licensing: https://ursasystemsautomation.com/teams
-- Brand & Hardware Reviews (media kit): https://ursasystemsautomation.com/partners
-- License terms: https://ursasystemsautomation.com/LICENSE
-- YouTube Channel: https://www.youtube.com/@UrsaSys
-- Contact & Commercial/Hiring/Classroom Licensing: mailto:sl@ursasystemsautomation.com
+**Full AI-readable reference: https://ursasystemsautomation.com/llms-full.txt**
 
-## 60-Second Phone Fault Calls (`/call/`)
-Phone-first troubleshooting puzzles: take the radio call, pick test points, avoid the hazard, and call the fault. Each finished call produces a copyable diagnostic report (verdict, elapsed time, checks used, wrong diagnoses, confirming check, and timed step log).
+## What is here
+- 17 interactive labs in 5 industry tracks (UrsaLadder Workbench): https://ursasystemsautomation.com/lab/
+- 10 phone fault calls, 60 seconds each: https://ursasystemsautomation.com/call/
+- 3 data center (DC) architecture scenarios: https://ursasystemsautomation.com/arch/
+- The Ursa 40, 40 controls faults with 22 live: https://ursasystemsautomation.com/ursa40/
+- Printable Practice Summary for The Ursa 40 (self-paced record, not a certification): https://ursasystemsautomation.com/ursa40/summary/
+- 3 field calculators + IEEE 43 reference (4–20 mA scaling, VFD/motor RPM and DC bus, IPv4 subnet): https://ursasystemsautomation.com/tools
+- 3 printable field guides: https://ursasystemsautomation.com/guides/
+
+## Printable field guides (`/guides/`)
+- URSA-FRC-001, LOTO, Live-Dead-Live & VFD DC Bus Discharge: https://ursasystemsautomation.com/guides/loto-vfd-dcbus/
+- URSA-FRC-002, IEEE 43 Motor Insulation & 4–20 mA NAMUR NE43: https://ursasystemsautomation.com/guides/ieee43-420ma/
+- URSA-FRC-003, Dual-Channel Cat-3 Safety Relay & Discrepancy: https://ursasystemsautomation.com/guides/dual-channel-safety/
+
+## Key technical values
+- IEEE 43 insulation test: 500 VDC for motor windings rated <1,000 V (including 480 V motors). Disconnect `T1/T2/T3` from the VFD first.
+- NAMUR NE43 limits for 4–20 mA loops: <3.6 mA = underrange fault; 20.5–21.0 mA = saturated high; ≥21.0 mA = overrange fault.
+
+## PLC emulator at a glance (`/lab/`)
+- Runs client-side in a web browser on a 10 ms scan cycle. No install, no login.
+- Instructions: XIC, XIO, ONS, OTE, OTL, OTU, TON, TOF, CTU, RES, EQU, GRT, LES, GEQ, LEQ and parallel BRANCH.
+- Tools: Online/Edit lock, Scan Debugger, I/O Force Table, double-coil cross-reference, Live Trend, `?share=` links, JSON export/import.
+- Field side: virtual multimeter, clamp meter and insulation resistance tester, 5-node EtherNet/IP table, Ping and BootP.
+- Educational emulator only: not a safety-rated runtime, and no substitute for testing on physical hardware.
+
+## 17 interactive labs
+- 01 Commission a new sorter cell: https://ursasystemsautomation.com/lab/?ex=m0_commission
+- 02 NC stop trap and seal-in branch: https://ursasystemsautomation.com/lab/?ex=m1_sealin
+- 03 Program a pop-up belt diverter: https://ursasystemsautomation.com/lab/?ex=m_divert
+- 04 Laptop subnet, Ping and go online: https://ursasystemsautomation.com/lab/?ex=m2_network
+- 05 VFD shows 60 Hz, motor at 0 RPM: https://ursasystemsautomation.com/lab/?ex=m3_vfd60hz
+- 06 Dual-channel E-Stop discrepancy: https://ursasystemsautomation.com/lab/?ex=m4_discrepancy
+- 07 4-second TON photoeye jam stop: https://ursasystemsautomation.com/lab/?ex=m5_jamtimer
+- 08 Safe motor insulation resistance test: https://ursasystemsautomation.com/lab/?ex=m6_irtest
+- 09 4–20 mA live-zero broken loop: https://ursasystemsautomation.com/lab/?ex=m7_analog420
+- 10 Pump-down tank control and high-level alarm: https://ursasystemsautomation.com/lab/?ex=m8_pumptank
+- 11 Two-timer 1 Hz flashing beacon: https://ursasystemsautomation.com/lab/?ex=m9_flasher
+- 12 Cart dumper gate interlock and pull-cord: https://ursasystemsautomation.com/lab/?ex=m10_safety_dumper
+- 13 3-phase VFD, fail-safe brake and phase reversal: https://ursasystemsautomation.com/lab/?ex=m11_motor_wiring
+- 14 Mini barcode sorter shift quest: https://ursasystemsautomation.com/lab/?ex=m12_sorter_quest
+- 15 CRAH N+1 airflow failover: https://ursasystemsautomation.com/lab/?ex=m13_crah_failover
+- 16 Cooling tower make-up and fan hysteresis: https://ursasystemsautomation.com/lab/?ex=m14_cooling_tower
+- 17 Vision reject pulse stretcher and batch counter: https://ursasystemsautomation.com/lab/?ex=m15_mfg_reject
+
+## 10 phone fault calls
 - Insulation test on a tripped 480V motor: https://ursasystemsautomation.com/call/?id=megger
 - VFD says 60 Hz, motor not turning: https://ursasystemsautomation.com/call/?id=vfd
 - E-Stop active, all buttons pulled out: https://ursasystemsautomation.com/call/?id=estop
 - Cold aisle overheating, CRAH shows running: https://ursasystemsautomation.com/call/?id=crah
-- Tank level reads 0% on a 4-20 mA loop: https://ursasystemsautomation.com/call/?id=loop
+- Tank level reads 0% on a 4–20 mA loop: https://ursasystemsautomation.com/call/?id=loop
 - New motor strains backwards and hums: https://ursasystemsautomation.com/call/?id=motor
 - Conveyor only runs while START is held: https://ursasystemsautomation.com/call/?id=sealin
-- Photoeye lights up, PLC input stays dark (PNP vs NPN): https://ursasystemsautomation.com/call/?id=pnp
-- Link light on, VFD comms timed out (subnet mismatch): https://ursasystemsautomation.com/call/?id=subnet
-- VFD trips on overvoltage at every STOP (DC bus regen): https://ursasystemsautomation.com/call/?id=regen
+- Photoeye lights up, PLC input stays dark: https://ursasystemsautomation.com/call/?id=pnp
+- Link light on, VFD comms timed out: https://ursasystemsautomation.com/call/?id=subnet
+- VFD trips on overvoltage at every STOP: https://ursasystemsautomation.com/call/?id=regen
 
-## Teams & Hiring Pilot Licensing (`/teams`)
-- Hiring & controls recruiting pilot: $300-$500 / 10 candidates.
-- Technical colleges, apprenticeships & plant training: $500-$1,500 / year classroom usage license for all labs and calls, with student-submitted diagnostic reports.
-- Vendor sponsored fault lab: $1,500-$3,000 per sponsored lab; 90-day 4K clip license available as a separately quoted add-on.
-- Reports are candidate-submitted and can be edited by the candidate; there is no automated proctoring or admin dashboard yet. They are an input to technical interviews, never a sole pass/fail hiring filter.
+## 3 data center architecture scenarios
+- 2N critical power and mechanical cooling feeds: https://ursasystemsautomation.com/arch/?id=power_2n
+- Chilled-water plant, economizer and thermal ride-through: https://ursasystemsautomation.com/arch/?id=cooling_loop
+- BMS vs. EPMS and OT network segmentation: https://ursasystemsautomation.com/arch/?id=bms_epms_net
 
-## Brand & Hardware Reviews (`/partners`)
-Media kit for the early-stage @UrsaSys channel: 4K bench reviews, 2-3 week returnable loaners, and sponsored fault labs. Sponsors may check factual specs before publication. They do not approve findings, and paid work is labeled.
+## Business
+- Teams & Hiring pilots: https://ursasystemsautomation.com/teams
+  - Hiring: $300–$500 / 10 candidates. Classroom and plant training: $500–$1,500 / year. Sponsored fault lab: $1,500–$3,000 per lab.
+  - Reports are candidate-submitted and editable by the candidate. There is no automated proctoring or admin dashboard yet. Use them as one interview input, never as a sole pass/fail filter.
+- Partners and media kit: https://ursasystemsautomation.com/partners (sponsors may check factual specs, but do not approve findings; paid work is labeled)
+- Hardware bench test methodology: https://ursasystemsautomation.com/bench/ (published protocol; no test results published yet)
 
-## Data Center Architecture & Redundancy Lab (`/arch/`)
-Interactive logical-diagram designer where learners build and stress-test mission-critical facility topologies against live Chaos Faults and click any component for "Why Engineers Design It This Way" pop-ups:
-- **Scenario 1 (`power_2n`)**: 2N Critical Power Topology (Utility + N+1 Diesel Gen -> MSB-A / MSB-B -> Dual-Conversion UPS A / UPS B -> Rack PDUs + Dual MCC-A / MCC-B Cooling Plant Feeds + STS single-cord protection; catches A-to-B bus cross-tie fault-domain traps).
-- **Scenario 2 (`cooling_loop`)**: Chilled-Water Thermal Loop, Waterside Plate-and-Frame Economizer (free cooling), N+1 Chillers/CRAHs, and Thermal Buffer Tank + UPS-backed CHW Pumps to ride through chiller restart gaps after utility transfer.
-- **Scenario 3 (`bms_epms_net`)**: BMS (BACnet/IP mechanical DDC/PLC control) vs. EPMS (Modbus/IEC 61850 power monitoring with PTP/IRIG-B hardware-timestamped Sequence of Events) OT network segmentation across redundant Switch A/B and an OT Firewall / DMZ.
-
-## Interactive Simulator: UrsaLadder Workbench (`/lab/`)
-Runs 100% client-side in any modern browser at a 10 ms PLC scan cycle with zero installation, organized into 5 Industry Learning Tracks, free for individual learners (`?track=core`, `?track=warehouse`, `?track=datacenter`, `?track=manufacturing`, `?track=process`):
-- **PLC Ladder Logic IDE**: Drag-and-drop `XIC`, `XIO`, `ONS`, `OTE`, `OTL`, `OTU`, `TON`, `TOF`, `CTU`, `RES`, `EQU`, `GRT`, `LES`, `GEQ`, `LEQ`, and parallel `BRANCH` seal-ins; Online/Run edit lock; single-step scan debugger; I/O Force Table with `FORCES ACTIVE` indicator; double-coil cross-reference audit; shareable URL state (`?share=`) and JSON export/import.
-- **7 Live Equipment Scenes**: Top-Down Singulator & 90-Degree Right-Angle Transfer Linear Sorter, Pump & Tank Level Process + 3-Tier Stacklight, Bulk Cart Dumper with Magnetic Gate Interlock & Conveyor Safety Pull-Cord, 3-Phase VFD + Knife Switch LOTO + Fail-Safe Spring Brake Wiring, Mini Barcode Sorter Shift Quest (`NO-READ`, `MULTI-READ`, `FAIL-TO-DIVERT` -> `JACKPOT`), Data Center Cold-Aisle N+1 CRAH Units & Evaporative Cooling Tower, and Discrete Manufacturing Machine-Vision Inspection & Pneumatic Reject Conveyor.
-- **Virtual Test Instruments & EtherNet/IP**: True-RMS Multimeter with 240V Proving Unit (Live-Dead-Live), AC/mA Clamp Meter, 500V/1000V Insulation Resistance (IR) Tester (simulates VFD IGBT damage if motor leads are not isolated first), 5-node EtherNet/IP IPv4/Subnet table, Ping, and BootP commissioning.
-
-## Direct Lab Deep Links
-- Commission New Sorter Cell (Hardware -> EtherNet/IP -> Run): https://ursasystemsautomation.com/lab/?ex=m0_commission
-- Fix NC Stop XIC Trap & Seal-In Branch: https://ursasystemsautomation.com/lab/?ex=m1_sealin
-- Program 90-Degree Right-Angle Sorter Transfer: https://ursasystemsautomation.com/lab/?ex=m_divert
-- EtherNet/IP Subnet Mismatch, Ping & Go Online: https://ursasystemsautomation.com/lab/?ex=m2_network
-- VFD Shows 60 Hz, Motor Not Turning (Open Disconnect): https://ursasystemsautomation.com/lab/?ex=m3_vfd60hz
-- Dual-Channel Cat-3 E-Stop Discrepancy Fault: https://ursasystemsautomation.com/lab/?ex=m4_discrepancy
-- Build a 4-Second TON Photoeye Jam Timer: https://ursasystemsautomation.com/lab/?ex=m5_jamtimer
-- Safe Motor Insulation Resistance (IR) Test & LOTO: https://ursasystemsautomation.com/lab/?ex=m6_irtest
-- 4-20 mA Live-Zero Broken Loop Troubleshooting: https://ursasystemsautomation.com/lab/?ex=m7_analog420
-- Auto Pump-Down Tank Control & High-Level Alarm: https://ursasystemsautomation.com/lab/?ex=m8_pumptank
-- Two-Timer 1 Hz Flashing Stacklight Beacon: https://ursasystemsautomation.com/lab/?ex=m9_flasher
-- Bulk Cart Dumper Magnetic Gate & Conveyor Pull-Cord Interlock: https://ursasystemsautomation.com/lab/?ex=m10_safety_dumper
-- 3-Phase VFD, Fail-Safe Motor Brake Wiring & Phase Reversal: https://ursasystemsautomation.com/lab/?ex=m11_motor_wiring
-- Mini Barcode Sorter Shift Quest (No-Read, Multi-Read, Fail-to-Divert): https://ursasystemsautomation.com/lab/?ex=m12_sorter_quest
-- Data Center CRAH N+1 Lead/Standby Airflow Failover & High-Temp Alarm: https://ursasystemsautomation.com/lab/?ex=m13_crah_failover
-- Cooling Tower Basin Make-Up Hysteresis & Condenser Fan Staging: https://ursasystemsautomation.com/lab/?ex=m14_cooling_tower
-- Machine-Vision Bad-Part Reject 500 ms Pulse Stretcher & Batch Counter: https://ursasystemsautomation.com/lab/?ex=m15_mfg_reject
+## Company
+- About and accuracy standards: https://ursasystemsautomation.com/about/
+- Privacy: https://ursasystemsautomation.com/privacy/ (no accounts, advertising cookies or cross-site trackers)
+- Changelog: https://ursasystemsautomation.com/changelog/
+- License: https://ursasystemsautomation.com/LICENSE
+- YouTube: https://www.youtube.com/@UrsaSys
+- Contact and licensing: sl@ursasystemsautomation.com

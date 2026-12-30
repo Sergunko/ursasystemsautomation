@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardware Bench Test Methodology | Ursa Systems</title>
+  <meta name="description" content="Published bench test protocol for clamp meters, insulation testers, thermal cameras and fiber lasers: setup, reference checks, pass criteria and a blank test sheet." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/bench/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1018">
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="Hardware Bench Test Methodology | Ursa Systems" />
+  <meta property="og:description" content="Published bench test protocol for clamp meters, insulation testers, thermal cameras and fiber lasers: setup, reference checks, pass criteria and a blank test sheet." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/bench/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Hardware Bench Test Methodology | Ursa Systems" />
+  <meta name="twitter:description" content="Published bench test protocol for clamp meters, insulation testers, thermal cameras and fiber lasers: setup, reference checks, pass criteria and a blank test sheet." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://ursasystemsautomation.com/bench/#article",
+        "headline": "Hardware Bench Test Methodology",
+        "url": "https://ursasystemsautomation.com/bench/",
+        "mainEntityOfPage": "https://ursasystemsautomation.com/bench/",
+        "description": "Bench test protocol for multimeters and process clamp meters, insulation resistance testers, thermal imaging cameras, MOPA fiber lasers and pulsed laser cleaners. Results are published as units are bench-tested.",
+        "image": {
+          "@type": "ImageObject",
+          "url": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+          "width": 1200,
+          "height": 630
+        },
+        "datePublished": "2026-12-30",
+        "dateModified": "2026-12-30",
+        "inLanguage": "en",
+        "articleSection": ["Multimeters and process clamp meters", "Insulation resistance testers", "Thermal imaging cameras", "MOPA fiber lasers and pulsed laser cleaners"],
+        "author": { "@id": "https://ursasystemsautomation.com/#organization" },
+        "publisher": { "@id": "https://ursasystemsautomation.com/#organization" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://ursasystemsautomation.com/#organization",
+        "name": "Ursa Systems Automation",
+        "url": "https://ursasystemsautomation.com/",
+        "logo": "https://ursasystemsautomation.com/assets/icon-512.png",
+        "email": "sl@ursasystemsautomation.com",
+        "sameAs": ["https://www.youtube.com/@UrsaSys"]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/bench/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Test Methodology", "item": "https://ursasystemsautomation.com/bench/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; overflow-wrap: anywhere; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    .site { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .84rem; }
+    .site nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
+    .site nav a:hover { color: var(--amber); }
+    main { padding: 24px 0 36px; }
+    .crumb { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
+    .banner { margin-bottom: 22px; padding: 14px 18px; background: rgba(245, 158, 11, .12); border: 2px solid var(--amber); border-radius: 8px; font-weight: 700; }
+    h1 { font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.15; margin-bottom: 10px; }
+    .sub { color: var(--muted); max-width: 720px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { border-color: var(--amber); }
+    .btn.primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    section { margin-top: 38px; }
+    h2 { font-size: 1.3rem; line-height: 1.3; margin-bottom: 8px; }
+    section > p { max-width: 720px; }
+    .rules { margin: 12px 0 0 20px; max-width: 720px; }
+    .rules li { padding: 3px 0; }
+    .test { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .test h3 { font-size: 1rem; color: var(--amber); padding: 12px 16px; border-bottom: 1px solid var(--line); }
+    /* 1px gaps over the line colour draw the matrix rules */
+    .test dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+    .test dl div { background: var(--panel); padding: 12px 16px; }
+    .test dt { font-size: .78rem; font-weight: 700; margin-bottom: 4px; }
+    .test dd { color: var(--muted); font-size: .88rem; }
+    .stop { max-width: 720px; margin-top: 16px; border-left: 3px solid var(--red); padding: 4px 0 4px 14px; color: var(--muted); font-size: .92rem; }
+    .stop strong { color: var(--text); }
+    .quote { max-width: 720px; margin-top: 12px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--green); border-radius: 6px; }
+    @media (max-width: 900px) { .test dl { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .test dl { grid-template-columns: minmax(0, 1fr); } }
+
+    .sheet { margin-top: 16px; padding: 22px; background: #fff; color: #111; border-radius: 6px; font-size: .88rem; }
+    .sheet h3 { font-size: 1.15rem; }
+    .sheet .src { color: #444; font-size: .78rem; margin-bottom: 12px; }
+    .sheet table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 12px; }
+    .sheet caption { text-align: left; font-weight: 700; padding-bottom: 4px; }
+    .sheet th, .sheet td { border: 1px solid #555; padding: 5px 7px; text-align: left; vertical-align: top; }
+    .sheet .readings th { font-size: .78rem; }
+    .sheet .readings td { height: 27px; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+    .fields p { min-height: 36px; padding-top: 12px; border-bottom: 1px solid #555; }
+    .fields .wide { grid-column: 1 / -1; }
+    .box { min-height: 84px; margin-top: 12px; padding: 6px 8px; border: 1px solid #555; }
+    @media (max-width: 560px) { .sheet { padding: 14px; } .fields { grid-template-columns: minmax(0, 1fr); } }
+
+    .foot { background: var(--panel); border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .84rem; }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
+    .cols a:hover, .cols a[aria-current] { color: var(--amber); }
+    .legal { font-size: .78rem; }
+    @media (max-width: 640px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+
+    /* Printing this page produces only the blank test record */
+    @page { margin: 0.5in; }
+    @media print {
+      :root { color-scheme: light; }
+      body { background: #fff; color: #111; font-size: 10pt; line-height: 1.35; }
+      .site, .foot, main > .container > :not(#record), #record > :not(.sheet) { display: none; }
+      main, section { margin: 0; padding: 0; }
+      .container { max-width: none; padding: 0; }
+      .sheet { margin: 0; padding: 0; border-radius: 0; font-size: 9.5pt; }
+      .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .box { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="container bar">
+      <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
+      <nav aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/lab/">Labs</a>
+        <a href="/call/">Phone Calls</a>
+        <a href="/ursa40/">Ursa 40</a>
+        <a href="/arch/">Data Center</a>
+        <a href="/guides/">Guides</a>
+        <a href="/tools">Tools</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+        <a href="/partners">Partners</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <p class="banner">PUBLISHED PROTOCOL — Test results and comparison tables are published as units are bench-tested.</p>
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / Test Methodology</nav>
+      <h1>Hardware Bench Test Methodology</h1>
+      <p class="sub">How we test meters, insulation testers, thermal cameras and lasers before we publish an opinion about them. The method is public first, so vendors and readers can check a review against it.</p>
+      <div class="actions">
+        <button type="button" class="btn primary" data-print>Print Blank Test Sheet</button>
+        <a class="btn" href="/partners">Submit hardware for review</a>
+      </div>
+
+      <section>
+        <h2>Rules for every test</h2>
+        <ul class="rules">
+          <li>Readings are compared with a second instrument or a known load. The record names that reference and its stated accuracy.</li>
+          <li>Pass limits come from the maker’s published specification, combined with the accuracy of our reference. If the gap is too small for our reference to resolve, the result is “inconclusive”.</li>
+          <li>Each electrical reading is taken three times, and all three are recorded.</li>
+          <li>A check we could not run is reported as “not tested”, never as a pass.</li>
+          <li>These are practical comparisons of the unit in hand. They are not calibrations, and no certificates are issued.</li>
+        </ul>
+        <p class="stop"><strong>Not a work procedure.</strong> This page describes how reviews are run. Work on your own equipment follows your employer’s lockout procedure, arc-flash risk assessment and the instrument manual, and is done by qualified people.</p>
+      </section>
+
+      <section id="meters">
+        <h2>1. Multimeters &amp; AC/DC Process Clamp Meters</h2>
+        <article class="test">
+          <h3>VFD PWM output, with and without low-pass filter</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Small VFD driving an unloaded motor at 20, 40 and 60 Hz. Leads are attached with the drive locked out and the DC bus verified discharged.</dd></div>
+            <div><dt>Reference Checks</dt><dd>A second meter with a low-pass filter on the same phase pair. The drive’s displayed output voltage is a plausibility check only.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Phase-to-phase volts and frequency, filter off and filter on, plus carrier frequency.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Filter-on volts and hertz are stable and agree with the reference within combined accuracy. The filter is never used to prove absence of voltage, because it can hide hazardous voltage.</dd></div>
+          </dl>
+        </article>
+        <article class="test">
+          <h3>4–20 mA DC loop clamp: 3.6 / 4 / 12 / 20 mA</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>24 VDC loop with an adjustable mA source. Jaws are zeroed closed and empty, near the test position, then placed around one conductor.</dd></div>
+            <div><dt>Reference Checks</dt><dd>A mA meter in series in the same loop. Clamping both conductors should read near zero, since the currents cancel.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Clamp and series readings at 3.6, 4, 12 and 20 mA, rising and falling, plus zero drift after the run.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Every point is within combined accuracy, and 3.6 mA is clearly distinguishable from 4 mA. Extra-low-voltage bench loop only; never a live process loop tied to a control or trip.</dd></div>
+          </dl>
+        </article>
+        <article class="test">
+          <h3>Continuity and response speed</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>De-energized circuit with a dry contact, fixed resistors around the stated beeper threshold, and a momentary open.</dd></div>
+            <div><dt>Reference Checks</dt><dd>Resistor values confirmed on a second meter. Lead resistance is measured first and subtracted.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Beeper on/off threshold in ohms, and delay from contact to tone, timed from video with sound.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Threshold matches the manual, with no chatter on a solid contact. Timing is reported to the video’s frame resolution. Absence of voltage is verified first.</dd></div>
+          </dl>
+        </article>
+        <article class="test">
+          <h3>CAT III/IV rating check and Live-Dead-Live</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Visual inspection of meter, leads, probe tips and fuses, then a Live-Dead-Live sequence using a proving unit.</dd></div>
+            <div><dt>Reference Checks</dt><dd>Proving unit confirmed compatible with the meter. Markings are compared with the manual and the independent safety-listing mark.</dd></div>
+            <div><dt>Recorded Data</dt><dd>CAT rating and voltage on the meter and on each lead, fuse type, and proving-unit reading before and after.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>The meter reads the known source before and after the dead check. The lowest-rated part sets the rating of the whole set. Ratings are inspected, not surge-tested.</dd></div>
+          </dl>
+        </article>
+      </section>
+
+      <section id="insulation">
+        <h2>2. Insulation Resistance Testers</h2>
+        <article class="test">
+          <h3>500 VDC and 1,000 VDC output regulation</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Output measured open-circuit, then into high-voltage-rated resistors: 500 kΩ at 500 VDC and 1 MΩ at 1,000 VDC, about 1 mA each.</dd></div>
+            <div><dt>Reference Checks</dt><dd>DC voltmeter or high-voltage probe rated above the maximum open-circuit output, which can exceed the selected voltage. Its input loading is noted.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Open-circuit volts, loaded volts, displayed volts and battery state at each range.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Open-circuit and loaded output stay within the maker’s stated tolerance. Leads are connected with the output off, and hands stay clear while it is on.</dd></div>
+          </dl>
+        </article>
+        <article class="test">
+          <h3>1-minute winding reading</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Isolated motor winding to frame. Per IEEE 43, 500 VDC for windings rated below 1,000 V. For 1,000–2,500 V windings, this protocol uses 1,000 VDC, the top of the IEEE 43 range.</dd></div>
+            <div><dt>Reference Checks</dt><dd>Known high-value resistor measured first. Winding temperature and humidity are noted, with the winding above dew point.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Resistance at 1 minute, test voltage, winding temperature, and the value corrected to 40 °C.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>The tester holds voltage for the full minute, and the timer and reading are clear. A low winding result is a motor finding, not a tester failure.</dd></div>
+          </dl>
+        </article>
+        <article class="test">
+          <h3>Post-test auto-discharge</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Tester charges a suitably rated capacitor, then the winding. The test is ended with the leads still connected.</dd></div>
+            <div><dt>Reference Checks</dt><dd>A separate, suitably rated DC voltmeter across the load. The tester’s own display is not trusted alone.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Voltage when the test ends, time to fall below 50 VDC, and whether the live-voltage warning works.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Discharge starts without operator action and is confirmed on the second meter. The winding is then grounded for at least four times the test duration.</dd></div>
+          </dl>
+        </article>
+        <p class="stop"><strong>Isolated windings only.</strong> Lock out, verify absence of voltage, and physically disconnect <strong>T1/T2/T3 from the VFD</strong> before any insulation test. Test voltage applied to a connected drive can destroy its output stage. A stopped drive or an open contactor is not accepted as isolation.</p>
+      </section>
+
+      <section id="thermal">
+        <h2>3. Thermal Imaging Cameras</h2>
+        <article class="test">
+          <h3>Control-panel termination hotspot delta</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Low-voltage, current-limited test panel with matching terminations at equal load, one with deliberately added resistance. Images are taken after temperatures settle.</dd></div>
+            <div><dt>Reference Checks</dt><dd>Thermocouples fixed at both terminations before power-up, on surfaces matched for emissivity.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Hot and normal termination temperature, the delta, load current, distance, spot size and ambient.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>The hotspot is found without prompting and the delta agrees with the thermocouples within combined accuracy. The target must fill the measurement spot.</dd></div>
+          </dl>
+        </article>
+        <article class="test">
+          <h3>Emissivity and bare-copper busbar pitfalls</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>De-energized copper bar warmed evenly, part bare and part covered with high-emissivity electrical tape.</dd></div>
+            <div><dt>Reference Checks</dt><dd>Contact thermocouple on the bar. Camera angle is changed to expose reflections of the operator and nearby heat sources.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Apparent temperature of bare and taped areas, emissivity and reflected-temperature settings, and the error on each.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>The taped area agrees with the thermocouple, and settings are easy to change. Bare copper readings are not scored as temperatures. Tape is never applied to energized parts.</dd></div>
+          </dl>
+        </article>
+        <article class="test">
+          <h3>Manual span/level clarity</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Breaker, contactor and motor bearing viewed in auto-scale, then with span and level locked manually.</dd></div>
+            <div><dt>Reference Checks</dt><dd>Same scene, distance and lens for each camera, with a visible-light photo alongside.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Span and level values, steps needed to lock them, original radiometric files, and focus quality.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>A small difference hidden by auto-scale becomes visible, and the setting stays locked between shots. Hands and tripod stay clear of rotating parts.</dd></div>
+          </dl>
+        </article>
+        <article class="test">
+          <h3>Safe arc-flash boundary viewing</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Small target viewed from increasing distances, and through an infrared window sample where one is available.</dd></div>
+            <div><dt>Reference Checks</dt><dd>Measured distance compared with the camera’s stated field of view and spot-size ratio.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Farthest distance that still gives a usable reading, and the correction applied for the window.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Usable distance is reported, so readers can compare it with their own boundary. We do not open energized power panels for a shot. Ordinary glass and clear plastic covers block the thermal image.</dd></div>
+          </dl>
+        </article>
+      </section>
+
+      <section id="lasers">
+        <h2>4. MOPA Fiber Lasers &amp; Pulsed Laser Cleaners</h2>
+        <article class="test">
+          <h3>Anodized aluminum panel legend plates</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Test grid of speed, power, frequency and pulse width on one batch of anodized plate, then a full legend plate.</dd></div>
+            <div><dt>Reference Checks</dt><dd>Text height and hole positions checked with calipers. Unmarked plate from the same batch is kept as a control.</dd></div>
+            <div><dt>Recorded Data</dt><dd>All settings, marking time, smallest readable text, and photos under fixed lighting before and after a solvent wipe.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Legends are readable at arm’s length, even across the field, and survive the wipe. PVC and unidentified plastics are never lasered.</dd></div>
+          </dl>
+        </article>
+        <article class="test">
+          <h3>Stainless LOTO/VFD serialization, QR and DataMatrix</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Serialized stainless tags with text, QR and DataMatrix codes at several sizes.</dd></div>
+            <div><dt>Reference Checks</dt><dd>Codes scanned with two different phones and a handheld scanner, and decoded text compared with the source list.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Smallest code that scans, successful scans out of ten per device, angle, lighting and serial-number errors.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Ten out of ten scans at the recommended size, with no wrong or repeated serials. This is a scan test, not a formal barcode grade. A marked tag does not replace a lock.</dd></div>
+          </dl>
+        </article>
+        <article class="test">
+          <h3>Pulse width (ns) and LightBurn Galvo control</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Pulse width stepped across the advertised range from LightBurn in Galvo mode, with the other settings fixed.</dd></div>
+            <div><dt>Reference Checks</dt><dd>Fast photodiode and oscilloscope on attenuated, scattered light, if available. Otherwise only the visible change in the mark is reported.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Set and measured nanoseconds, controller board, software version, and which functions work: framing, pulse width, frequency, rotary.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Changing the setting changes the pulse, and jobs run without vendor-only software. Unmeasured pulse width is labeled “not measured”. The sensor never sits in the direct beam.</dd></div>
+          </dl>
+        </article>
+        <article class="test">
+          <h3>Oxide, rust and paint stripping</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Scrap coupons first, then a de-energized enclosure panel and motor housing. Nameplates, seals, shafts and vents are masked.</dd></div>
+            <div><dt>Reference Checks</dt><dd>Untreated control strip. Thickness is measured before and after, on bare metal, at marked points.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Settings, passes, area cleaned per minute, peak surface temperature, thickness change and close-up photos.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Coating is removed with no measurable base-metal loss, warping or melting. Bare steel is recoated. Unknown paint is checked for lead and chromates first, and galvanized surfaces need zinc-fume controls.</dd></div>
+          </dl>
+        </article>
+        <article class="test">
+          <h3>Class 4 eyewear, fume and enclosure checks</h3>
+          <dl>
+            <div><dt>Bench Setup</dt><dd>Checked before first firing: controlled area, enclosure or barriers, extraction, fire watch and extinguisher.</dd></div>
+            <div><dt>Reference Checks</dt><dd>Eyewear marking compared with the laser’s wavelength and required optical density. Supplied eyewear with no marking is not used.</dd></div>
+            <div><dt>Recorded Data</dt><dd>Laser class label, wavelength, eyewear rating, interlock and emergency-stop response, and extraction filter type.</dd></div>
+            <div><dt>Pass Criteria &amp; Safety Boundaries</dt><dd>Interlock and emergency stop both end emission. Any failure stops the review. Interlocks are never defeated, and reflective parts are angled away from people.</dd></div>
+          </dl>
+        </article>
+      </section>
+
+      <section id="independence">
+        <h2>Editorial independence</h2>
+        <p class="quote">Sponsors may check factual specifications prior to publication; they do not approve findings, and paid work or demo loaners are disclosed per FTC guidelines.</p>
+        <div class="actions">
+          <a class="btn" href="/partners">Partners &amp; media kit</a>
+          <a class="btn" href="/teams">Teams &amp; hiring licenses</a>
+        </div>
+      </section>
+
+      <section id="record">
+        <h2>Blank bench test record</h2>
+        <p>One sheet per unit. Printing this page prints only the sheet below.</p>
+        <div class="actions">
+          <button type="button" class="btn primary" data-print>Print Blank Test Sheet</button>
+        </div>
+        <div class="sheet">
+          <h3>Bench Test Record</h3>
+          <p class="src">Ursa Systems Automation · ursasystemsautomation.com/bench/ · Not a calibration certificate</p>
+          <div class="fields">
+            <p class="wide">Model / Unit:</p>
+            <p>☐ Loaner &nbsp; ☐ Purchased</p>
+            <p>Date:</p>
+            <p>Category:</p>
+            <p>Ambient Temp:</p>
+            <p class="wide">Reference instrument and stated accuracy:</p>
+          </div>
+          <table class="readings">
+            <caption>Key Readings</caption>
+            <thead><tr><th scope="col">Check / setpoint</th><th scope="col">Reference</th><th scope="col">Unit under test</th><th scope="col">Difference</th><th scope="col">Allowed</th></tr></thead>
+            <tbody>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+              <tr><td></td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+          <div class="box"><strong>Safety Notes</strong></div>
+          <div class="box"><strong>Pass / Fail Notes</strong> &nbsp; ☐ Pass &nbsp; ☐ Fail &nbsp; ☐ Inconclusive &nbsp; ☐ Not tested</div>
+          <div class="fields"><p>Tested by:</p><p>Photo / file reference:</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="container">
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/" aria-current="page">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+      </div>
+      <p class="legal">Free for individual learning. Commercial, classroom, training and hiring use is licensed separately: <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a>. Not affiliated with or endorsed by any manufacturer or standards body. Third-party trademarks belong to their respective owners.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('[data-print]').forEach((button) => {
+      button.addEventListener('click', () => window.print());
+    });
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  </script>
+</body>
+</html>

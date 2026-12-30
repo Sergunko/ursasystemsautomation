@@ -188,6 +188,11 @@
     footer { margin-top: 32px; padding: 20px 0 32px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.84rem; }
     footer p + p { margin-top: 6px; }
     footer a { color: var(--amber); }
+    .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; color: var(--muted); padding: 4px 0; }
+    .cols a:hover { color: var(--amber); }
+    @media (max-width: 640px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 520px) { summary { grid-template-columns: 22px 30px minmax(0, 1fr); } summary .badge { grid-column: 3; justify-self: start; } }
     @media (prefers-reduced-motion: reduce) { .track i { transition: none; } }
   </style>
@@ -202,6 +207,7 @@
         <a href="/call/">Phone Calls</a>
         <a href="/ursa40/" aria-current="page">Ursa 40</a>
         <a href="/arch/">Data Center</a>
+        <a href="/guides/">Guides</a>
         <a href="/tools">Tools</a>
         <a href="/teams">Teams &amp; Hiring</a>
         <a href="/partners">Partners</a>
@@ -219,6 +225,7 @@
       <div class="bar">
         <a class="btn go" id="next" href="/lab/">Launch Next Unsolved Live Lab →</a>
         <button class="btn" id="copy" type="button">Copy Progress</button>
+        <a class="btn" href="/ursa40/summary/">Printable Practice Summary →</a>
         <small id="status" role="status"></small>
       </div>
       <textarea class="copy-text" id="copyText" rows="4" readonly hidden aria-label="Progress text to copy"></textarea>
@@ -239,6 +246,12 @@
 
   <footer>
     <div class="wrap">
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+      </div>
       <p>Study aid only. Follow your site's LOTO and electrical safety procedures; energized work is for qualified people with the right PPE.</p>
       <p>© 2026 Ursa Systems Automation · <a href="/LICENSE">License</a> · <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a></p>
     </div>

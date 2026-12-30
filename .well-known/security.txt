@@ -1,0 +1,4 @@
+Contact: mailto:sl@ursasystemsautomation.com
+Preferred-Languages: en
+Canonical: https://ursasystemsautomation.com/.well-known/security.txt
+Expires: 2027-12-30T00:00:00.000Z

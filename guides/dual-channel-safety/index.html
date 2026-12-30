@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dual-Channel Safety Relay Pocket Card | Ursa Systems</title>
+  <meta name="description" content="Free printable one-page card: why safety strings use NC contacts, a dual-channel Cat-3 relay schematic with K1/K2 and EDM, and a discrepancy fault table." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/guides/dual-channel-safety/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1018">
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="Dual-Channel Safety Relay Pocket Card | Ursa Systems" />
+  <meta property="og:description" content="Free printable one-page card: why safety strings use NC contacts, a dual-channel Cat-3 relay schematic with K1/K2 and EDM, and a discrepancy fault table." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/guides/dual-channel-safety/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Dual-Channel Safety Relay Pocket Card | Ursa Systems" />
+  <meta name="twitter:description" content="Free printable one-page card: why safety strings use NC contacts, a dual-channel Cat-3 relay schematic with K1/K2 and EDM, and a discrepancy fault table." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://ursasystemsautomation.com/guides/dual-channel-safety/#article",
+        "headline": "Dual-Channel Cat-3 Safety Relay & Discrepancy Pocket Card",
+        "alternativeHeadline": "URSA-FRC-003 Rev A",
+        "description": "Printable one-page card on normally closed safety strings, dual-channel safety relays, K1/K2 contactors, EDM feedback and discrepancy fault diagnosis.",
+        "url": "https://ursasystemsautomation.com/guides/dual-channel-safety/",
+        "mainEntityOfPage": "https://ursasystemsautomation.com/guides/dual-channel-safety/",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "datePublished": "2026-12-30",
+        "dateModified": "2026-12-30",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "proficiencyLevel": "Intermediate",
+        "isPartOf": { "@id": "https://ursasystemsautomation.com/guides/#page" },
+        "author": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" },
+        "publisher": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/guides/dual-channel-safety/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Field Guides", "item": "https://ursasystemsautomation.com/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "Dual-Channel Safety Relay & Discrepancy", "item": "https://ursasystemsautomation.com/guides/dual-channel-safety/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    .site { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .84rem; }
+    .site nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
+    .site nav a:hover, .site nav a[aria-current] { color: var(--amber); }
+    main { padding: 24px 0 36px; }
+    .crumb { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
+    .num { color: var(--amber); font-size: .8rem; font-weight: 700; }
+    h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.15; margin: 4px 0 10px; }
+    .sub { color: var(--muted); max-width: 720px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: .88rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { border-color: var(--amber); }
+    .primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-top: 16px; }
+    h2 { font-size: 1.12rem; line-height: 1.3; margin-bottom: 8px; }
+    .panel p { font-size: .9rem; }
+    .panel p + p, .panel ul + p { margin-top: 8px; }
+    .warn { border: 2px solid var(--red); }
+    .warn h2, .never { color: var(--red); }
+    .never { font-weight: 700; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+    .panel ul, .panel ol { margin-left: 20px; font-size: .9rem; }
+    .panel li { padding: 2px 0; }
+    .scroll { overflow-x: auto; }
+    .scroll svg { display: block; width: 100%; min-width: 780px; height: auto; }
+    svg text { fill: var(--text); font: 600 12px "Segoe UI", Roboto, Arial, sans-serif; text-anchor: middle; }
+    svg .dim { fill: var(--muted); font-weight: 400; }
+    svg .t1 { fill: var(--amber); }
+    svg .t2 { fill: var(--blue); }
+    svg .t3 { fill: var(--green); }
+    svg .big { font-size: 18px; }
+    .wire, .box, .encl, .link { fill: none; stroke: var(--text); stroke-width: 2; }
+    .box { stroke: var(--muted); }
+    .c1 { stroke: var(--amber); }
+    .c2 { stroke: var(--blue); }
+    .c3 { stroke: var(--green); }
+    .encl { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .link { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 3 4; }
+    table { width: 100%; min-width: 780px; border-collapse: collapse; font-size: .88rem; }
+    caption { text-align: left; color: var(--muted); font-size: .82rem; padding-bottom: 6px; }
+    th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
+    tbody th { width: 17%; color: var(--amber); }
+    .practice { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 4px 18px; }
+    .panel .practice { margin-left: 0; }
+    .practice a { display: block; padding: 8px 0; }
+    .note { border-left: 3px solid var(--red); padding: 4px 0 4px 14px; margin-top: 18px; color: var(--muted); font-size: .88rem; }
+    .src { display: none; }
+    .foot { background: var(--panel); border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .84rem; }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
+    .cols a:hover { color: var(--amber); }
+    .legal { font-size: .78rem; }
+    @media screen and (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+    @media screen and (max-width: 640px) { .cols { grid-template-columns: repeat(2, 1fr); } }
+
+    /* One portrait sheet, Letter or A4 */
+    @page { size: portrait; margin: 9mm; }
+    @media print {
+      :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #999; --text: #000; --muted: #222; --amber: #92400e; --green: #166534; --red: #b91c1c; --blue: #075985; }
+      .site, .foot, .actions, .crumb, .sub, .practice-panel { display: none; }
+      html, body { background: #fff; }
+      body { font-size: 8pt; line-height: 1.25; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .container { max-width: none; padding: 0; }
+      main { padding: 0; }
+      .num { font-size: 8pt; }
+      h1 { font-size: 14pt; margin: 0; }
+      h2 { font-size: 9.5pt; margin-bottom: 2px; }
+      .panel { padding: 5px 8px; margin-top: 5px; border-radius: 4px; break-inside: avoid; }
+      .panel p, .panel ul, .panel ol, table { font-size: 8pt; }
+      .panel p + p, .panel ul + p { margin-top: 3px; }
+      .panel ul, .panel ol { margin-left: 14px; }
+      .panel li { padding: 0; }
+      .two { gap: 0 5px; }
+      .scroll { overflow: visible; }
+      .scroll svg { min-width: 0; width: 94%; margin: 0 auto; }
+      table { min-width: 0; }
+      caption { font-size: 7.5pt; padding-bottom: 1px; }
+      th, td { padding: 2px 4px; }
+      .note { margin-top: 5px; padding: 0 0 0 8px; font-size: 7.5pt; }
+      .src { display: block; margin-top: 3px; font-size: 7.5pt; color: #222; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="container bar">
+      <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
+      <nav aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/lab/">Labs</a>
+        <a href="/call/">Phone Calls</a>
+        <a href="/ursa40/">Ursa 40</a>
+        <a href="/arch/">Data Center</a>
+        <a href="/guides/" aria-current="true">Guides</a>
+        <a href="/tools">Tools</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+        <a href="/partners">Partners</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Field Guides</a> / Dual-Channel Safety</nav>
+      <div class="num mono">URSA-FRC-003 Rev A</div>
+      <h1>Dual-Channel Cat-3 Safety Relay &amp; Discrepancy</h1>
+      <p class="sub">Two channels watch the same safety devices. When they disagree, the relay stops the machine and refuses to reset. Find the reason before you try again.</p>
+      <div class="actions">
+        <button class="btn primary" type="button" id="printBtn">Print / Save 1-Page PDF</button>
+        <a class="btn" href="/guides/">All field guides</a>
+      </div>
+
+      <div class="two">
+        <section class="panel warn" aria-labelledby="never">
+          <h2 id="never">⚠ NEVER JUMPER A SAFETY DEVICE</h2>
+          <p class="never">Never bypass a dual-channel safety device, for diagnostics or for production. Not for one cycle. Not on one channel.</p>
+          <p>A jumper removes the protection and hides the fault you are looking for. Diagnose with a meter, the relay LEDs and the drawings. If the fault cannot be repaired, the machine stays down and locked out.</p>
+          <p><b>An E-Stop is not LOTO.</b> Isolate and lock out before you repair wiring or reach into the hazard.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="nc">
+          <h2 id="nc">Why Normally Closed (NC) is fail-safe</h2>
+          <p>A healthy NC string carries current all the time. Current means “safe to run”. Anything that stops it stops the machine:</p>
+          <ul>
+            <li><b>Device operated:</b> the contact opens.</li>
+            <li><b>Broken or loose wire:</b> the circuit opens.</li>
+            <li><b>Lost control power:</b> K1 and K2 drop out.</li>
+          </ul>
+          <p>With a normally open contact, a broken wire would go unnoticed until someone pressed the button and nothing happened. NC alone does not cover <b>shorts or welded contacts</b>. That is why there are two monitored channels.</p>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="path">
+        <h2 id="path">Dual-channel string, relay, contactors and EDM loop</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="path">
+          <svg viewBox="0 0 1000 420" role="img" aria-labelledby="svgT svgD">
+            <title id="svgT">Dual-channel safety relay circuit</title>
+            <desc id="svgD">Channel 1 runs from S11 to S12 and channel 2 from S21 to S22. Each passes through its own normally closed contact in the E-Stop, pull-cord and guard gate switch. The safety relay compares both channels, checks the EDM and reset circuit, then drives contactor coils K1 and K2. The K1 and K2 main contacts are in series between the supply and the motor. The EDM loop runs through normally closed mirror contacts of K1 and K2 and a normally open manual reset button.</desc>
+
+            <!-- Safety devices: one NC contact per channel in each -->
+            <rect class="encl" x="80" y="104" width="100" height="122" rx="5" />
+            <rect class="encl" x="220" y="104" width="100" height="122" rx="5" />
+            <rect class="encl" x="360" y="104" width="100" height="122" rx="5" />
+            <text x="130" y="163">E-STOP</text><text class="dim" x="130" y="178">NC + NC</text>
+            <text x="270" y="163">PULL-CORD</text><text class="dim" x="270" y="178">NC + NC</text>
+            <text x="410" y="163">GUARD GATE</text><text class="dim" x="410" y="178">NC + NC</text>
+
+            <!-- Channel 1 -->
+            <text class="t1" x="270" y="80">CH1 (S11–S12)</text>
+            <path class="wire c1" d="M560 90H40V130H122M138 130H262M278 130H402M418 130H560" />
+            <path class="wire c1" d="M122 118V142M138 118V142M118 142L142 118M262 118V142M278 118V142M258 142L282 118M402 118V142M418 118V142M398 142L422 118" />
+
+            <!-- Channel 2 -->
+            <text class="t2" x="270" y="258">CH2 (S21–S22)</text>
+            <path class="wire c2" d="M560 240H40V200H122M138 200H262M278 200H402M418 200H560" />
+            <path class="wire c2" d="M122 188V212M138 188V212M118 212L142 188M262 188V212M278 188V212M258 212L282 188M402 188V212M418 188V212M398 212L422 188" />
+
+            <!-- Relay -->
+            <text x="660" y="40">SAFETY RELAY</text>
+            <rect class="box" x="560" y="50" width="200" height="335" rx="6" />
+            <text class="t1" x="579" y="94">S11</text><text class="t1" x="579" y="134">S12</text>
+            <text class="t2" x="579" y="204">S22</text><text class="t2" x="579" y="244">S21</text>
+            <text class="t3" x="580" y="314">EDM</text><text class="t3" x="580" y="369">RST</text>
+            <rect class="box c1" x="604" y="92" width="60" height="36" rx="3" /><text x="634" y="114">CH1 IN</text>
+            <rect class="box c2" x="604" y="202" width="60" height="36" rx="3" /><text x="634" y="224">CH2 IN</text>
+            <rect class="box c3" x="604" y="318" width="60" height="40" rx="3" /><text x="634" y="334">EDM +</text><text x="634" y="349">RESET</text>
+            <rect class="box" x="680" y="135" width="70" height="60" rx="3" /><text x="715" y="161">AND</text><text class="dim" x="715" y="178">CH1 = CH2</text>
+            <path class="wire c1" d="M634 128V150H680" />
+            <path class="wire c2" d="M634 202V180H680" />
+            <path class="wire c3" d="M664 338H708V195" />
+            <path class="wire" d="M738 135V110H810M738 195V220H810" />
+
+            <!-- Contactor coils -->
+            <text class="dim" x="785" y="102">OUT 1</text><text class="dim" x="785" y="212">OUT 2</text>
+            <text x="838" y="82">COIL</text>
+            <circle class="box" cx="828" cy="110" r="18" /><text x="828" y="114">K1</text>
+            <circle class="box" cx="828" cy="220" r="18" /><text x="828" y="224">K2</text>
+            <path class="wire" d="M828 128V148M818 148H838M828 238V258M818 258H838" />
+            <text class="dim" x="828" y="164">0 V</text><text class="dim" x="828" y="274">0 V</text>
+            <path class="link" d="M846 110H928M846 220H928" />
+
+            <!-- Power path: K1 and K2 main contacts in series -->
+            <text x="940" y="40">MOTOR SUPPLY</text>
+            <path class="wire" d="M940 50V102M928 102H952M928 118H952M940 118V212M928 212H952M928 228H952M940 228V290" />
+            <text x="970" y="114">K1</text><text x="970" y="224">K2</text>
+            <circle class="box" cx="940" cy="315" r="25" /><text class="big" x="940" y="321">M</text>
+            <text class="dim" x="900" y="362">K1 and K2 in series:</text><text class="dim" x="900" y="378">either one stops the motor</text>
+
+            <!-- EDM loop and manual reset -->
+            <text class="t3" x="120" y="300">EDM LOOP</text>
+            <text x="270" y="290">K2 NC mirror</text><text x="410" y="290">K1 NC mirror</text>
+            <path class="wire c3" d="M560 310H418M402 310H278M262 310H40V365H254M286 365H560" />
+            <path class="wire c3" d="M402 298V322M418 298V322M398 322L422 298M262 298V322M278 298V322M258 322L282 298" />
+            <circle class="wire c3" cx="258" cy="365" r="4" /><circle class="wire c3" cx="282" cy="365" r="4" />
+            <path class="wire c3" d="M250 352H290M270 352V340" />
+            <text x="270" y="390">MANUAL RESET (NO)</text>
+
+            <text class="dim" x="400" y="413">Simplified. Shown with safety devices closed, K1 and K2 off. Terminal numbers and wiring vary by relay: use its manual.</text>
+          </svg>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="diag">
+        <h2 id="diag">Which fault do you have?</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="diag">
+          <table>
+            <caption>LED patterns and fault codes differ by relay. Read them against the manual first.</caption>
+            <thead><tr><th scope="col">Fault</th><th scope="col">What happened</th><th scope="col">What you see</th><th scope="col">What to check</th></tr></thead>
+            <tbody>
+              <tr>
+                <th scope="row">Discrepancy Fault<br><span class="mono">CH1 ≠ CH2</span></th>
+                <td>One channel opened and the other did not: one wire broken, or one cam or contact still latched open.</td>
+                <td>Machine stopped. One channel LED on, one off. Reset does nothing.</td>
+                <td>Compare CH1 and CH2 device by device. The fault is where they stop matching. After the repair, both channels usually must open and close together.</td>
+              </tr>
+              <tr>
+                <th scope="row">Welded Contact</th>
+                <td>A contact stuck closed. <b>Hidden until the next E-Stop operation</b>, because closed looks normal.</td>
+                <td>Device contact: discrepancy when the device is operated. K1 or K2: the other contactor stops the motor, then EDM locks out reset.</td>
+                <td>Operate each device alone and confirm both channels open. Replace the welded part and find what overloaded it.</td>
+              </tr>
+              <tr>
+                <th scope="row">Cross-Channel Short</th>
+                <td>CH1 and CH2 conductors touch, often in a crushed cable or wet junction box.</td>
+                <td><b>Needs a relay with pulsed or opposite-polarity channels to detect it.</b> Without them it may show nothing and can hide a second fault.</td>
+                <td>Lock out, disconnect both ends, then test for continuity between channels. Inspect cable, glands and boxes.</td>
+              </tr>
+              <tr>
+                <th scope="row">EDM / Reset Failure</th>
+                <td>Feedback loop open, contactor stuck in, or reset button faulty or held in.</td>
+                <td>Both channel LEDs on, but the outputs stay off.</td>
+                <td>With K1 and K2 off, both mirror contacts must be closed. Check the loop wiring, then the reset button.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="two">
+        <section class="panel" aria-labelledby="order">
+          <h2 id="order">Safe order of work</h2>
+          <ol>
+            <li>Find out why it stopped. Check that people are clear.</li>
+            <li>Read the relay LEDs, then compare both channels with a meter.</li>
+            <li>Lock out, repair and restore the original wiring.</li>
+            <li>Test every device, one at a time, on both channels.</li>
+            <li>Reset from where you can see the hazard. Reset must not start the machine; that takes a separate start command.</li>
+          </ol>
+        </section>
+
+        <section class="panel" aria-labelledby="traps">
+          <h2 id="traps">Traps to know</h2>
+          <ul>
+            <li><b>Cat 3 is not fault-proof.</b> One fault must not lose the safety function, but some faults go undetected and can add up.</li>
+            <li><b>Series devices can mask faults.</b> Operating a second device can clear a discrepancy that is still there.</li>
+            <li><b>Pulsed or opposite-polarity channels</b> may not read a steady 24 V DC to 0 V. Check the manual for expected readings.</li>
+            <li><b>Repeated resets are not a repair.</b></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="panel practice-panel" aria-labelledby="practice">
+        <h2 id="practice">Practice it</h2>
+        <ul class="practice">
+          <li><a href="/lab/?ex=m4_discrepancy">Lab: E-Stop discrepancy fault</a></li>
+          <li><a href="/lab/?ex=m10_safety_dumper">Lab: Dumper gate and pull-cord</a></li>
+          <li><a href="/call/?id=estop">Phone call: E-Stop open</a></li>
+          <li><a href="/guides/">All field reference cards</a></li>
+        </ul>
+      </section>
+
+      <p class="note">Training reference, not a work procedure or a safety design. For qualified persons only. Your site’s LOTO program, electrical safety rules, risk assessment and the equipment manuals always take priority.</p>
+      <p class="src">URSA-FRC-003 Rev A · Ursa Systems Automation · ursasystemsautomation.com/guides/dual-channel-safety/ · Free for individual learning</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="container">
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+      </div>
+      <p class="legal">Free for individual learning. Commercial, classroom, training and hiring use is licensed separately: <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a>. Not affiliated with or endorsed by any manufacturer or standards body.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    window.addEventListener('load', () => {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+      /* The Print button on /guides/ links here with #print */
+      if (location.hash === '#print') setTimeout(() => window.print(), 300);
+    });
+  </script>
+</body>
+</html>

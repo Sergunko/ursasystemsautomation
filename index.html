@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free PLC Simulator &amp; Controls Interview Questions | Ursa Systems</title>
-  <meta name="description" content="Free browser PLC simulator with 17 troubleshooting labs: VFD faults, 4–20 mA loops, E-Stops and data center cooling, plus controls tech interview answers." />
+  <title>Free Online PLC Emulator &amp; Controls Simulator | Ursa Systems</title>
+  <meta name="description" content="Free browser PLC emulator and ladder logic simulator with 17 troubleshooting labs, 10 phone fault calls, VFD &amp; 4–20 mA faults, and data center cooling." />
   <link rel="canonical" href="https://ursasystemsautomation.com/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -13,8 +13,8 @@
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Ursa Systems Automation" />
-  <meta property="og:title" content="Free PLC Simulator &amp; Controls Interview Questions | Ursa Systems" />
-  <meta property="og:description" content="Free browser PLC simulator with 17 troubleshooting labs: VFD faults, 4–20 mA loops, E-Stops and data center cooling, plus controls tech interview answers." />
+  <meta property="og:title" content="Free Online PLC Emulator &amp; Controls Simulator | Ursa Systems" />
+  <meta property="og:description" content="Free browser PLC emulator and ladder logic simulator with 17 troubleshooting labs, 10 phone fault calls, VFD &amp; 4–20 mA faults, and data center cooling." />
   <meta property="og:url" content="https://ursasystemsautomation.com/" />
   <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
   <meta property="og:image:width" content="1200" />
@@ -22,8 +22,8 @@
   <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Free PLC Simulator &amp; Controls Interview Questions | Ursa Systems" />
-  <meta name="twitter:description" content="Free browser PLC simulator with 17 troubleshooting labs: VFD faults, 4–20 mA loops, E-Stops and data center cooling, plus controls tech interview answers." />
+  <meta name="twitter:title" content="Free Online PLC Emulator &amp; Controls Simulator | Ursa Systems" />
+  <meta name="twitter:description" content="Free browser PLC emulator and ladder logic simulator with 17 troubleshooting labs, 10 phone fault calls, VFD &amp; 4–20 mA faults, and data center cooling." />
   <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
   <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
 
@@ -54,6 +54,8 @@
         "@type": ["SoftwareApplication", "WebApplication"],
         "@id": "https://ursasystemsautomation.com/#software",
         "name": "Ursa Systems Automation Controls Simulators",
+        "alternateName": ["UrsaLadder PLC Emulator", "Free Online PLC Emulator", "Browser PLC Ladder Logic Simulator"],
+        "keywords": "PLC emulator, online PLC emulator, browser PLC simulator, ladder logic emulator, VFD troubleshooting, industrial controls simulator",
         "url": "https://ursasystemsautomation.com/",
         "description": "Browser-based industrial controls troubleshooting practice: 17 interactive labs, 10 phone fault calls and 3 data center architecture scenarios. Free for individual personal learning and self-study.",
         "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
@@ -65,7 +67,8 @@
         "featureList": [
           "17 interactive PLC and controls labs",
           "10 phone fault calls",
-          "3 data center architecture scenarios"
+          "3 data center architecture scenarios",
+          "3 printable field reference pocket cards (LOTO, IEEE 43 / 4-20 mA, Dual-Channel Safety)"
         ],
         "audience": { "@type": "Audience", "audienceType": "Maintenance techs, electricians and aspiring controls engineers" },
         "offers": {
@@ -226,8 +229,11 @@
     .warn-box { margin-top: 10px; padding: 9px 13px; border-radius: 6px; background: rgba(239, 68, 68, 0.13); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
 
     footer { padding: 26px 0 40px; color: var(--muted); font-size: 0.82rem; }
-    .foot-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 14px; }
-    .foot-links a, .disclaimer a { color: var(--accent); }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin: 18px 0 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; padding: 4px 0; }
+    .cols a:hover { color: var(--accent); }
+    .disclaimer a { color: var(--accent); }
     .disclaimer { font-size: 0.76rem; max-width: 860px; overflow-wrap: anywhere; }
 
     .btn-call { border-color: rgba(96, 165, 250, 0.55); color: #93c5fd; }
@@ -240,6 +246,7 @@
     .qa-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
     @media (max-width: 640px) {
+      .cols { grid-template-columns: repeat(2, 1fr); }
       nav { width: 100%; justify-content: space-between; gap: 6px 10px; font-size: 0.82rem; }
       .nav-cta { width: 100%; }
       .nav-cta .btn { flex: 1 1 0; min-height: 46px; padding: 8px 10px; }
@@ -288,6 +295,7 @@
         <a href="/call/">Phone Calls</a>
         <a href="/ursa40/">Ursa 40</a>
         <a href="/arch/">Data Center</a>
+        <a href="/guides/">Guides</a>
         <a href="/tools">Tools</a>
         <a href="/teams">Teams &amp; Hiring</a>
         <a href="/partners">Partners</a>
@@ -494,6 +502,61 @@
       </div>
     </section>
 
+    <section id="plc-emulator">
+      <div class="container">
+        <div class="kicker mono">Emulator Scope</div>
+        <h2>Browser PLC Emulator vs. Physical PLC — Supported Instructions &amp; Scope</h2>
+        <p class="sub">UrsaLadder is a free browser PLC emulator that runs ladder logic entirely client-side on a deterministic 10 ms scan cycle, with zero install and zero signup. Use it to learn ladder logic, fault diagnostics and safety workflows. It is an educational emulator, not a safety-rated runtime or a replacement for physical hardware validation.</p>
+        <div class="table-wrap" role="region" aria-label="PLC emulator supported instructions and scope table" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Area</th>
+                <th scope="col">Supported in UrsaLadder</th>
+                <th scope="col">On a Physical PLC</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Bit Logic</th>
+                <td class="mono">XIC, XIO, ONS, OTE, OTL, OTU</td>
+                <td>Same concepts; names and symbols vary by platform</td>
+              </tr>
+              <tr>
+                <th scope="row">Timers &amp; Counters</th>
+                <td class="mono">TON, TOF, CTU, RES</td>
+                <td>Usually adds retentive timers, down counters and more</td>
+              </tr>
+              <tr>
+                <th scope="row">Comparisons</th>
+                <td class="mono">EQU, GRT, LES, GEQ, LEQ</td>
+                <td>Usually adds math, move, PID and motion instructions</td>
+              </tr>
+              <tr>
+                <th scope="row">Branches</th>
+                <td>Parallel <span class="mono">BRANCH</span> for seal-ins and OR logic</td>
+                <td>Nesting and branch limits depend on the controller</td>
+              </tr>
+              <tr>
+                <th scope="row">Scan &amp; Debugging</th>
+                <td>10 ms scan cycle, Online/Edit mode lock, Scan Debugger with pause and single-step, I/O Force Table with <span class="mono">FORCES ACTIVE</span> banner, double-coil cross-reference audit, Live Trend oscilloscope</td>
+                <td>Scan time varies with program size and task setup; forces act on real equipment, so site procedures apply</td>
+              </tr>
+              <tr>
+                <th scope="row">Field Context</th>
+                <td>Virtual multimeter, clamp meter and 500 V IR tester, EtherNet/IP IPv4/subnet table, BootP &amp; Ping, shareable <span class="mono">?share=</span> URL state</td>
+                <td>Real wiring, rated meters, live networks, LOTO and arc-flash PPE</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="/lab/">Open the PLC Emulator →</a>
+          <a class="btn" href="/guides/">Printable Field Guides →</a>
+        </div>
+      </div>
+    </section>
+
     <section id="interview-prep">
       <div class="container">
         <div class="kicker mono">Controls Tech &amp; Engineer</div>
@@ -585,14 +648,11 @@
   <footer>
     <div class="container">
       <div class="mono">URSA SYSTEMS AUTOMATION • <a href="https://www.youtube.com/@UrsaSys" target="_blank" rel="noopener">@UrsaSys</a></div>
-      <div class="foot-links">
-        <a href="#shorts">Shorts Challenges</a>
-        <a href="#interview-prep">Interview Prep</a>
-        <a href="/arch/">DC Architecture Lab</a>
-        <a href="/tools">Field Calculators</a>
-        <a href="/partners">Brand &amp; Tool Reviews</a>
-        <a href="mailto:sl@ursasystemsautomation.com?subject=Ursa%20Systems%20Feedback">Send Feedback</a>
-        <a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">Commercial &amp; Hiring License</a>
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">UrsaLadder Labs</a><a href="/call/">Phone Fault Calls</a><a href="/ursa40/">The Ursa 40</a><a href="/arch/">Data Center Arch</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners &amp; Media Kit</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
       </div>
       <p class="disclaimer"><strong>License:</strong> Free for individual personal learning and self-study. Commercial, classroom, corporate training, onboarding, or technical interview/assessment use requires a separate paid license (<a href="mailto:sl@ursasystemsautomation.com?subject=UrsaLadder%20Commercial%20License%20Inquiry">sl@ursasystemsautomation.com</a>). Independent educational simulator; not affiliated with or endorsed by any manufacturer or employer. Third-party trademarks belong to their respective owners. Not for engineering design, safety validation, or live-equipment procedures — always follow your facility’s Lockout/Tagout (LOTO), NFPA 70E arc-flash PPE, laser safety, and OEM procedures.</p>
     </div>

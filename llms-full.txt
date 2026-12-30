@@ -1,0 +1,414 @@
+# Ursa Systems Automation: Full AI-Readable Reference
+
+Last updated: 2026-12-30
+Canonical site: https://ursasystemsautomation.com/
+This file: https://ursasystemsautomation.com/llms-full.txt
+Short version: https://ursasystemsautomation.com/llms.txt
+
+## 1. What Ursa Systems Automation is
+
+**Ursa Systems Automation is a free browser PLC emulator, ladder logic simulator and industrial controls troubleshooting platform, built by a working industrial controls engineer.** Individual learning is free forever. Commercial, hiring and classroom use is licensed separately via `sl@ursasystemsautomation.com`.
+
+| Fact | Value |
+| --- | --- |
+| Name | Ursa Systems Automation (YouTube: @UrsaSys) |
+| Main product | UrsaLadder Workbench, a browser PLC emulator and ladder logic simulator |
+| Audience | Maintenance techs, electricians and aspiring controls engineers |
+| Builder's background | Warehouse automation, then data center critical facilities |
+| Requirements | A web browser with JavaScript. No install, no account |
+| Interactive labs | 17, in 5 industry tracks |
+| Phone fault calls | 10, with a 60-second target each |
+| Data center architecture scenarios | 3 |
+| The Ursa 40 | 40 controls faults, 22 with live practice and 18 study guides |
+| Field calculators | 3, plus an IEEE 43 reference |
+| Printable field guides | 3 (URSA-FRC-001 to URSA-FRC-003) |
+| License | Source-available, not open source: https://ursasystemsautomation.com/LICENSE |
+| Independence | Not affiliated with or endorsed by any manufacturer, employer or standards body |
+
+**Safety notice:** everything here is a training reference or simulation. It is not a work procedure, a design tool or a safety validation tool. On real equipment, the site's LOTO program, electrical safety rules and the equipment manuals take priority.
+
+## 2. PLC emulator instruction and feature reference
+
+Open the emulator: https://ursasystemsautomation.com/lab/
+
+UrsaLadder runs ladder logic entirely in the browser on a fixed 10 ms simulated scan. Each scan reads simulated field inputs, solves the rungs in order, and then updates the simulated outputs and equipment.
+
+### 2.1 Supported instructions
+
+| Instruction | Name | What it does in UrsaLadder |
+| --- | --- | --- |
+| `XIC` | Examine if closed | Passes power when the bit is 1 |
+| `XIO` | Examine if open | Passes power when the bit is 0 |
+| `ONS` | One shot | Passes power for one scan on a false-to-true rung transition. Needs its own storage bit |
+| `OTE` | Output energize | Writes the rung state to the bit every scan. Cleared by prescan when the PLC goes back to Run |
+| `OTL` | Output latch | Sets the bit when the rung is true. The bit stays set when the rung goes false |
+| `OTU` | Output unlatch | Clears the bit when the rung is true |
+| `TON` | On-delay timer | Accumulates while the rung is true. `.DN` turns on at the preset. Resets when the rung goes false |
+| `TOF` | Off-delay timer | `.DN` is on while the rung is true and stays on for the preset after the rung goes false |
+| `CTU` | Count up | Adds 1 on each false-to-true rung transition. `.DN` is on when the accumulator reaches the preset |
+| `RES` | Reset | Clears the accumulator and status bits of a timer or counter |
+| `EQU` | Equal | Passes power when A = B |
+| `GRT` | Greater than | Passes power when A > B |
+| `LES` | Less than | Passes power when A < B |
+| `GEQ` | Greater than or equal | Passes power when A ≥ B |
+| `LEQ` | Less than or equal | Passes power when A ≤ B |
+| `BRANCH` | Parallel branch | OR logic, such as a seal-in around a Start button. Branches cannot be nested |
+
+Timer presets are in milliseconds. Comparisons accept analog tags, timer or counter `.ACC` and `.PRE` values, and numeric constants.
+
+### 2.2 Programming and debugging features
+
+- **Online/Edit lock:** logic can only be changed in OFFLINE / EDIT. In ONLINE / RUN the program is locked. Simulated run commands drop while the PLC is in Edit.
+- **Scan Debugger:** pause the scan, run one scan at a time and watch the scan counter.
+- **I/O Force Table:** force a Boolean tag on or off. A `FORCES ACTIVE` indicator shows while any force is present. Timer and counter members cannot be forced.
+- **Double-coil cross-reference:** lists every rung that uses a tag and flags duplicate `OTE` coils, bits that mix `OTE` with `OTL`/`OTU`, and reused `ONS` storage bits.
+- **Live Trend:** plots VFD frequency, output current, DC bus voltage, tank level and two digital bits, sampled every 100 ms.
+- **Sharing:** a `?share=` link carries the ladder program, scene, drive speed and network settings inside the URL. Anyone with the link can read them. Programs can also be saved and loaded as JSON.
+- **Progress:** lab completions and edited programs are saved only in the learner's browser.
+
+### 2.3 Virtual field instruments and network
+
+- **Multimeter:** AC and DC voltage test points, plus a 240 V proving unit for Live-Dead-Live practice.
+- **Clamp meter:** motor amps and DC mA on a 4–20 mA loop.
+- **Insulation resistance (IR) tester:** 500 V DC, with 1,000 V selectable. The lab warns that 1,000 V is the wrong choice for a motor rated below 1,000 V. Testing with the motor leads still on the VFD simulates destroying the drive's output transistors.
+- **EtherNet/IP table:** five nodes (engineering laptop, PLC, remote I/O and two VFDs) with IPv4 address, subnet mask and cable state.
+- **Ping and BootP:** diagnose subnet mismatches, duplicate addresses and unplugged cables, and assign device addresses.
+
+### 2.4 Scope limits compared with a physical PLC
+
+| Area | UrsaLadder | Physical PLC |
+| --- | --- | --- |
+| Instruction set | The 16 elements above | Usually adds retentive timers, down counters, math, move, PID and motion |
+| Languages | Ladder logic only | Often adds function block, structured text and sequential function chart |
+| Branches | One level, no nesting | Limits depend on the controller |
+| Scan time | Fixed 10 ms simulated scan. It is not real time, and a hidden browser tab may pause it | Varies with program size and task setup |
+| I/O and network | Simulated devices only. It cannot connect to real hardware | Real wiring, modules and live networks |
+| Project files | Its own JSON format. No import or export of vendor projects | Vendor-specific project files |
+| Forces | Affect the simulation only | Can move real equipment, so site procedures apply |
+| Safety | Not a safety-rated runtime | Safety functions need rated hardware and validation |
+
+Use it to learn ladder logic, fault diagnosis and safe work order. It does not replace testing on physical hardware.
+
+## 3. Technical quick-reference tables
+
+### 3.1 VFD DC bus voltage by AC line voltage
+
+Theoretical values for a three-phase diode rectifier at nominal line voltage. Source card: https://ursasystemsautomation.com/guides/loto-vfd-dcbus/
+
+| AC line (RMS) | No load, V_line × √2 | Loaded, ~1.35 × V_line |
+| --- | --- | --- |
+| 208 VAC | ~294 VDC | ~281 VDC |
+| 230 VAC | ~325 VDC | ~311 VDC |
+| 400 VAC | ~566 VDC | ~540 VDC |
+| 415 VAC | ~587 VDC | ~560 VDC |
+| 480 VAC | ~679 VDC | ~648 VDC |
+| 600 VAC | ~849 VDC | ~810 VDC |
+
+These are **charged** voltages, not safe limits. High line voltage or regeneration can push the bus higher.
+
+**Discharge rule:** wait the DC bus discharge time printed on the drive label, then prove the bus is below the limit in the drive manual with a meter. There is no universal wait time and no universal safe voltage. A dark display or charge light is not proof. If the label is missing or unreadable, stop and get the manual.
+
+**Zero-energy order for VFD work:**
+
+1. Stop the drive. Identify every energy source, including control power, shared DC buses, brakes and gravity.
+2. Open the main disconnect. Its line-side terminals stay live.
+3. Apply a personal lock and tag. Try to start the machine, then return the controls to off.
+4. Wait the discharge time on the drive label.
+5. LIVE: prove the meter on a proving unit, on the AC and DC functions to be used.
+6. DEAD: test AC phase to phase and phase to ground at the drive input and output. Test DC+ to DC−, DC+ to ground and DC− to ground.
+7. LIVE: prove the meter again. If it fails, the DEAD readings do not count.
+
+### 3.2 IEEE 43 motor insulation resistance test
+
+Source card: https://ursasystemsautomation.com/guides/ieee43-420ma/
+
+| Winding rated voltage | Test voltage | Baseline minimum |
+| --- | --- | --- |
+| < 1,000 V (including 400 V and 480 V industrial motors) | 500 VDC | > 5 MΩ. Newer, dry windings typically read > 100 MΩ |
+| 1,000–2,500 V | 1,000 VDC (IEEE 43 lists 500–1,000 VDC) | Depends on winding type and age. Most modern form-wound: 100 MΩ |
+
+- The reading is winding to ground, taken at **1 minute** and corrected to **40 °C**.
+- Resistance roughly halves for every 10 °C rise. A reading of 10 MΩ at 20 °C is only about 2.5 MΩ at 40 °C, which fails the 5 MΩ minimum.
+- **First, disconnect `T1/T2/T3` from the VFD.** Even 500 VDC can destroy the drive's output transistors. LOTO, the drive-label discharge wait and Live-Dead-Live verification come before that.
+- **Afterwards, ground the windings for at least 4× the test duration.** After a 1-minute test, that is 4 minutes or more. Verify zero volts before touching or reconnecting the leads.
+- The motor maker's test limits take priority over this table.
+
+### 3.3 4–20 mA signals and NAMUR NE43 limits
+
+Source card: https://ursasystemsautomation.com/guides/ieee43-420ma/
+
+| Loop current | Meaning |
+| --- | --- |
+| < 3.6 mA | Underrange fault. 0 mA means an open wire or no loop power |
+| 3.6 to < 3.8 mA | Low band, not valid span |
+| 3.8–20.5 mA | Measuring range |
+| 20.5–21.0 mA | Saturated high. Suspect a process above range or a wrong span |
+| ≥ 21.0 mA | Overrange fault |
+
+Normal scaling is 4 mA = 0% and 20 mA = 100%:
+
+| Span | Loop current | Voltage across 250 Ω |
+| --- | --- | --- |
+| 0% | 4.0 mA | 1.0 V |
+| 25% | 8.0 mA | 2.0 V |
+| 50% | 12.0 mA | 3.0 V |
+| 75% | 16.0 mA | 4.0 V |
+| 100% | 20.0 mA | 5.0 V |
+
+- Formula: `mA = 4 + (16 × % ÷ 100)`
+- Engineering value: `(mA − 4) ÷ 16 × (URV − LRV) + LRV`
+- **Live zero:** 4 mA means a true zero reading, while 0 mA means a dead loop. Never fill a tank on an underrange signal.
+- Measure with a DC mA process clamp around **one** conductor. Around both conductors, the currents cancel and it reads about 0 mA.
+- Ground the cable shield at one end only, normally the panel, unless the site or device drawing says otherwise.
+- The PLC card or logic must be set up to alarm at these limits.
+
+### 3.4 Dual-channel Cat-3 safety relays and fault diagnosis
+
+Source card: https://ursasystemsautomation.com/guides/dual-channel-safety/
+
+**Why normally closed (NC) is fail-safe:** a healthy NC string carries current all the time. An operated device, a broken wire or lost control power stops that current and stops the machine. NC wiring alone does not catch shorts or welded contacts, which is why two monitored channels are used.
+
+| Fault | What happened | What you see | What to check |
+| --- | --- | --- | --- |
+| Discrepancy (CH1 ≠ CH2) | One channel opened and the other did not | Machine stopped, one channel LED on and one off, reset does nothing | Compare CH1 and CH2 device by device. The fault is where they stop matching |
+| Welded contact | A contact stuck closed. Hidden until the next E-Stop operation | Safety device: discrepancy when operated. K1 or K2: the other contactor stops the motor, then external device monitoring (EDM) locks out reset | Operate each device alone and confirm both channels open. Replace the welded part and find what overloaded it |
+| Cross-channel short | CH1 and CH2 conductors touch | Only detected by a relay with pulsed or opposite-polarity channels. Otherwise it may show nothing | Lock out, disconnect both ends and test for continuity between channels |
+| EDM or reset failure | Feedback loop open, contactor stuck in, or reset button faulty or held in | Both channel LEDs on, but outputs stay off | With K1 and K2 off, both mirror contacts must be closed. Then check the reset button |
+
+- **Never jumper a safety device**, for diagnostics or for production.
+- An E-Stop is not LOTO.
+- Reset must not start the machine. That takes a separate start command.
+- Category 3 is not fault-proof. One fault must not lose the safety function, but some faults go undetected and can add up.
+- Series-wired devices can mask faults. LED patterns and terminal numbers vary, so use the relay's manual.
+
+## 4. Directory: 17 interactive labs
+
+Workbench: https://ursasystemsautomation.com/lab/
+
+### Core Controls & Electrical (7 labs): https://ursasystemsautomation.com/lab/?track=core
+
+| Lab | What you practice | Link |
+| --- | --- | --- |
+| 02. Fix NC Stop Trap & Seal-In Branch | Examine an NC stop with `XIC` and add a holding branch | https://ursasystemsautomation.com/lab/?ex=m1_sealin |
+| 04. Fix Laptop Subnet & Ping PLC | Cable, unique IP, subnet mask, Ping, go online | https://ursasystemsautomation.com/lab/?ex=m2_network |
+| 05. 60 Hz / 0 RPM | Trace a VFD output fault with a clamp meter | https://ursasystemsautomation.com/lab/?ex=m3_vfd60hz |
+| 06. Dual-Channel E-Stop Discrepancy | Meter both safety channels, repair and reset | https://ursasystemsautomation.com/lab/?ex=m4_discrepancy |
+| 08. Safe Motor Insulation Resistance (IR) Test | LOTO, Live-Dead-Live, lift the motor leads, test at 500 VDC | https://ursasystemsautomation.com/lab/?ex=m6_irtest |
+| 09. 4–20 mA Live-Zero Broken Loop | Prove a dead loop and restore it | https://ursasystemsautomation.com/lab/?ex=m7_analog420 |
+| 13. 3-Phase VFD, Fail-Safe Brake & Phase Reversal | Wire a brake motor and correct its rotation under LOTO | https://ursasystemsautomation.com/lab/?ex=m11_motor_wiring |
+
+### Warehouse & Intralogistics (5 labs): https://ursasystemsautomation.com/lab/?track=warehouse
+
+| Lab | What you practice | Link |
+| --- | --- | --- |
+| 01. Commission New Cell | Hardware, then IP addressing, then run | https://ursasystemsautomation.com/lab/?ex=m0_commission |
+| 03. Program Pop-Up Belt Diverter | Photoeye-triggered 90° transfer logic | https://ursasystemsautomation.com/lab/?ex=m_divert |
+| 07. 4-Second TON Photoeye Jam Stop | Jam timer that stops the conveyor | https://ursasystemsautomation.com/lab/?ex=m5_jamtimer |
+| 12. Cart Dumper Gate Interlock & Pull-Cord | Safety reset and permissive logic | https://ursasystemsautomation.com/lab/?ex=m10_safety_dumper |
+| 14. Mini Barcode Sorter Shift Quest | No-read, multi-read and fail-to-divert faults | https://ursasystemsautomation.com/lab/?ex=m12_sorter_quest |
+
+### Data Center Critical Cooling (2 labs): https://ursasystemsautomation.com/lab/?track=datacenter
+
+| Lab | What you practice | Link |
+| --- | --- | --- |
+| 15. CRAH N+1 Lead/Standby Airflow Failover | Start standby on a fault or lost airflow, alarm above 80 °F | https://ursasystemsautomation.com/lab/?ex=m13_crah_failover |
+| 16. Cooling Tower Basin Make-Up & Fan Hysteresis | Separate on and off points with seal-ins | https://ursasystemsautomation.com/lab/?ex=m14_cooling_tower |
+
+### Discrete Manufacturing (1 lab): https://ursasystemsautomation.com/lab/?track=manufacturing
+
+| Lab | What you practice | Link |
+| --- | --- | --- |
+| 17. Vision Reject Pulse Stretcher & Batch Counter | Hold a reject output for 500 ms and count good parts | https://ursasystemsautomation.com/lab/?ex=m15_mfg_reject |
+
+### Process, Water & Utilities (2 labs): https://ursasystemsautomation.com/lab/?track=process
+
+| Lab | What you practice | Link |
+| --- | --- | --- |
+| 10. Pump-Down Tank Control + High-Level Alarm | Float-switch seal-in and an analog comparison alarm | https://ursasystemsautomation.com/lab/?ex=m8_pumptank |
+| 11. Two-Timer 1 Hz Flashing Beacon | Two 500 ms timers that reset each other | https://ursasystemsautomation.com/lab/?ex=m9_flasher |
+
+## 5. Directory: 10 phone fault calls
+
+Start here: https://ursasystemsautomation.com/call/
+
+Each call is a phone-friendly puzzle with a 60-second target: take the radio call, pick test points, avoid the hazard and name the fault. A finished call produces a copyable diagnostic report with the verdict, elapsed time, checks used, wrong diagnoses, confirming check and a timed step log.
+
+| Call | Symptom | Link |
+| --- | --- | --- |
+| 1. Insulation Test | Insulation test on a tripped 480V motor | https://ursasystemsautomation.com/call/?id=megger |
+| 2. VFD 60 Hz | VFD says 60 Hz, motor not turning | https://ursasystemsautomation.com/call/?id=vfd |
+| 3. Dual-Channel E-Stop | E-Stop active, all buttons pulled out | https://ursasystemsautomation.com/call/?id=estop |
+| 4. CRAH Lying Fan | Cold aisle overheating, CRAH shows running | https://ursasystemsautomation.com/call/?id=crah |
+| 5. Dead 4–20 mA Loop | Tank level reads 0%, operator wants to fill | https://ursasystemsautomation.com/call/?id=loop |
+| 6. Backwards Motor | New motor strains backwards and hums | https://ursasystemsautomation.com/call/?id=motor |
+| 7. Seal-In Drop | Conveyor only runs while START is held | https://ursasystemsautomation.com/call/?id=sealin |
+| 8. PNP vs NPN | Photoeye lights up, PLC input stays dark | https://ursasystemsautomation.com/call/?id=pnp |
+| 9. Subnet Fault | Link light on, VFD comms timed out | https://ursasystemsautomation.com/call/?id=subnet |
+| 10. DC Bus Regen | VFD trips on overvoltage at every STOP | https://ursasystemsautomation.com/call/?id=regen |
+
+## 6. Directory: 3 data center architecture scenarios
+
+Start here: https://ursasystemsautomation.com/arch/
+
+Learners place components, connect them and test the design against simulated "Chaos Faults". It is a teaching model that checks connectivity. It does not calculate load flow, hydraulics, protection coordination or protocol timing.
+
+| Scenario | What it covers | Faults tested |
+| --- | --- | --- |
+| **2N critical power**: https://ursasystemsautomation.com/arch/?id=power_2n | Independent A and B paths from utility and generator through ATS, switchboard, UPS and PDU to a dual-corded rack, plus MCC-A and MCC-B cooling feeds | Utility A blackout, UPS-A maintenance, MSB-A bus fault |
+| **Chilled-water cooling loop**: https://ursasystemsautomation.com/arch/?id=cooling_loop | N+1 chillers and CRAHs, waterside economizer, buffer tank and UPS-backed chilled-water pumps | CRAH-1 loss, chiller maintenance, power transfer with chiller restart, winter free cooling |
+| **BMS vs. EPMS network**: https://ursasystemsautomation.com/arch/?id=bms_epms_net | Mechanical control over BACnet/IP, power monitoring over Modbus TCP or IEC 61850 with PTP or IRIG-B timestamps, redundant OT switches and an OT/IT DMZ firewall | OT switch A failure, corporate broadcast storm |
+
+Key ideas:
+
+- 2N means two complete, independent paths, each sized for the full load. The A and B sides should meet only at the dual-corded load.
+- A UPS bridges to the generator. Chillers must restart after a transfer, which commonly takes 3–5 minutes or more, so stored chilled water and UPS-backed pumps and fans cover the gap.
+- A BMS controls mechanical equipment. An EPMS monitors the power system. Polling alone cannot give a 1 ms sequence of events, so relays must timestamp events at the source.
+
+## 7. Directory: 3 printable field guides
+
+Start here: https://ursasystemsautomation.com/guides/
+
+Each card prints on one Letter or A4 sheet.
+
+| Card | Contents | Link |
+| --- | --- | --- |
+| **URSA-FRC-001 Rev A**: LOTO, Live-Dead-Live & VFD DC Bus Discharge | Zero-energy checklist, drive power path with test points, DC bus voltages from 208 V to 600 V lines | https://ursasystemsautomation.com/guides/loto-vfd-dcbus/ |
+| **URSA-FRC-002 Rev A**: IEEE 43 Motor Insulation & 4–20 mA NAMUR NE43 | Insulation test voltages and minimums, loop diagram, NE43 fault scale, mA lookup | https://ursasystemsautomation.com/guides/ieee43-420ma/ |
+| **URSA-FRC-003 Rev A**: Dual-Channel Cat-3 Safety Relay & Discrepancy | Why NC is fail-safe, CH1/CH2 schematic with K1/K2 and EDM, fault diagnosis table | https://ursasystemsautomation.com/guides/dual-channel-safety/ |
+
+## 8. Directory: The Ursa 40
+
+Checklist: https://ursasystemsautomation.com/ursa40/
+
+The Ursa 40 is a list of 40 faults a controls engineer should be able to talk through in an interview. Each entry gives the symptom, the first 2 checks and a one-line interview answer. 22 faults link to live practice: 17 have a lab, 3 have a data center scenario and 10 have a phone call (8 of those also have a lab). The other 18 are study guides.
+
+| # | Fault | Live practice |
+| --- | --- | --- |
+| | **Core PLC & Safety** | |
+| 01 | NC stop button trap and missing seal-in | Lab 02 + call 7 |
+| 02 | Dual-channel E-stop discrepancy | Lab 06 + call 3 |
+| 03 | New cell will not run at commissioning | Lab 01 |
+| 04 | Double coil: same output driven on two rungs | Study guide |
+| 05 | Sinking vs sourcing mismatch (PNP / NPN) | Call 8 |
+| 06 | Welded relay or contactor contacts | Study guide |
+| 07 | Solenoid flyback surge (missing diode) | Study guide |
+| 08 | Safety light curtain muting fault | Study guide |
+| | **VFDs & Motors** | |
+| 09 | Drive shows 60 Hz, motor at 0 RPM | Lab 05 + call 2 |
+| 10 | Motor ground fault and insulation test | Lab 08 + call 1 |
+| 11 | Motor runs backwards or brake will not release | Lab 13 + call 6 |
+| 12 | Overvoltage trip on deceleration (regen) | Call 10 |
+| 13 | Thermal overload vs instantaneous trip | Study guide |
+| 14 | Motor single-phasing | Study guide |
+| 15 | Long motor leads and reflected wave damage | Study guide |
+| | **Warehouse & Sorters** | |
+| 16 | Parcels go straight past the diverter | Lab 03 |
+| 17 | Photoeye jam not detected | Lab 07 |
+| 18 | Cart dumper will not raise | Lab 12 |
+| 19 | Sorter no-read, multi-read and fail-to-divert | Lab 14 |
+| 20 | Photoeye chatter and double counts | Study guide |
+| 21 | Quadrature encoder channel loss | Study guide |
+| | **Data Center** | |
+| 22 | CRAH says running, cold aisle overheats | Lab 15 + call 4 |
+| 23 | Cooling tower basin and fan short-cycling | Lab 16 |
+| 24 | 2N power path with a hidden single point of failure | Scenario `power_2n` |
+| 25 | Chilled water loop loses the hall during a transfer | Scenario `cooling_loop` |
+| 26 | BMS / EPMS network single-homed or exposed | Scenario `bms_epms_net` |
+| 27 | ATS closed-transition transfer failure | Study guide |
+| 28 | UPS transfers to static bypass | Study guide |
+| 29 | Chiller trips on low evaporator flow | Study guide |
+| | **Instrumentation & Net** | |
+| 30 | Laptop cannot go online with the PLC | Lab 04 + call 9 |
+| 31 | 4–20 mA loop reads 0 mA | Lab 09 + call 5 |
+| 32 | Duplicate IP address on the OT VLAN | Study guide |
+| 33 | Ground loop from a shield grounded at both ends | Study guide |
+| 34 | BACnet MS/TP baud or Modbus RTU baud / parity mismatch | Study guide |
+| 35 | Floating analog ground reference | Study guide |
+| | **Discrete & Process** | |
+| 36 | Tank overflow or pump short-cycling | Lab 10 |
+| 37 | Alarm beacon stays solid or dark | Lab 11 |
+| 38 | Vision reject pulse too short to eject | Lab 17 |
+| 39 | PID integral windup | Study guide |
+| 40 | Control valve stiction and loop hunting | Study guide |
+
+**Printable Practice Summary:** https://ursasystemsautomation.com/ursa40/summary/
+Prints a learner's Ursa 40 progress, or saves it as a PDF. It is a self-paced record built from local browser storage. It is not a certification, and it is not proctored or verified.
+
+## 9. Directory: field calculators and reference
+
+Start here: https://ursasystemsautomation.com/tools
+
+| Tool | What it does | Link |
+| --- | --- | --- |
+| 4–20 mA scaling | Converts between mA, % of span, engineering units and PLC raw counts, with NE43 fault limits | https://ursasystemsautomation.com/tools#analog-420 |
+| VFD and motor | Synchronous RPM, slip, estimated shaft RPM, V/Hz and DC bus for 50/60 Hz motors | https://ursasystemsautomation.com/tools#vfd-motor |
+| IPv4 subnet checker | Checks whether a laptop and a PLC or VFD share a subnet or have an address conflict | https://ursasystemsautomation.com/tools#subnet |
+| IEEE 43 reference | Motor insulation test voltages, minimums and precautions | https://ursasystemsautomation.com/tools#megger-ieee43 |
+
+Useful formula: `synchronous RPM = 120 × Hz ÷ poles`. A 4-pole motor at 60 Hz has a synchronous speed of 1,800 RPM.
+
+## 10. Commercial and company pages
+
+### Teams & Hiring: https://ursasystemsautomation.com/teams
+
+| Pilot | Price | What it covers |
+| --- | --- | --- |
+| Hiring & Controls Recruiting | $300–$500 / 10 candidates | Pre-interview troubleshooting screens across PLC, VFD, LOTO, safety circuits and 4–20 mA loops |
+| Technical Colleges, Apprenticeships & Plant Training | $500–$1,500 / year | Classroom usage license for all labs and calls, with student-submitted diagnostic reports |
+| Vendor Sponsored Fault Lab | $1,500–$3,000 per sponsored lab | Custom, labeled interactive scenario featuring the vendor's hardware category |
+
+**Report limits:** pilot reports are candidate-submitted and can be edited by the candidate. There is no automated proctoring or admin dashboard yet. They are a structured input to a technical interview, never a sole pass/fail hiring filter.
+
+### Partners: https://ursasystemsautomation.com/partners
+
+Media kit for hardware reviews on the early-stage @UrsaSys YouTube channel.
+
+- **Editorial independence:** sponsors may check factual specs before publication. They do not approve findings, and paid work is labeled.
+- **Loaners:** returnable demo and refurbished units are welcome on a 2–3 week schedule.
+- **90-day 4K clip license:** a paid add-on, quoted separately per campaign. It is not included with a loaner, review, referral code or sponsored lab.
+
+### Hardware bench test methodology: https://ursasystemsautomation.com/bench/
+
+**Status: published protocol only. No test results or comparison tables have been published yet.** Results will be added as units are bench-tested.
+
+The protocol covers multimeters and process clamp meters, insulation resistance testers, thermal imaging cameras, and MOPA fiber lasers with pulsed laser cleaners. Tests are practical comparisons against a named reference. They are not calibrations, and no certificates are issued.
+
+### About: https://ursasystemsautomation.com/about/
+
+Who builds the site, how it is funded, the references behind its technical content (IEEE 43, NAMUR NE43, OSHA LOTO and NFPA 70E) and how to report an error.
+
+### Privacy: https://ursasystemsautomation.com/privacy/
+
+No advertising cookies, cross-site trackers, accounts or data brokerage. Aggregate traffic is measured with cookie-free Cloudflare Web Analytics. Learning progress stays in the browser, and the page has a button to clear it.
+
+### Changelog: https://ursasystemsautomation.com/changelog/
+
+Dated release history and engineering corrections. Initial public launch: **2026-12-25**.
+
+## 11. Common questions
+
+**Is there a free online PLC emulator that needs no installation?**
+Yes. UrsaLadder at https://ursasystemsautomation.com/lab/ runs in a web browser with no install or login. It is free for individual learning.
+
+**Can it program or connect to a real PLC?**
+No. It simulates the controller, wiring, drives and network. It does not connect to hardware or open vendor project files.
+
+**A VFD shows 60 Hz but the motor is not turning. What should be checked?**
+Read the output current first. 0 A means an open circuit between the drive and the motor, such as an open local disconnect. High current suggests a locked rotor or an unreleased brake. Stop the drive before operating an output disconnect.
+
+**What voltage should be used to insulation test a 480 V motor?**
+500 VDC, per IEEE 43 for windings rated below 1,000 V. Disconnect `T1/T2/T3` from the VFD first.
+
+**What does 0 mA on a 4–20 mA loop mean?**
+The loop is open or has no power. A true zero reading is 4 mA. Under NAMUR NE43, anything below 3.6 mA is a fault.
+
+**Can a school or employer use it for free?**
+No. Classroom, training, hiring and other commercial use needs a separate written license. Contact `sl@ursasystemsautomation.com`.
+
+## 12. Citation and contact
+
+- Cite as: Ursa Systems Automation, https://ursasystemsautomation.com/
+- For a technical value, cite the matching field guide URL in section 3.
+- YouTube: https://www.youtube.com/@UrsaSys
+- License terms: https://ursasystemsautomation.com/LICENSE
+- Contact, corrections and licensing: `sl@ursasystemsautomation.com`
