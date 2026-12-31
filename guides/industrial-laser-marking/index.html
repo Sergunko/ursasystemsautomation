@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Industrial Laser Marking &amp; Panel Tagging Spec Guide | Ursa Systems</title>
+  <meta name="description" content="Vendor-neutral spec guide for panel legend plates, stainless LOTO tags, wavelength selection, Class 4 safety, and in-house laser ROI calculation." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/guides/industrial-laser-marking/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1018">
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="Industrial Laser Marking &amp; Panel Tagging Spec Guide | Ursa Systems" />
+  <meta property="og:description" content="Vendor-neutral spec guide for panel legend plates, stainless LOTO tags, wavelength selection, Class 4 safety, and in-house laser ROI calculation." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/guides/industrial-laser-marking/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Industrial Laser Marking &amp; Panel Tagging Spec Guide | Ursa Systems" />
+  <meta name="twitter:description" content="Vendor-neutral spec guide for panel legend plates, stainless LOTO tags, wavelength selection, Class 4 safety, and in-house laser ROI calculation." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://ursasystemsautomation.com/guides/industrial-laser-marking/#article",
+        "headline": "Industrial Laser Marking & Panel Tagging Spec Guide",
+        "alternativeHeadline": "URSA-FRC-004 Rev A",
+        "description": "Vendor-neutral spec guide for panel legend plates, stainless LOTO tags, wavelength selection, Class 4 safety, and in-house laser ROI calculation.",
+        "url": "https://ursasystemsautomation.com/guides/industrial-laser-marking/",
+        "mainEntityOfPage": "https://ursasystemsautomation.com/guides/industrial-laser-marking/",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "datePublished": "2026-12-31",
+        "dateModified": "2026-12-31",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "isPartOf": { "@id": "https://ursasystemsautomation.com/guides/#page" },
+        "author": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" },
+        "publisher": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://ursasystemsautomation.com/guides/industrial-laser-marking/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is the difference between a MOPA and a Q-switched fiber laser?",
+            "acceptedAnswer": { "@type": "Answer", "text": "A MOPA source lets you adjust pulse width, typically about 2 to 500 ns, as well as frequency. A Q-switched source has an essentially fixed pulse width. The extra control makes it easier to get a dark, even annealed mark on stainless steel." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can a fiber laser cut acrylic legend plates?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Not cleanly. Clear and many colored acrylics transmit most of a 1064 nm fiber beam. Use a 10.6 µm CO2 laser, which acrylic and phenolic absorb strongly." }
+          },
+          {
+            "@type": "Question",
+            "name": "Why can’t you laser PVC or vinyl?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Heating PVC or vinyl releases hydrogen chloride (HCl) gas, which forms hydrochloric acid with moisture. It harms lungs and corrodes optics, machine parts and nearby panel hardware. This applies at any laser wavelength." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can one pair of OD6+ glasses cover both fiber and CO2 lasers?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Do not assume so. An OD rating only applies at the wavelengths printed on the eyewear. Glasses rated for 10.6 µm may give no protection at 1064 nm. Check the printed wavelength and OD against the laser before every use." }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/guides/industrial-laser-marking/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Field Guides", "item": "https://ursasystemsautomation.com/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "Industrial Laser Marking", "item": "https://ursasystemsautomation.com/guides/industrial-laser-marking/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 99px; background: var(--amber); color: #0b1018; font-size: .9rem; font-weight: 700; text-decoration: none; }
+    .skip-link:focus { top: 8px; outline: 2px solid var(--text); }
+    .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    .site { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .84rem; }
+    .site nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
+    .site nav a:hover, .site nav a[aria-current] { color: var(--amber); }
+    main { padding: 24px 0 36px; }
+    .crumb { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
+    .num { color: var(--amber); font-size: .8rem; font-weight: 700; }
+    h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.15; margin: 4px 0 10px; }
+    .sub { color: var(--muted); max-width: 720px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: .88rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { border-color: var(--amber); }
+    .primary, .btn[aria-selected="true"] { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-top: 16px; }
+    h2 { font-size: 1.12rem; line-height: 1.3; margin-bottom: 8px; }
+    h3 { font-size: 1rem; line-height: 1.3; }
+    .panel p { font-size: .9rem; }
+    .panel p + p { margin-top: 8px; }
+    .panel ul, .panel ol { margin-left: 20px; font-size: .9rem; }
+    .panel li { padding: 4px 0; }
+    .muted { color: var(--muted); }
+    .warn { border: 2px solid var(--red); }
+    .warn h2, .no { color: var(--red); }
+
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .fit { border-left: 3px solid var(--amber); padding: 4px 0 4px 14px; }
+    .fit .job { color: var(--muted); font-size: .84rem; }
+    .fit h3 { color: var(--amber); font-size: 1.12rem; margin: 2px 0 8px; }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+    .fields, .results { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .fields > div { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+    .fields label { font-size: .84rem; color: var(--muted); }
+    .fields input { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #5b6b84; border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+    .fields input[aria-invalid="true"] { border-color: var(--red); }
+    .results { margin-top: 14px; }
+    .results > div { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+    .results dt { color: var(--muted); font-size: .8rem; }
+    .results dd { font-size: 1.2rem; font-weight: 700; overflow-wrap: anywhere; }
+    .err { color: var(--red); min-height: 1.5em; margin-top: 8px; }
+
+    .scroll { overflow-x: auto; }
+    .scroll svg { display: block; width: 100%; min-width: 900px; height: auto; }
+    svg text { fill: var(--text); font: 600 14px "Segoe UI", Roboto, Arial, sans-serif; text-anchor: middle; }
+    svg .dim { fill: var(--muted); font-weight: 400; }
+    svg .hot { fill: var(--red); font-size: 20px; }
+    svg .step { fill: var(--amber); font-size: 18px; }
+    .wire, .box, .src-box, .hazard { fill: none; stroke: var(--text); stroke-width: 2; }
+    .box { stroke: var(--muted); }
+    .src-box { stroke: var(--amber); }
+    .hazard { stroke: var(--red); stroke-width: 3; }
+    .tip { fill: var(--text); }
+
+    table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .88rem; }
+    caption { text-align: left; color: var(--muted); font-size: .82rem; padding-bottom: 6px; }
+    th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
+    tbody th span { display: block; color: var(--muted); font-weight: 400; font-size: .8rem; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .faq dt { font-weight: 700; font-size: .92rem; margin-top: 12px; }
+    .faq dd { font-size: .9rem; color: var(--muted); }
+    .src { display: none; }
+    .foot { background: var(--panel); border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .84rem; }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
+    .cols a:hover { color: var(--amber); }
+    .legal { font-size: .78rem; }
+    @media screen and (max-width: 760px) {
+      .two { grid-template-columns: 1fr; }
+      .fields, .results { grid-template-columns: repeat(2, 1fr); }
+    }
+    /* After the svg text rule: its font shorthand resets font-variant-numeric */
+    body, table, input, .num, .mono, .results, svg text { font-variant-numeric: tabular-nums; }
+    @media screen and (max-width: 640px) {
+      .cols { grid-template-columns: repeat(2, 1fr); }
+      .tabs { grid-template-columns: 1fr; }
+      /* One swipeable row that runs to the screen edges; the breadcrumb nav is outside the header */
+      header.site nav { flex: 0 0 calc(100% + 36px); min-width: 0; margin: 0 -18px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+      header.site nav::-webkit-scrollbar { display: none; }
+      header.site nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+      header.site nav a:focus-visible { outline-offset: -2px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+
+    /* Compact portrait layout, Letter or A4. All three laser recommendations print, side by side */
+    @page { size: portrait; margin: 8mm; }
+    @media print {
+      :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #999; --text: #000; --muted: #222; --amber: #92400e; --green: #166534; --red: #b91c1c; --blue: #075985; }
+      .skip-link, .site, .foot, .actions, .crumb, .preset-row { display: none; }
+      .sub, .tabs, .hint, .err, .faq-panel { display: none; }
+      html, body { background: #fff; }
+      body { font-size: 7.5pt; line-height: 1.2; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .container { max-width: none; padding: 0; }
+      main { padding: 0; }
+      .num { float: right; font-size: 9pt; line-height: 20px; }
+      h1 { font-size: 14pt; margin: 0; }
+      h2 { font-size: 9.5pt; line-height: 1.2; margin-bottom: 2px; }
+      .panel { padding: 4px 8px; margin-top: 4px; border-radius: 4px; }
+      .panel, tr, svg { break-inside: avoid; }
+      .panel p, .panel ul, .panel ol, table, caption { font-size: 7.5pt; }
+      .panel p + p { margin-top: 2px; }
+      .panel li { padding: 1px 0; }
+      .fits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .fits .fit[hidden] { display: block; }
+      .fit { padding: 0 0 0 6px; border-left-width: 2px; }
+      .fit .job { font-size: 7.5pt; }
+      .fit h3 { font-size: 8.5pt; margin: 1px 0 2px; }
+      .fields, .results { gap: 6px; }
+      .fields label, .results dt { font-size: 7.5pt; }
+      .fields input { min-height: 0; padding: 1px 4px; border-color: #999; }
+      .results { margin: 4px 0; }
+      .results > div { padding: 2px 5px; }
+      .results dd { font-size: 9pt; }
+      .scroll { overflow: visible; }
+      .scroll svg, table { min-width: 0; }
+      caption { padding-bottom: 1px; }
+      th, td { padding: 2px 4px; }
+      tbody th span { font-size: 7.5pt; }
+      .two { gap: 6px; }
+      .src { display: block; margin-top: 3px; font-size: 7.5pt; color: #222; }
+    }
+  </style>
+  <noscript><style>.fits .fit[hidden] { display: block; margin-top: 16px; } .tabs, .preset-row { display: none; }</style></noscript>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="container bar">
+      <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
+      <nav aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/lab/">Labs</a>
+        <a href="/call/">Phone Calls</a>
+        <a href="/ursa40/">Ursa 40</a>
+        <a href="/arch/">Data Center</a>
+        <a href="/guides/" aria-current="page">Guides</a>
+        <a href="/tools">Tools</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+        <a href="/partners">Partners</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Field Guides</a> / Industrial Laser Marking</nav>
+      <div class="num mono">URSA-FRC-004 Rev A</div>
+      <h1>Industrial Laser Marking &amp; Panel Tagging Spec Guide</h1>
+      <p class="sub">Match the laser to the material, check the payback, and know the safety requirements before you buy a machine for panel plates and LOTO tags.</p>
+      <div class="actions">
+        <button class="btn primary" type="button" id="printBtn">Print Guide</button>
+        <a class="btn" href="/guides/">Back to Field Guides</a>
+        <a class="btn" href="/bench/">Bench Test Protocol</a>
+      </div>
+
+      <section class="panel" aria-labelledby="fit">
+        <h2 id="fit">Which Laser Type Fits Your Job?</h2>
+        <p class="muted hint">Pick the work you do most.</p>
+        <div class="tabs" role="tablist" aria-labelledby="fit">
+          <button class="btn" type="button" role="tab" id="tab-metal" aria-controls="fit-metal" aria-selected="true">Metal Tags &amp; Panels</button>
+          <button class="btn" type="button" role="tab" id="tab-plates" aria-controls="fit-plates" aria-selected="false" tabindex="-1">Legend Plates &amp; Labels</button>
+          <button class="btn" type="button" role="tab" id="tab-prep" aria-controls="fit-prep" aria-selected="false" tabindex="-1">Oxide &amp; Coating Prep</button>
+        </div>
+        <div class="fits">
+          <div class="fit" role="tabpanel" id="fit-metal" aria-labelledby="tab-metal" tabindex="0">
+            <p class="job">Anodized aluminum panels, 304/316 stainless LOTO and asset tags</p>
+            <h3>60W–100W MOPA Fiber Laser (1064 nm)</h3>
+            <p>Adjustable pulse width (<b>2–500 ns</b>) lets you control the heat in each pulse. On stainless, that produces a crisp dark annealed mark by growing the surface oxide instead of engraving through it, which helps preserve corrosion resistance.</p>
+            <p>A fixed Q-switched source gives you far less control over heat, so dark marks are harder to repeat. Overheating can still harm corrosion resistance on any source: test your settings on scrap before marking washdown or outdoor tags.</p>
+          </div>
+          <div class="fit" role="tabpanel" id="fit-plates" aria-labelledby="tab-plates" tabindex="0" hidden>
+            <p class="job">Phenolic and acrylic lamacoid legend plates, control labels, gaskets</p>
+            <h3>40W–80W CO2 Laser (10.6 µm)</h3>
+            <p>Plastics and other non-metals absorb <b>10.6 µm</b> strongly, so one machine can engrave the text and cut the plate outline.</p>
+            <p>A <b>1064 nm</b> fiber beam passes straight through clear and many colored acrylics, and it cannot cleanly cut non-metallic legend plates. Confirm that label and gasket stock is PVC-free before it goes in the machine.</p>
+          </div>
+          <div class="fit" role="tabpanel" id="fit-prep" aria-labelledby="tab-prep" tabindex="0" hidden>
+            <p class="job">Motor housings, copper busbars, switchgear enclosures</p>
+            <h3>100W–300W Pulsed Laser Cleaner</h3>
+            <p>Short, high-peak pulses lift oxide and coating, and the metal cools between them. That limits heat warping and base-metal damage. A continuous-wave (CW) cleaner heats the part steadily, so it can warp thin steel or mark the surface.</p>
+            <p>De-energize and lock out electrical equipment first. Bare copper is highly reflective, so control stray reflections. Test old paint for lead and chromates, and keep conductive dust out of the gear.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="roi">
+        <h2 id="roi">Outsourced Tags vs. In-House Laser ROI Calculator</h2>
+        <p class="muted hint">Presets use example prices, not quotes. Replace them with your own numbers.</p>
+        <div class="preset-row" role="group" aria-label="Machine presets">
+          <button class="btn" type="button" data-tags="40" data-outsourced="8" data-blank="1.00" data-machine="650">Compact CO2 ($650)</button>
+          <button class="btn" type="button" data-tags="40" data-outsourced="12" data-blank="1.50" data-machine="3500">60W MOPA Fiber ($3,500)</button>
+          <button class="btn" type="button" data-tags="80" data-outsourced="12" data-blank="1.50" data-machine="4500">100W MOPA Fiber ($4,500)</button>
+        </div>
+        <div class="fields">
+          <div><label for="monthlyTags">Monthly tags</label><input id="monthlyTags" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="40" required aria-describedby="roiErr"></div>
+          <div><label for="outsourcedCost">Outsourced cost per tag ($)</label><input id="outsourcedCost" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="12" required aria-describedby="roiErr"></div>
+          <div><label for="blankCost">Blank tag cost ($)</label><input id="blankCost" type="number" inputmode="decimal" min="0" max="1000000" step="any" value="1.50" required aria-describedby="roiErr"></div>
+          <div><label for="machineCost">Installed machine cost ($)</label><input id="machineCost" type="number" inputmode="decimal" min="0.01" max="10000000" step="any" value="3500" required aria-describedby="roiErr"></div>
+        </div>
+        <div role="status">
+          <dl class="results">
+            <div><dt>Monthly Outsourced Spend</dt><dd id="outSpend">$480.00</dd></div>
+            <div><dt>Monthly Savings</dt><dd id="outSavings">$420.00</dd></div>
+            <div><dt>Payback</dt><dd id="outPayback">8.3 months</dd></div>
+            <div><dt>Year-1 Net Savings</dt><dd id="outYear">$1,540.00</dd></div>
+          </dl>
+          <p class="err" id="roiErr"></p>
+        </div>
+        <p class="muted"><b>Not included:</b> fume extraction, Class 4 eyewear, electricity, setup labor, and scrap or test blanks. Real payback will be longer, so add extraction and eyewear to the machine cost.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="path">
+        <h2 id="path">Wavelength Absorption &amp; Class 4 Workstation Safety Path</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="path">
+          <svg viewBox="0 0 1000 310" role="img" aria-labelledby="svgT svgD">
+            <title id="svgT">Laser wavelengths and the four safeguards a Class 4 workstation needs</title>
+            <desc id="svgD">Three laser sources, 1064 nm fiber for metals, 10.6 µm CO2 for non-metals and pulsed cleaning for oxide and paint, all need the same four safeguards in order: a dedicated grounded 120 volt, 15 to 20 amp circuit; an E-stop and key interlock; OD6+ or OD7+ eyewear matched to the wavelength; and a HEPA plus activated carbon fume extractor. Hazard: never laser PVC or vinyl, because it releases HCl gas.</desc>
+
+            <!-- Sources -->
+            <text class="dim" x="108" y="20">LASER SOURCE</text>
+            <rect class="src-box" x="10" y="32" width="196" height="52" rx="4" />
+            <text x="108" y="54">1064 nm FIBER</text><text class="dim" x="108" y="73">absorbed by metals</text>
+            <rect class="src-box" x="10" y="99" width="196" height="52" rx="4" />
+            <text x="108" y="121">10.6 µm CO2</text><text class="dim" x="108" y="140">absorbed by non-metals</text>
+            <rect class="src-box" x="10" y="166" width="196" height="52" rx="4" />
+            <text x="108" y="188">PULSED CLEANING</text><text class="dim" x="108" y="207">lifts oxide and paint</text>
+            <path class="wire" d="M206 58H226V192H206M206 125H242" />
+            <path class="tip" d="M252 125l-11-6v12z" />
+
+            <!-- Safeguards -->
+            <text class="dim" x="620" y="20">REQUIRED BEFORE THE BEAM IS ENABLED</text>
+            <rect class="box" x="252" y="62" width="165" height="126" rx="4" />
+            <text class="step" x="334" y="88">1</text>
+            <text x="334" y="114">GROUNDED 120 V</text><text class="dim" x="334" y="138">dedicated circuit</text><text class="dim" x="334" y="160">15–20 A</text>
+            <path class="wire" d="M417 125H432" /><path class="tip" d="M442 125l-11-6v12z" />
+
+            <rect class="box" x="442" y="62" width="165" height="126" rx="4" />
+            <text class="step" x="524" y="88">2</text>
+            <text x="524" y="114">E-STOP / KEY</text><text class="dim" x="524" y="138">interlock proven</text><text class="dim" x="524" y="160">open = beam off</text>
+            <path class="wire" d="M607 125H622" /><path class="tip" d="M632 125l-11-6v12z" />
+
+            <rect class="box" x="632" y="62" width="165" height="126" rx="4" />
+            <text class="step" x="714" y="88">3</text>
+            <text x="714" y="114">OD6+ / OD7+</text><text class="dim" x="714" y="138">eyewear matched</text><text class="dim" x="714" y="160">to the wavelength</text>
+            <path class="wire" d="M797 125H812" /><path class="tip" d="M822 125l-11-6v12z" />
+
+            <rect class="box" x="822" y="62" width="165" height="126" rx="4" />
+            <text class="step" x="904" y="88">4</text>
+            <text x="904" y="114">FUME EXTRACTOR</text><text class="dim" x="904" y="138">HEPA + activated</text><text class="dim" x="904" y="160">carbon, running</text>
+
+            <!-- Hazard -->
+            <rect class="hazard" x="10" y="236" width="977" height="64" rx="4" />
+            <text class="hot" x="498" y="263">NEVER LASER PVC / VINYL — releases HCl gas</text>
+            <text x="498" y="287">Applies to every wavelength. A fume extractor does not make it safe.</text>
+          </svg>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="buy">
+        <h2 id="buy">6 Technical Questions to Ask Before Buying Any Industrial Marking Laser</h2>
+        <ol>
+          <li><b>Which exact laser source is inside?</b> Get its datasheet. Look for a true MOPA with an adjustable pulse width range in ns, not a fixed Q-switched source.</li>
+          <li><b>Which galvo controller board does it use?</b> Confirm it works with open galvo control software and gives you full pulse-width and frequency control. Avoid locked legacy clone cards.</li>
+          <li><b>Which F-Theta lens and column height are included?</b> <span class="mono">110×110 mm</span> for deep marks, <span class="mono">175×175 mm</span> for general use, <span class="mono">300×300 mm</span> for batches of legend plates. A larger field means a larger, less intense spot. Check that the motorized Z-axis clears your tallest part.</li>
+          <li><b>What electrical supply and interlocks does it need?</b> Plan for a dedicated 15 A–20 A circuit, verify chassis ground continuity, and require an E-stop and key switch. The nameplate decides the final circuit size.</li>
+          <li><b>What eyewear and filtration does it require?</b> Class 4 eyewear must be rated <b>OD6+ / OD7+</b> at your exact wavelength, 1064 nm or 10.6 µm. <b class="no">NEVER swap glasses across wavelengths.</b> Add HEPA plus activated-carbon fume filtration.</li>
+          <li><b>Is the price fully delivered?</b> Ask for DDP terms with shipping and import duties included, in writing, so you avoid a surprise brokerage or customs bill.</li>
+        </ol>
+      </section>
+
+      <section class="panel" aria-labelledby="mat">
+        <h2 id="mat">Material &amp; Wavelength Quick Reference</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="mat">
+          <table>
+            <caption>Starting points only. Confirm on scrap from the same batch.</caption>
+            <thead><tr><th scope="col">Material</th><th scope="col">Laser</th><th scope="col">Result</th><th scope="col">Notes</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Anodized Aluminum<span>Panel legend plates, nameplates</span></th><td>Fiber 1064 nm or CO2 10.6 µm (coating ablation)</td><td>Excellent, high contrast</td><td>Fiber also handles fine DataMatrix and QR codes. CO2 ablates the dye layer without cutting the metal.</td></tr>
+              <tr><th scope="row">304 / 316 Stainless Steel<span>LOTO and asset tags</span></th><td>MOPA Fiber 1064 nm</td><td>Excellent</td><td>Dark annealing with an adjustable ns pulse helps preserve corrosion resistance.</td></tr>
+              <tr><th scope="row">Painted / Powder-Coated Enclosures<span>Rust, oxide and coating prep</span></th><td>Pulsed Laser Cleaner (1064 nm)</td><td>Good</td><td>Low-heat stripping avoids warping thin enclosure steel. Use proper fume extraction.</td></tr>
+              <tr><th scope="row">Phenolic / Acrylic Lamacoid<span>Legend plates and gaskets</span></th><td>CO2 10.6 µm ONLY</td><td>Excellent</td><td>1064 nm fiber passes through clear and many colored acrylics and cannot cleanly cut non-metallics.</td></tr>
+              <tr><th scope="row">PVC / Vinyl Wire Markers</th><td class="no"><b>PROHIBITED</b> (any wavelength)</td><td class="no"><b>Do not laser</b></td><td>Releases corrosive hydrogen chloride (HCl) gas. Damages optics, lungs and panel hardware.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel faq-panel" aria-labelledby="faq">
+        <h2 id="faq">Common questions</h2>
+        <dl class="faq">
+          <dt>What is the difference between a MOPA and a Q-switched fiber laser?</dt>
+          <dd>A MOPA source lets you adjust pulse width, typically about 2 to 500 ns, as well as frequency. A Q-switched source has an essentially fixed pulse width. The extra control makes it easier to get a dark, even annealed mark on stainless steel.</dd>
+          <dt>Can a fiber laser cut acrylic legend plates?</dt>
+          <dd>Not cleanly. Clear and many colored acrylics transmit most of a 1064 nm fiber beam. Use a 10.6 µm CO2 laser, which acrylic and phenolic absorb strongly.</dd>
+          <dt>Why can’t you laser PVC or vinyl?</dt>
+          <dd>Heating PVC or vinyl releases hydrogen chloride (HCl) gas, which forms hydrochloric acid with moisture. It harms lungs and corrodes optics, machine parts and nearby panel hardware. This applies at any laser wavelength.</dd>
+          <dt>Can one pair of OD6+ glasses cover both fiber and CO2 lasers?</dt>
+          <dd>Do not assume so. An OD rating only applies at the wavelengths printed on the eyewear. Glasses rated for 10.6 µm may give no protection at 1064 nm. Check the printed wavelength and OD against the laser before every use.</dd>
+        </dl>
+      </section>
+
+      <div class="two">
+        <section class="panel" aria-labelledby="queue">
+          <h2 id="queue">Vendor-Neutral Bench Test Queue</h2>
+          <p>No manufacturer is endorsed or linked here. Any hardware tested in the future will follow the published <a href="/bench/">bench test protocol</a>, with factual disclosure of how it was supplied. Equipment makers can read the terms on the <a href="/partners">Partners page</a>.</p>
+        </section>
+        <section class="panel warn" aria-labelledby="safety">
+          <h2 id="safety">⚠ Safety notice</h2>
+          <p>Training and specification reference only, not a work procedure. Class 4 beams and their reflections can cause permanent eye injury, burns and fire. Follow ANSI Z136 and your site’s laser safety rules, LOTO program and equipment manuals. They always take priority.</p>
+        </section>
+      </div>
+      <p class="src">URSA-FRC-004 Rev A · Ursa Systems Automation · ursasystemsautomation.com/guides/industrial-laser-marking/ · Free for individual learning</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="container">
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+      </div>
+      <p class="legal">Free for individual learning. Commercial, classroom, training and hiring use is licensed separately: <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a>. Independent of, and not endorsed by, any manufacturer or standards body.</p>
+    </div>
+  </footer>
+
+  <script>
+    /* Pure logic: no DOM access, can be unit-tested standalone */
+    function calcTagRoi({ monthlyTags, outsourcedCost, blankCost, machineCost }) {
+      if (!Number.isFinite(monthlyTags) || monthlyTags < 0 ||
+          !Number.isFinite(outsourcedCost) || outsourcedCost < 0 ||
+          !Number.isFinite(blankCost) || blankCost < 0 ||
+          !Number.isFinite(machineCost) || machineCost <= 0) {
+        return { valid: false, monthlyOutsourced: null, monthlyInHouse: null, monthlySavings: null, paybackMonths: null, yearOneNet: null };
+      }
+      const monthlyOutsourced = monthlyTags * outsourcedCost;
+      const monthlyInHouse = monthlyTags * blankCost;
+      const monthlySavings = monthlyOutsourced - monthlyInHouse;
+      const paybackMonths = monthlySavings > 0 ? Number((machineCost / monthlySavings).toFixed(1)) : null;
+      const yearOneNet = Number(((monthlySavings * 12) - machineCost).toFixed(2));
+      return {
+        valid: true,
+        monthlyOutsourced: Number(monthlyOutsourced.toFixed(2)),
+        monthlyInHouse: Number(monthlyInHouse.toFixed(2)),
+        monthlySavings: Number(monthlySavings.toFixed(2)),
+        paybackMonths,
+        yearOneNet
+      };
+    }
+  </script>
+  <script>
+    /* DOM wiring */
+    (() => {
+      const $ = (id) => document.getElementById(id);
+
+      /* Laser selector: arrow keys, Home and End move between tabs */
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      const selectTab = (tab) => tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        $(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('click', () => selectTab(tab));
+        tab.addEventListener('keydown', (e) => {
+          const last = tabs.length - 1;
+          const next = {
+            ArrowRight: i === last ? 0 : i + 1,
+            ArrowDown: i === last ? 0 : i + 1,
+            ArrowLeft: i === 0 ? last : i - 1,
+            ArrowUp: i === 0 ? last : i - 1,
+            Home: 0,
+            End: last
+          }[e.key];
+          if (next === undefined) return;
+          e.preventDefault();
+          selectTab(tabs[next]);
+          tabs[next].focus();
+        });
+      });
+
+      /* ROI calculator */
+      const inputs = ['monthlyTags', 'outsourcedCost', 'blankCost', 'machineCost'].map($);
+      const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+      const money = (n) => n === null ? '—' : usd.format(n);
+      const payback = (r) => {
+        if (!r.valid) return '—';
+        if (r.paybackMonths === null) return 'No payback';
+        return r.paybackMonths === 0 ? 'Under 0.1 months' : r.paybackMonths.toFixed(1) + ' months';
+      };
+      const update = () => {
+        const values = {};
+        inputs.forEach((el) => {
+          const ok = el.validity.valid;
+          el.setAttribute('aria-invalid', String(!ok));
+          values[el.id] = ok ? el.valueAsNumber : NaN;
+        });
+        const r = calcTagRoi(values);
+        $('outSpend').textContent = money(r.monthlyOutsourced);
+        $('outSavings').textContent = money(r.monthlySavings);
+        $('outPayback').textContent = payback(r);
+        $('outYear').textContent = money(r.yearOneNet);
+        $('roiErr').textContent = r.valid ? '' : 'Check the outlined fields: whole tags, costs of 0 or more, and a machine cost above 0.';
+      };
+      inputs.forEach((el) => el.addEventListener('input', update));
+      document.querySelectorAll('.preset-row button').forEach((btn) => btn.addEventListener('click', () => {
+        const d = btn.dataset;
+        [d.tags, d.outsourced, d.blank, d.machine].forEach((v, i) => { inputs[i].value = v; });
+        update();
+      }));
+      update();
+
+      $('printBtn').addEventListener('click', () => window.print());
+      window.addEventListener('load', () => {
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+        /* The Print button on /guides/ links here with #print */
+        if (location.hash === '#print') setTimeout(() => window.print(), 300);
+      });
+    })();
+  </script>
+</body>
+</html>
