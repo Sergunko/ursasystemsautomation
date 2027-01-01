@@ -99,7 +99,7 @@
     .site-footer { max-width: 1180px; margin: 0 auto; padding: 18px 16px 32px; color: var(--muted); font-size: 0.75rem; line-height: 1.55; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
     .site-footer .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 16px; }
     .site-footer .cols b { display: block; color: var(--text); margin-bottom: 4px; }
-    .site-footer .cols a { display: block; color: var(--muted); padding: 4px 0; }
+    .site-footer .cols a { display: flex; align-items: center; min-height: 36px; color: var(--muted); padding: 4px 0; }
     .site-footer a { color: var(--accent); }
     .site-footer .cols a:hover { color: var(--accent); }
     @media (max-width: 640px) { .site-footer .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -147,6 +147,7 @@
       <a class="btn btn-quiet" href="/lab/">Labs</a>
       <a class="btn btn-quiet" href="/call/">Phone Calls</a>
       <a class="btn btn-quiet" href="/ursa40/">Ursa 40</a>
+      <a class="btn btn-quiet" href="/arch/" aria-current="page">Data Center</a>
       <a class="btn btn-quiet" href="/guides/">Guides</a>
       <a class="btn btn-quiet" href="/tools">Tools</a>
       <a class="btn btn-quiet" href="/teams">Teams &amp; Hiring</a>

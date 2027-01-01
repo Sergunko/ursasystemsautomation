@@ -139,7 +139,7 @@
     .lab-footer > div { max-width: 1384px; margin: 0 auto 6px; }
     .lab-footer .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-bottom: 16px; }
     .lab-footer .cols b { display: block; color: var(--text); margin-bottom: 4px; }
-    .lab-footer .cols a { display: block; color: var(--muted); padding: 4px 0; text-decoration: none; }
+    .lab-footer .cols a { display: flex; align-items: center; min-height: 36px; color: var(--muted); padding: 4px 0; text-decoration: none; }
     .lab-footer .cols a:hover { color: var(--accent); }
     @media (max-width: 640px) { .lab-footer .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   </style>
@@ -193,6 +193,7 @@
 
     <nav class="top-actions" aria-label="Site" style="flex-wrap:wrap; gap:6px;">
       <a class="btn btn-sm btn-quiet" href="/">Home</a>
+      <a class="btn btn-sm btn-quiet" href="/lab/" aria-current="page">Labs</a>
       <a class="btn btn-sm btn-quiet" href="/call/">Phone Calls</a>
       <a class="btn btn-sm btn-quiet" href="/ursa40/">Ursa 40</a>
       <a class="btn btn-sm btn-quiet" href="/arch/">Data Center</a>
@@ -208,6 +209,10 @@
     <noscript>
       <p class="ex-feedback fail">The UrsaLadder simulator needs JavaScript. Please enable it and reload, or browse the exercise list at the bottom of this page and the <a href="/tools" style="text-decoration:underline;">field tools</a>.</p>
     </noscript>
+    <div class="mobile-tip" role="note">
+      <span>Phone tip: rotate sideways for wider ladder rungs, or try 60-second drills.</span>
+      <a href="/call/">Phone Calls →</a>
+    </div>
     <!-- COMPACT EXERCISE BAR -->
     <section class="exercise-bar">
       <div class="ex-controls">

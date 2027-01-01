@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Printable Controls Field Reference Cards | Ursa Systems</title>
-  <meta name="description" content="Free printable field guides for controls techs: LOTO and VFD DC bus, IEEE 43 and 4–20 mA, dual-channel safety, laser marking, CRAH failover, and VFD motor reversal." />
+  <meta name="description" content="Free printable field guides for controls techs: LOTO &amp; VFD DC bus, IEEE 43 &amp; 4–20 mA, dual-channel safety, laser marking, CRAH failover &amp; VFD reversal." />
   <link rel="canonical" href="https://ursasystemsautomation.com/guides/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Ursa Systems Automation" />
   <meta property="og:title" content="Printable Controls Field Reference Cards | Ursa Systems" />
-  <meta property="og:description" content="Free printable field guides for controls techs: LOTO and VFD DC bus, IEEE 43 and 4–20 mA, dual-channel safety, laser marking, CRAH failover, and VFD motor reversal." />
+  <meta property="og:description" content="Free printable field guides for controls techs: LOTO &amp; VFD DC bus, IEEE 43 &amp; 4–20 mA, dual-channel safety, laser marking, CRAH failover &amp; VFD reversal." />
   <meta property="og:url" content="https://ursasystemsautomation.com/guides/" />
   <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
   <meta property="og:image:width" content="1200" />
@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Printable Controls Field Reference Cards | Ursa Systems" />
-  <meta name="twitter:description" content="Free printable field guides for controls techs: LOTO and VFD DC bus, IEEE 43 and 4–20 mA, dual-channel safety, laser marking, CRAH failover, and VFD motor reversal." />
+  <meta name="twitter:description" content="Free printable field guides for controls techs: LOTO &amp; VFD DC bus, IEEE 43 &amp; 4–20 mA, dual-channel safety, laser marking, CRAH failover &amp; VFD reversal." />
   <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
   <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
 
@@ -69,25 +69,9 @@
     ]
   }
   </script>
+  <link rel="stylesheet" href="/assets/site.css" />
   <style>
-    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-    a { color: var(--blue); }
-    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
-    .skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 99px; background: var(--amber); color: #0b1018; font-size: .9rem; font-weight: 700; text-decoration: none; }
-    .skip-link:focus { top: 8px; outline: 2px solid var(--text); }
-    .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
     body, .num, .mono { font-variant-numeric: tabular-nums; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
-    .site { background: var(--panel); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
-    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: .9rem; text-decoration: none; }
-    .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .84rem; }
-    .site nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
-    .site nav a:hover, .site nav a[aria-current] { color: var(--amber); }
-    main { padding: 24px 0 36px; }
-    .crumb { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
     h1 { font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.15; margin-bottom: 10px; }
     .sub { color: var(--muted); max-width: 680px; }
     .pill { display: inline-block; margin-top: 14px; padding: 3px 11px; border: 1px solid var(--green); border-radius: 99px; color: var(--green); font-size: .78rem; }
@@ -105,24 +89,8 @@
     .btn:hover { border-color: var(--amber); }
     .primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
     .note { border-left: 3px solid var(--red); padding: 4px 0 4px 14px; color: var(--muted); font-size: .88rem; }
-    .foot { background: var(--panel); border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .84rem; }
-    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
-    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
-    .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
-    .cols a:hover { color: var(--amber); }
-    .legal { font-size: .78rem; }
-    @media screen and (max-width: 640px) {
-      .cols { grid-template-columns: repeat(2, 1fr); }
-      /* One swipeable row that runs to the screen edges; the breadcrumb nav is outside the header */
-      header.site nav { flex: 0 0 calc(100% + 36px); min-width: 0; margin: 0 -18px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-      header.site nav::-webkit-scrollbar { display: none; }
-      header.site nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
-      header.site nav a:focus-visible { outline-offset: -2px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-    }
     @page { margin: 8mm; }
+    @media screen and (max-width: 640px) { .card li a { display: inline-flex; align-items: center; min-height: 36px; padding: 4px 0; } }
     @media print {
       :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #777; --text: #000; --muted: #222; --amber: #92400e; --green: #166534; --red: #b91c1c; --blue: #075985; }
       .skip-link, .site, .foot, .actions, .crumb, .pill { display: none; }

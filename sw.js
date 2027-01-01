@@ -3,11 +3,11 @@
    are never refreshed inside one CACHE version, so returning visitors keep the old code until it changes. */
 'use strict';
 
-const CACHE = 'ursa-field-v9';
+const CACHE = 'ursa-field-v10';
 
 /* All or nothing: if one of these fails, the install fails and the old worker keeps its old cache */
 const REQUIRED_SHELL = [
-  '/', '/tools.html', '/call/', '/ursa40/',
+  '/', '/tools.html', '/call/', '/ursa40/', '/assets/site.css',
 
   /* PLC workbench: page, styles and every module main.js pulls in */
   '/lab/', '/lab/css/lab.css',
@@ -56,7 +56,7 @@ const OFFLINE_REDIRECTS = {
   '/datacenter': '/arch/'
 };
 
-const LAB_CODE = /^\/(lab|arch)\/.+\.(js|css)$/;
+const LAB_CODE = /^\/(lab|arch|assets)\/.+\.(js|css)$/;
 
 /* On a weak signal, stop waiting and use the cached copy (if there is one) after this long */
 const SLOW_MS = 4000;

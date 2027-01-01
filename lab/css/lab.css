@@ -199,6 +199,8 @@ a { color: inherit; text-decoration: none; }
 .dot.r { background: var(--red); }
 
 .top-actions { display: flex; gap: 8px; }
+.top-actions .btn[aria-current="page"] { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }
+.mobile-tip { display: none; }
 
 /* Main Shell */
 .shell {
@@ -1323,15 +1325,54 @@ canvas#trendCanvas {
   font-weight: 700;
 }
 
-/* Phone polish: no horizontal page scroll at 375–430px */
+/* Phone polish: no horizontal page scroll at 375–430px & >=36px tap targets */
 @media (max-width: 720px) {
   .topbar,
   .shell { padding: 8px 10px; }
+  .mobile-tip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+    padding: 8px 12px;
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    border-radius: 8px;
+    background: var(--amber-bg);
+    font-size: 0.78rem;
+    color: #fde68a;
+  }
+  .mobile-tip a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--amber);
+    color: #0b1018;
+    font-weight: 700;
+  }
+  .btn, .btn-sm, .op-btn, .force-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+  .pal-btn {
+    min-height: 36px;
+    min-width: 40px;
+    padding: 6px 10px;
+  }
+  .lab-catalog a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 0;
+  }
   .ex-select {
     flex: 1 0 100%;
     min-width: 0;
     width: 100%;
     max-width: none;
+    min-height: 38px;
   }
   .cell-viewport { height: 205px; }
   .cell-title { min-width: 0; }

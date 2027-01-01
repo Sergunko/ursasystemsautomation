@@ -52,6 +52,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .brand-name { font-size: 1rem; }
 .brand-sub { display: block; font-size: 0.66rem; color: var(--muted); }
 .top-actions, .actions, .scenarios, .modes, .chips, .faults { display: flex; flex-wrap: wrap; gap: 6px; }
+.top-actions .btn[aria-current="page"] { border-color: var(--amber); color: var(--amber); background: var(--amber-bg); }
 
 main { max-width: 1180px; margin: 0 auto; padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 
@@ -184,6 +185,8 @@ dialog .subtitle { color: var(--muted); font-size: 0.82rem; }
   .tier.sided { gap: 16px; }
   .side { grid-auto-flow: row; gap: 30px; align-content: start; }
   .actions .btn { flex: 1 1 auto; }
+  .btn, .pill, .chip { min-height: 36px; padding: 8px 12px; }
+  .why { min-height: 36px; padding: 8px 6px; }
 }
 
 /* One swipeable row of 44px nav links */

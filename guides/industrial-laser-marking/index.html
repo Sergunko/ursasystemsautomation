@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Industrial Laser Marking &amp; Panel Tagging Spec Guide | Ursa Systems</title>
+  <title>Industrial Laser Marking &amp; Panel Tagging | Ursa Systems</title>
   <meta name="description" content="Vendor-neutral spec guide for panel legend plates, stainless LOTO tags, wavelength selection, Class 4 safety, and in-house laser ROI calculation." />
   <link rel="canonical" href="https://ursasystemsautomation.com/guides/industrial-laser-marking/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -13,7 +13,7 @@
 
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Ursa Systems Automation" />
-  <meta property="og:title" content="Industrial Laser Marking &amp; Panel Tagging Spec Guide | Ursa Systems" />
+  <meta property="og:title" content="Industrial Laser Marking &amp; Panel Tagging | Ursa Systems" />
   <meta property="og:description" content="Vendor-neutral spec guide for panel legend plates, stainless LOTO tags, wavelength selection, Class 4 safety, and in-house laser ROI calculation." />
   <meta property="og:url" content="https://ursasystemsautomation.com/guides/industrial-laser-marking/" />
   <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
@@ -21,7 +21,7 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Industrial Laser Marking &amp; Panel Tagging Spec Guide | Ursa Systems" />
+  <meta name="twitter:title" content="Industrial Laser Marking &amp; Panel Tagging | Ursa Systems" />
   <meta name="twitter:description" content="Vendor-neutral spec guide for panel legend plates, stainless LOTO tags, wavelength selection, Class 4 safety, and in-house laser ROI calculation." />
   <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
   <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
@@ -85,40 +85,11 @@
     ]
   }
   </script>
+  <link rel="stylesheet" href="/assets/site.css" />
   <style>
-    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-    a { color: var(--blue); }
-    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
-    .skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 99px; background: var(--amber); color: #0b1018; font-size: .9rem; font-weight: 700; text-decoration: none; }
-    .skip-link:focus { top: 8px; outline: 2px solid var(--text); }
-    .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
-    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
-    .site { background: var(--panel); border-bottom: 1px solid var(--line); }
-    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
-    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: .9rem; text-decoration: none; }
-    .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .84rem; }
-    .site nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
-    .site nav a:hover, .site nav a[aria-current] { color: var(--amber); }
-    main { padding: 24px 0 36px; }
-    .crumb { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
-    .num { color: var(--amber); font-size: .8rem; font-weight: 700; }
-    h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.15; margin: 4px 0 10px; }
-    .sub { color: var(--muted); max-width: 720px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
-    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: .88rem; font-weight: 600; text-decoration: none; cursor: pointer; }
-    .btn:hover { border-color: var(--amber); }
     .primary, .btn[aria-selected="true"] { background: var(--amber); border-color: var(--amber); color: #0b1018; }
-    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-top: 16px; }
-    h2 { font-size: 1.12rem; line-height: 1.3; margin-bottom: 8px; }
     h3 { font-size: 1rem; line-height: 1.3; }
-    .panel p { font-size: .9rem; }
     .panel p + p { margin-top: 8px; }
-    .panel ul, .panel ol { margin-left: 20px; font-size: .9rem; }
-    .panel li { padding: 4px 0; }
-    .muted { color: var(--muted); }
-    .warn { border: 2px solid var(--red); }
     .warn h2, .no { color: var(--red); }
 
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
@@ -138,7 +109,6 @@
     .results dd { font-size: 1.2rem; font-weight: 700; overflow-wrap: anywhere; }
     .err { color: var(--red); min-height: 1.5em; margin-top: 8px; }
 
-    .scroll { overflow-x: auto; }
     .scroll svg { display: block; width: 100%; min-width: 900px; height: auto; }
     svg text { fill: var(--text); font: 600 14px "Segoe UI", Roboto, Arial, sans-serif; text-anchor: middle; }
     svg .dim { fill: var(--muted); font-weight: 400; }
@@ -154,34 +124,15 @@
     caption { text-align: left; color: var(--muted); font-size: .82rem; padding-bottom: 6px; }
     th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
     tbody th span { display: block; color: var(--muted); font-weight: 400; font-size: .8rem; }
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .faq dt { font-weight: 700; font-size: .92rem; margin-top: 12px; }
     .faq dd { font-size: .9rem; color: var(--muted); }
-    .src { display: none; }
-    .foot { background: var(--panel); border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .84rem; }
-    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
-    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
-    .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
-    .cols a:hover { color: var(--amber); }
-    .legal { font-size: .78rem; }
     @media screen and (max-width: 760px) {
       .two { grid-template-columns: 1fr; }
       .fields, .results { grid-template-columns: repeat(2, 1fr); }
     }
     /* After the svg text rule: its font shorthand resets font-variant-numeric */
     body, table, input, .num, .mono, .results, svg text { font-variant-numeric: tabular-nums; }
-    @media screen and (max-width: 640px) {
-      .cols { grid-template-columns: repeat(2, 1fr); }
-      .tabs { grid-template-columns: 1fr; }
-      /* One swipeable row that runs to the screen edges; the breadcrumb nav is outside the header */
-      header.site nav { flex: 0 0 calc(100% + 36px); min-width: 0; margin: 0 -18px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-      header.site nav::-webkit-scrollbar { display: none; }
-      header.site nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
-      header.site nav a:focus-visible { outline-offset: -2px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-    }
+    @media screen and (max-width: 640px) {      .tabs { grid-template-columns: 1fr; }    }
 
     /* Compact portrait layout, Letter or A4. All three laser recommendations print, side by side */
     @page { size: portrait; margin: 8mm; }
@@ -223,7 +174,7 @@
   </style>
   <noscript><style>.fits .fit[hidden] { display: block; margin-top: 16px; } .tabs, .preset-row { display: none; }</style></noscript>
 </head>
-<body>
+<body class="guide">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site">
     <div class="container bar">
