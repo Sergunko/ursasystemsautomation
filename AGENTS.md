@@ -14,7 +14,7 @@ python -B tests/runtime_qa.py
 ## Invariants
 - Bump `CACHE` in `sw.js` whenever any precached or cached file changes.
 - `sw.js` precache lists must point to files that exist.
-- Adding or removing a page: keep `sitemap.xml` (currently 18 URLs), `guides/index.html`, `llms.txt`,
+- Adding or removing a page: keep `sitemap.xml` (currently 20 URLs), `guides/index.html`, `llms.txt`,
   `llms-full.txt`, `changelog/index.html` and the README counts in sync, plus the lists in `tests/`.
 - Every canonical page needs a canonical link, OG/Twitter tags, JSON-LD, manifest and apple-touch-icon.
 - Do not hand-edit generated files.

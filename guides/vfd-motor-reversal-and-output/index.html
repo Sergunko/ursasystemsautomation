@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VFD 60 Hz / 0 RPM &amp; 3-Phase Motor Reversal Guide | Ursa Systems</title>
+  <meta name="description" content="Why swapping L1 and L2 on a VFD input does not reverse a motor, when to swap T1/T2 vs flip the direction parameter, VFD bypass exceptions, and 60 Hz / 0 A checks." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/guides/vfd-motor-reversal-and-output/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1018">
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="VFD 60 Hz / 0 RPM &amp; 3-Phase Motor Reversal Guide | Ursa Systems" />
+  <meta property="og:description" content="Why swapping L1 and L2 on a VFD input does not reverse a motor, when to swap T1/T2 vs flip the direction parameter, VFD bypass exceptions, and 60 Hz / 0 A checks." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/guides/vfd-motor-reversal-and-output/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="VFD 60 Hz / 0 RPM &amp; 3-Phase Motor Reversal Guide | Ursa Systems" />
+  <meta name="twitter:description" content="Why swapping L1 and L2 on a VFD input does not reverse a motor, when to swap T1/T2 vs flip the direction parameter, VFD bypass exceptions, and 60 Hz / 0 A checks." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://ursasystemsautomation.com/guides/vfd-motor-reversal-and-output/#article",
+        "headline": "VFD 60 Hz / 0 RPM & 3-Phase Motor Rotation Reversal Guide",
+        "alternativeHeadline": "URSA-FRC-006 Rev A",
+        "description": "Why swapping L1 and L2 on a VFD input does not reverse a motor, when to swap T1/T2 vs flip the direction parameter, VFD bypass exceptions, and 60 Hz / 0 A checks.",
+        "url": "https://ursasystemsautomation.com/guides/vfd-motor-reversal-and-output/",
+        "mainEntityOfPage": "https://ursasystemsautomation.com/guides/vfd-motor-reversal-and-output/",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "datePublished": "2027-01-01",
+        "dateModified": "2027-01-01",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "isPartOf": { "@id": "https://ursasystemsautomation.com/guides/#page" },
+        "author": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" },
+        "publisher": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://ursasystemsautomation.com/guides/vfd-motor-reversal-and-output/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why doesn't swapping L1 and L2 on a VFD input reverse the motor?",
+            "acceptedAnswer": { "@type": "Answer", "text": "A VFD's front-end rectifier converts incoming 3-phase AC into a DC bus, completely erasing the input phase sequence. The output inverter builds a brand-new 3-phase AC waveform, so reversing rotation requires swapping any two output leads (T1/T2/T3) or changing the drive direction parameter." }
+          },
+          {
+            "@type": "Question",
+            "name": "Should I swap T1/T2 motor leads or flip the VFD reverse parameter?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Swapping two output leads (after full LOTO, DC bus discharge, and Live-Dead-Live verification) is permanent and survives drive replacements or factory resets. Changing a drive parameter is faster when access is restricted, but can be lost if someone swaps or defaults the drive." }
+          },
+          {
+            "@type": "Question",
+            "name": "What changes if the VFD has an across-the-line bypass contactor?",
+            "acceptedAnswer": { "@type": "Answer", "text": "In bypass mode, the rectifier is out of the circuit and the motor connects straight to incoming line power, so line phase order DOES set rotation. Always verify rotation in both VFD and bypass modes, and swap leads only on the incorrect path." }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does a VFD read 60 Hz with zero faults while the motor shaft stands still?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Check output current first. Near-zero amps at 60 Hz points to an open output circuit such as an open local motor disconnect, blown output fuse, or loose terminal. Normal or high amps with a stopped shaft points to a clamped spring brake, sheared coupling, or jammed load." }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/guides/vfd-motor-reversal-and-output/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Field Guides", "item": "https://ursasystemsautomation.com/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "VFD Output & Motor Reversal", "item": "https://ursasystemsautomation.com/guides/vfd-motor-reversal-and-output/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 99px; background: var(--amber); color: #0b1018; font-size: .9rem; font-weight: 700; text-decoration: none; }
+    .skip-link:focus { top: 8px; outline: 2px solid var(--text); }
+    .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    .site { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .84rem; }
+    .site nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
+    .site nav a:hover, .site nav a[aria-current] { color: var(--amber); }
+    main { padding: 24px 0 36px; }
+    .crumb { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
+    .num { color: var(--amber); font-size: .8rem; font-weight: 700; }
+    h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.15; margin: 4px 0 10px; }
+    .sub { color: var(--muted); max-width: 740px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: .88rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { border-color: var(--amber); }
+    .primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-top: 16px; }
+    h2 { font-size: 1.12rem; line-height: 1.3; margin-bottom: 8px; }
+    .panel p { font-size: .9rem; }
+    .panel p + p { margin-top: 8px; }
+    .panel ul, .panel ol { margin-left: 20px; font-size: .9rem; }
+    .panel li { padding: 4px 0; }
+    .muted { color: var(--muted); }
+    .warn { border: 2px solid var(--red); }
+    .warn h2, .no { color: var(--red); }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+    .fields { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .fields > div { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+    .fields label { font-size: .84rem; color: var(--muted); }
+    .fields input, .fields select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #5b6b84; border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+    .diag-out { margin-top: 14px; padding: 14px 16px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); border-left: 5px solid var(--amber); }
+    .diag-out.ok { border-left-color: var(--green); }
+    .diag-out.warn { border-left-color: var(--amber); }
+    .diag-out.bad { border-left-color: var(--red); }
+    .diag-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+
+    .scroll { overflow-x: auto; }
+    .scroll svg { display: block; width: 100%; min-width: 880px; height: auto; }
+    svg text { fill: var(--text); font: 600 14px "Segoe UI", Roboto, Arial, sans-serif; text-anchor: middle; }
+    svg .dim { fill: var(--muted); font-weight: 400; font-size: 12.5px; }
+    svg .ok-t { fill: var(--green); }
+    svg .bad-t { fill: var(--red); }
+    svg .amb-t { fill: var(--amber); }
+
+    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: .88rem; }
+    caption { text-align: left; color: var(--muted); font-size: .82rem; padding-bottom: 6px; }
+    th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .faq dt { font-weight: 700; font-size: .92rem; margin-top: 12px; }
+    .faq dd { font-size: .9rem; color: var(--muted); }
+    .src { display: none; }
+    .foot { background: var(--panel); border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .84rem; }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
+    .cols a:hover { color: var(--amber); }
+    .legal { font-size: .78rem; }
+    body, table, input, .num, .mono, svg text { font-variant-numeric: tabular-nums; }
+    @media screen and (max-width: 820px) {
+      .two { grid-template-columns: 1fr; }
+      .fields { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media screen and (max-width: 640px) {
+      .cols { grid-template-columns: repeat(2, 1fr); }
+      header.site nav { flex: 0 0 calc(100% + 36px); min-width: 0; margin: 0 -18px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+      header.site nav::-webkit-scrollbar { display: none; }
+      header.site nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    @page { size: portrait; margin: 8mm; }
+    @media print {
+      :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #999; --text: #000; --muted: #222; --amber: #92400e; --green: #166534; --red: #b91c1c; --blue: #075985; }
+      .skip-link, .site, .foot, .actions, .crumb, .preset-row, .faq-panel { display: none; }
+      body { font-size: 8pt; line-height: 1.25; }
+      .panel { padding: 6px 10px; margin-top: 6px; break-inside: avoid; }
+      .scroll { overflow: visible; }
+      .scroll svg, table { min-width: 0; }
+      .src { display: block; margin-top: 6px; font-size: 7.5pt; color: #222; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="container bar">
+      <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
+      <nav aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/lab/">Labs</a>
+        <a href="/call/">Phone Calls</a>
+        <a href="/ursa40/">Ursa 40</a>
+        <a href="/arch/">Data Center</a>
+        <a href="/guides/" aria-current="page">Guides</a>
+        <a href="/tools">Tools</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+        <a href="/partners">Partners</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Field Guides</a> / VFD Output &amp; Motor Reversal</nav>
+      <div class="num mono">URSA-FRC-006 Rev A</div>
+      <h1>VFD 60 Hz / 0 RPM &amp; 3-Phase Motor Rotation Reversal</h1>
+      <p class="sub">Swapping L1 and L2 on a VFD input changes nothing because of the DC bus rectifier. Learn when to swap T1/T2, how bypass and encoders change the rule, and how to diagnose 60 Hz with a dead-still shaft.</p>
+
+      <div class="actions">
+        <a class="btn primary" href="/lab/?ex=m11_motor_wiring">Practice in Lab 13 →</a>
+        <a class="btn" href="/lab/?ex=m3_vfd60hz">Lab 5: 60 Hz / 0 RPM</a>
+        <a class="btn" href="/call/?id=motor">60s Phone Call: Backwards Motor</a>
+        <button type="button" class="btn" id="printBtn">Print Card</button>
+      </div>
+
+      <section class="panel" aria-labelledby="diagTitle">
+        <h2 id="diagTitle">Interactive VFD Rotation &amp; Output Diagnostic Helper</h2>
+        <p class="muted">Select the observed drive and shaft state (or click a field scenario preset) to verify the root cause and safest next check.</p>
+        <div class="preset-row">
+          <button type="button" class="btn" data-mode="vfd" data-hz="60" data-amps="6.4" data-shaft="reverse" data-brake="1">Backwards on VFD</button>
+          <button type="button" class="btn" data-mode="bypass" data-hz="60" data-amps="6.4" data-shaft="reverse" data-brake="1">Backwards in Bypass</button>
+          <button type="button" class="btn" data-mode="vfd" data-hz="60" data-amps="0" data-shaft="stopped" data-brake="1">60 Hz · 0 A Open Disconnect</button>
+          <button type="button" class="btn" data-mode="vfd" data-hz="60" data-amps="11.2" data-shaft="stopped" data-brake="0">Brake Still Clamped</button>
+        </div>
+
+        <div class="fields">
+          <div>
+            <label for="mode">Operating Mode</label>
+            <select id="mode"><option value="vfd">VFD Normal</option><option value="bypass">Line Bypass</option></select>
+          </div>
+          <div>
+            <label for="outputHz">Output Freq (Hz)</label>
+            <input id="outputHz" type="number" step="1" min="0" value="60" />
+          </div>
+          <div>
+            <label for="outputAmps">Motor Amps (A)</label>
+            <input id="outputAmps" type="number" step="0.1" min="0" value="6.4" />
+          </div>
+          <div>
+            <label for="shaftState">Shaft Rotation</label>
+            <select id="shaftState"><option value="reverse">Backwards (REV)</option><option value="stopped">Dead Still (0 RPM)</option><option value="forward">Forward (FWD)</option></select>
+          </div>
+          <div>
+            <label for="brakeEnergized">Spring Brake Coil</label>
+            <select id="brakeEnergized"><option value="1">Energized / No Brake</option><option value="0">De-Energized (Clamped)</option></select>
+          </div>
+        </div>
+
+        <div class="diag-out warn" id="diagBox" role="status">
+          <div class="diag-title" id="diagSummary">Motor running backwards on VFD output</div>
+          <p id="diagAction" class="muted"></p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="schemTitle">
+        <h2 id="schemTitle">VFD Power Path: Why Input Phase Order Disappears at the DC Bus</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="schemTitle">
+          <svg viewBox="0 0 940 220" role="img" aria-label="VFD power stages from 3-phase AC input L1 L2 L3 through rectifier, DC bus, and inverter to motor leads T1 T2 T3 and spring brake">
+            <!-- AC IN -->
+            <rect x="16" y="48" width="136" height="106" rx="8" fill="#0b1018" stroke="#ef4444" stroke-width="2.5" />
+            <text class="bad-t" x="84" y="84">3Φ AC INPUT</text>
+            <text class="dim" x="84" y="106">L1 · L2 · L3</text>
+            <text class="bad-t" x="84" y="134">✕ Swap does nothing</text>
+
+            <path d="M152 101H184" stroke="#9fb0c6" stroke-width="2.5" />
+            <!-- RECTIFIER -->
+            <rect x="184" y="48" width="128" height="106" rx="8" fill="#0b1018" stroke="#9fb0c6" stroke-width="2" />
+            <text x="248" y="92">RECTIFIER</text>
+            <text class="dim" x="248" y="116">AC → DC</text>
+
+            <path d="M312 101H344" stroke="#f59e0b" stroke-width="2.5" />
+            <!-- DC BUS -->
+            <rect x="344" y="48" width="136" height="106" rx="8" fill="#0b1018" stroke="#f59e0b" stroke-width="2.5" />
+            <text class="amb-t" x="412" y="86">DC BUS</text>
+            <text class="dim" x="412" y="108">No phase order</text>
+            <text class="dim" x="412" y="130">Wait per label</text>
+
+            <path d="M480 101H512" stroke="#38bdf8" stroke-width="2.5" />
+            <!-- INVERTER -->
+            <rect x="512" y="48" width="128" height="106" rx="8" fill="#0b1018" stroke="#38bdf8" stroke-width="2" />
+            <text x="576" y="92">INVERTER</text>
+            <text class="dim" x="576" y="116">New 3Φ PWM</text>
+
+            <path d="M640 101H672" stroke="#22c55e" stroke-width="3" />
+            <!-- OUTPUT SWAP + MOTOR -->
+            <rect x="672" y="48" width="252" height="106" rx="8" fill="#0b1018" stroke="#22c55e" stroke-width="2.5" />
+            <text class="ok-t" x="798" y="82">SWAP T1 ↔ T2 HERE</text>
+            <text class="dim" x="798" y="106">3Φ Motor Output Leads</text>
+            <text class="dim" x="798" y="130">+ Fail-Safe Spring Brake (Power = Release)</text>
+
+            <text class="dim" x="470" y="192">Exception: In across-the-line BYPASS mode, power skips the rectifier — incoming line phase order DOES set rotation.</text>
+          </svg>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="cmpTitle">
+        <h2 id="cmpTitle">Swap T1/T2 Leads vs. Reverse Parameter vs. Bypass &amp; Encoder Exceptions</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="cmpTitle">
+          <table>
+            <caption>Verify rotation with a brief low-speed bump test after confirming the driven machine can safely rotate in either direction.</caption>
+            <thead><tr><th scope="col">Approach / System</th><th scope="col">Advantage</th><th scope="col">Hidden Trap</th><th scope="col">Field Rule of Thumb</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Swap Any Two Output Leads (T1/T2)</th><td>Permanent fix; survives drive swap or factory reset.</td><td>Requires full LOTO, DC bus wait, and Live-Dead-Live verification before opening terminals.</td><td>Preferred standard during commissioning</td></tr>
+              <tr><th scope="row">Flip Drive Reverse Parameter</th><td>Fast change without opening the motor junction box.</td><td>Can vanish if a replacement drive is installed without the parameter backup.</td><td>Document parameter changes clearly if used</td></tr>
+              <tr><th scope="row">VFD with Line Bypass Contactor</th><td>Allows running motor directly off line if VFD fails.</td><td>Reversing the drive parameter leaves bypass running backwards!</td><td>Always bump-test BOTH VFD and bypass modes</td></tr>
+              <tr><th scope="row">Closed-Loop Encoder Motor</th><td>Full torque at zero speed and accurate positioning.</td><td>Swapping T1/T2 without matching encoder A/B direction causes runaway or speed-loss faults.</td><td>Verify encoder direction per drive manual</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="lotoTitle">
+        <h2 id="lotoTitle">Zero-Energy Checklist Before Touching Motor Leads</h2>
+        <ol>
+          <li>Open the upstream disconnect and apply your personal lock and tag.</li>
+          <li>Wait the full capacitor discharge time printed on the drive’s own front label.</li>
+          <li>Perform a <b>Live–Dead–Live</b> voltage verification across L1/L2/L3, T1/T2/T3, phase-to-ground, and the DC bus terminals.</li>
+          <li>Swap T1 and T2 cleanly, torque lugs, reinstall the cover, remove LOTO, and verify rotation with a low-speed bump test.</li>
+        </ol>
+        <p>Need the full no-load DC bus voltage table (208 V – 600 V) and Live-Dead-Live checklist? Open <a href="/guides/loto-vfd-dcbus/">URSA-FRC-001: LOTO, Live-Dead-Live &amp; VFD DC Bus Discharge</a>.</p>
+      </section>
+
+      <section class="panel faq-panel" aria-labelledby="faqTitle">
+        <h2 id="faqTitle">Common questions</h2>
+        <dl class="faq">
+          <dt>Why doesn’t swapping L1 and L2 on a VFD input reverse the motor?</dt>
+          <dd>A VFD’s front-end rectifier converts incoming 3-phase AC into a DC bus, completely erasing the input phase sequence. The output inverter builds a brand-new 3-phase AC waveform, so reversing rotation requires swapping any two output leads (T1/T2/T3) or changing the drive direction parameter.</dd>
+          <dt>Should I swap T1/T2 motor leads or flip the VFD reverse parameter?</dt>
+          <dd>Swapping two output leads (after full LOTO, DC bus discharge, and Live-Dead-Live verification) is permanent and survives drive replacements or factory resets. Changing a drive parameter is faster when access is restricted, but can be lost if someone swaps or defaults the drive.</dd>
+          <dt>What changes if the VFD has an across-the-line bypass contactor?</dt>
+          <dd>In bypass mode, the rectifier is out of the circuit and the motor connects straight to incoming line power, so line phase order DOES set rotation. Always verify rotation in both VFD and bypass modes, and swap leads only on the incorrect path.</dd>
+          <dt>Why does a VFD read 60 Hz with zero faults while the motor shaft stands still?</dt>
+          <dd>Check output current first. Near-zero amps at 60 Hz points to an open output circuit such as an open local motor disconnect, blown output fuse, or loose terminal. Normal or high amps with a stopped shaft points to a clamped spring brake, sheared coupling, or jammed load.</dd>
+        </dl>
+      </section>
+
+      <div class="two">
+        <section class="panel" aria-labelledby="pracTitle">
+          <h2 id="pracTitle">Practice &amp; Related Tools</h2>
+          <ul>
+            <li><a href="/lab/?ex=m11_motor_wiring">Lab 13: 3-Phase Motor, LOTO &amp; Brake Wiring</a></li>
+            <li><a href="/lab/?ex=m3_vfd60hz">Lab 5: VFD Shows 60 Hz / 0 RPM</a></li>
+            <li><a href="/call/?id=vfd">60s Phone Call: VFD 60 Hz</a></li>
+            <li><a href="/tools#vfd-motor">VFD RPM, Slip &amp; DC Bus Calculator</a></li>
+          </ul>
+        </section>
+        <section class="panel warn" aria-labelledby="safeTitle">
+          <h2 id="safeTitle">⚠ Safety notice</h2>
+          <p>Training reference only, not a live-equipment work procedure. VFD DC bus capacitors hold lethal voltage after power is removed, and a fail-safe spring brake is never a substitute for mechanically blocking a raised load. Always follow NFPA 70E, site LOTO rules, and drive manuals.</p>
+        </section>
+      </div>
+      <p class="src">URSA-FRC-006 Rev A · Ursa Systems Automation · ursasystemsautomation.com/guides/vfd-motor-reversal-and-output/ · Free for individual learning</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="container">
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+      </div>
+      <p class="legal">Free for individual learning. Commercial, classroom, training and hiring use is licensed separately: <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a>. Independent of, and not endorsed by, any manufacturer or standards body.</p>
+    </div>
+  </footer>
+
+  <script>
+    /* Pure logic: zero DOM access, unit-tested in tests/verify_site.py */
+    function diagnoseVfdMotor({ mode, outputHz, outputAmps, shaftState, brakeEnergized }) {
+      const validMode = mode === 'vfd' || mode === 'bypass';
+      const validShaft = shaftState === 'stopped' || shaftState === 'reverse' || shaftState === 'forward';
+      if (!validMode || !validShaft || typeof brakeEnergized !== 'boolean' ||
+          !Number.isFinite(outputHz) || outputHz < 0 || !Number.isFinite(outputAmps) || outputAmps < 0) {
+        return { valid: false, severity: 'bad', summary: 'Invalid input', action: 'Check frequency and current values (must be 0 or greater).' };
+      }
+      if (shaftState === 'reverse') {
+        if (mode === 'vfd') {
+          return {
+            valid: true,
+            severity: 'warn',
+            summary: 'Motor running backwards on VFD output',
+            action: 'Do NOT swap L1/L2 input leads — the rectifier converts AC to DC. Apply LOTO, wait per the drive label for DC bus discharge, verify Live-Dead-Live, then swap T1 and T2 on the output (or flip the direction parameter if no bypass/encoder conflict exists).'
+          };
+        }
+        return {
+          valid: true,
+          severity: 'warn',
+          summary: 'Motor running backwards in line bypass',
+          action: 'In bypass mode there is no rectifier in the path, so incoming line phase order sets rotation. Bump-test both VFD and bypass modes first, and swap two leads only on the incorrect path.'
+        };
+      }
+      if (shaftState === 'stopped' && outputHz > 0) {
+        if (!brakeEnergized) {
+          return {
+            valid: true,
+            severity: 'bad',
+            summary: 'Fail-safe spring brake is still clamped',
+            action: 'Check the brake coil supply voltage and VFD brake-release relay interlock before raising speed or torque limits.'
+          };
+        }
+        if (outputAmps <= 0.2) {
+          return {
+            valid: true,
+            severity: 'bad',
+            summary: 'Open output circuit (60 Hz command, ~0 A)',
+            action: 'Zero output current while voltage is commanded points to an open local motor disconnect, blown output fuse, or open T1/T2/T3 lead.'
+          };
+        }
+        return {
+          valid: true,
+          severity: 'bad',
+          summary: 'Mechanical jam, sheared coupling, or locked rotor',
+          action: 'Drive is supplying current to a stalled shaft. Stop immediately, apply LOTO, and inspect the coupling, belt, gearbox, and load.'
+        };
+      }
+      return {
+        valid: true,
+        severity: 'ok',
+        summary: outputHz === 0 ? 'Drive at zero speed reference' : 'Motor running forward normally',
+        action: outputHz === 0 ? 'Check run permissive, STO status, and speed reference source.' : 'Confirm amps match motor FLA and verify rotation in bypass if equipped.'
+      };
+    }
+  </script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const ids = ['mode', 'outputHz', 'outputAmps', 'shaftState', 'brakeEnergized'];
+      const update = () => {
+        const res = diagnoseVfdMotor({
+          mode: $('mode').value,
+          outputHz: Number($('outputHz').value),
+          outputAmps: Number($('outputAmps').value),
+          shaftState: $('shaftState').value,
+          brakeEnergized: $('brakeEnergized').value === '1'
+        });
+        $('diagBox').className = 'diag-out ' + res.severity;
+        $('diagSummary').textContent = res.summary;
+        $('diagAction').textContent = res.action;
+      };
+      ids.forEach((id) => $(id).addEventListener('input', update));
+      document.querySelectorAll('.preset-row button').forEach((btn) => btn.addEventListener('click', () => {
+        const d = btn.dataset;
+        $('mode').value = d.mode;
+        $('outputHz').value = d.hz;
+        $('outputAmps').value = d.amps;
+        $('shaftState').value = d.shaft;
+        $('brakeEnergized').value = d.brake;
+        update();
+      }));
+      update();
+      $('printBtn').addEventListener('click', () => window.print());
+      window.addEventListener('load', () => {
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+        if (location.hash === '#print') setTimeout(() => window.print(), 300);
+      });
+    })();
+  </script>
+</body>
+</html>

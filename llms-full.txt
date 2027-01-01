@@ -1,6 +1,6 @@
 # Ursa Systems Automation: Full AI-Readable Reference
 
-Last updated: 2026-12-31
+Last updated: 2027-01-01
 Canonical site: https://ursasystemsautomation.com/
 This file: https://ursasystemsautomation.com/llms-full.txt
 Short version: https://ursasystemsautomation.com/llms.txt
@@ -21,7 +21,7 @@ Short version: https://ursasystemsautomation.com/llms.txt
 | Data center architecture scenarios | 3 |
 | The Ursa 40 | 40 controls faults, 22 with live practice and 18 study guides |
 | Field calculators | 3, plus an IEEE 43 reference |
-| Printable field guides | 4 (URSA-FRC-001 to URSA-FRC-004) |
+| Printable field guides | 6 (URSA-FRC-001 to URSA-FRC-006) |
 | License | Source-available, not open source: https://ursasystemsautomation.com/LICENSE |
 | Independence | Not affiliated with or endorsed by any manufacturer, employer or standards body |
 
@@ -264,7 +264,7 @@ Key ideas:
 - A UPS bridges to the generator. Chillers must restart after a transfer, which commonly takes 3–5 minutes or more, so stored chilled water and UPS-backed pumps and fans cover the gap.
 - A BMS controls mechanical equipment. An EPMS monitors the power system. Polling alone cannot give a 1 ms sequence of events, so relays must timestamp events at the source.
 
-## 7. Directory: 4 field guides
+## 7. Directory: 6 field guides
 
 Start here: https://ursasystemsautomation.com/guides/
 
@@ -276,6 +276,8 @@ Each card prints on one Letter or A4 sheet.
 | **URSA-FRC-002 Rev A**: IEEE 43 Motor Insulation & 4–20 mA NAMUR NE43 | Insulation test voltages and minimums, loop diagram, NE43 fault scale, mA lookup | https://ursasystemsautomation.com/guides/ieee43-420ma/ |
 | **URSA-FRC-003 Rev A**: Dual-Channel Cat-3 Safety Relay & Discrepancy | Why NC is fail-safe, CH1/CH2 schematic with K1/K2 and EDM, fault diagnosis table | https://ursasystemsautomation.com/guides/dual-channel-safety/ |
 | **URSA-FRC-004 Rev A**: Industrial Laser Marking & Panel Tagging Spec Guide | Wavelength selector (1064 nm MOPA fiber, 10.6 µm CO2, pulsed cleaner), outsourced vs in-house ROI calculator, Class 4 safety and PVC/HCl hazard schematic, 6-point spec checklist | https://ursasystemsautomation.com/guides/industrial-laser-marking/ |
+| **URSA-FRC-005 Rev A**: Data Center CRAH Airflow Proof & N+1 Failover | Interactive TON proof-delay evaluator, ΔP vs current switch table, airflow schematic, 4-step cold-aisle checklist | https://ursasystemsautomation.com/guides/crah-airflow-failover/ |
+| **URSA-FRC-006 Rev A**: VFD 60 Hz / 0 RPM & 3-Phase Motor Reversal | Interactive rotation/output diagnostic, rectifier DC-bus path, T1/T2 vs reverse parameter, bypass & spring brake rules | https://ursasystemsautomation.com/guides/vfd-motor-reversal-and-output/ |
 
 ## 8. Directory: The Ursa 40
 

@@ -23,6 +23,7 @@ ROUTES = [
     '/', '/lab/', '/call/', '/call/?id=megger', '/ursa40/', '/ursa40/summary/', '/arch/',
     '/guides/', '/guides/loto-vfd-dcbus/', '/guides/ieee43-420ma/',
     '/guides/dual-channel-safety/', '/guides/industrial-laser-marking/',
+    '/guides/crah-airflow-failover/', '/guides/vfd-motor-reversal-and-output/',
     '/bench/', '/tools', '/partners', '/teams', '/about/', '/privacy/', '/changelog/',
     '/LICENSE', '/robots.txt', '/sitemap.xml', '/llms.txt', '/llms-full.txt',
     '/manifest.webmanifest', '/sw.js', '/favicon.ico', '/favicon.svg',
@@ -31,6 +32,7 @@ PAGES = [
     '/', '/tools', '/partners', '/teams/', '/ursa40/', '/ursa40/summary/', '/call/', '/lab/',
     '/arch/', '/guides/', '/guides/loto-vfd-dcbus/', '/guides/ieee43-420ma/',
     '/guides/dual-channel-safety/', '/guides/industrial-laser-marking/',
+    '/guides/crah-airflow-failover/', '/guides/vfd-motor-reversal-and-output/',
     '/bench/', '/about/', '/privacy/', '/changelog/',
 ]
 # Set explicitly: the system MIME table can serve .js as text/plain, which breaks modules.

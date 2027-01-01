@@ -50,7 +50,7 @@
   </url>
   <url>
     <loc>https://ursasystemsautomation.com/guides/</loc>
-    <lastmod>2026-12-31</lastmod>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.90</priority>
   </url>
@@ -75,6 +75,18 @@
   <url>
     <loc>https://ursasystemsautomation.com/guides/industrial-laser-marking/</loc>
     <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://ursasystemsautomation.com/guides/crah-airflow-failover/</loc>
+    <lastmod>2027-01-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://ursasystemsautomation.com/guides/vfd-motor-reversal-and-output/</loc>
+    <lastmod>2027-01-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>

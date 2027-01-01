@@ -537,11 +537,49 @@
         </div>
         <aside class="card pocket" aria-labelledby="pocketTitle">
           <div>
-            <h3 id="pocketTitle">Printable Field Reference Pocket Cards</h3>
-            <p><strong class="mono">URSA-FRC-001</strong> LOTO &amp; DC Bus • <strong class="mono">URSA-FRC-002</strong> IEEE 43 &amp; 4–20 mA • <strong class="mono">URSA-FRC-003</strong> Dual-Channel Safety</p>
+            <h3 id="pocketTitle">Printable Field Reference Pocket Cards (6 Guides)</h3>
+            <p><strong class="mono">FRC-001</strong> LOTO &amp; DC Bus • <strong class="mono">FRC-002</strong> IEEE 43 &amp; 4–20 mA • <strong class="mono">FRC-003</strong> Safety Relay • <strong class="mono">FRC-004</strong> Laser Tagging • <strong class="mono">FRC-005</strong> CRAH Failover • <strong class="mono">FRC-006</strong> VFD Reversal</p>
           </div>
-          <a class="btn btn-primary" href="/guides/">Open Pocket Cards →</a>
+          <a class="btn btn-primary" href="/guides/">Open All 6 Guides →</a>
         </aside>
+      </div>
+    </section>
+
+    <!-- Vendor-Neutral Field Test Kit Spec Checklist -->
+    <section id="field-kit">
+      <div class="container">
+        <div class="kicker mono">Vendor-Neutral Spec Checklist</div>
+        <h2>Controls Field Test Kit: What Specs Actually Matter</h2>
+        <p class="sub">Before buying plant-floor meters or termination gear, check these minimum ratings rather than shopping by brand name.</p>
+        <div class="grid">
+          <article class="card">
+            <h3>mA Process Clamp Meter</h3>
+            <ul>
+              <li><strong>Measurement type:</strong> DC milliamp clamp rated down to <strong class="mono">0.01 mA</strong> resolution (standard AC clamp meters cannot read 4–20 mA loops).</li>
+              <li><strong>Zeroing &amp; jaw:</strong> Dedicated zero button and narrow detachable jaw to clamp a single conductor inside tight marshalling cabinets.</li>
+              <li><strong>Bonus capability:</strong> Built-in 24 VDC loop power and mA sourcing lets you simulate a transmitter during commissioning.</li>
+            </ul>
+            <a class="btn" href="/lab/?ex=m7_analog420">Practice 4–20 mA Clamp in Lab 9 →</a>
+          </article>
+          <article class="card">
+            <h3>True-RMS Multimeter &amp; Proving Unit</h3>
+            <ul>
+              <li><strong>Safety category:</strong> Minimum <strong class="mono">CAT III 1000 V / CAT IV 600 V</strong>, independently listed, with HRC fused current inputs.</li>
+              <li><strong>VFD compatibility:</strong> Low-pass filter mode (LoZ / VFD filter) to read clean RMS voltage on PWM drive outputs without ghost-voltage drift.</li>
+              <li><strong>Live–Dead–Live:</strong> Pair with a dedicated proving unit so you never rely on an unverified live panel to prove your meter.</li>
+            </ul>
+            <a class="btn" href="/guides/loto-vfd-dcbus/">Open LOTO &amp; Live-Dead-Live Card →</a>
+          </article>
+          <article class="card">
+            <h3>Insulation Tester, LOTO &amp; Terminations</h3>
+            <ul>
+              <li><strong>IR tester:</strong> Selectable <strong class="mono">500 VDC</strong> and <strong class="mono">1,000 VDC</strong> test ranges with automatic capacitive discharge and live-circuit lockout.</li>
+              <li><strong>Personal LOTO:</strong> Non-conductive keyed-different padlock (1 key only), lockout hasp, and durable weatherproof photo/ID tag.</li>
+              <li><strong>Panel wiring:</strong> Ratcheting insulated ferrule crimper (22–10 AWG), precision insulated terminal drivers, and flush wire-tie cutters (no sharp tails).</li>
+            </ul>
+            <a class="btn" href="/bench/">Read Bench Test Methodology →</a>
+          </article>
+        </div>
       </div>
     </section>
   </main>

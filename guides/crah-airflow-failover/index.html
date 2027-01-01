@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Center CRAH Airflow Proof &amp; N+1 Failover Guide | Ursa Systems</title>
+  <meta name="description" content="Field guide to data center CRAH airflow proof: differential pressure switch vs current switch, TON proof-delay logic, N+1 standby failover, and 4-step cold aisle checks." />
+  <link rel="canonical" href="https://ursasystemsautomation.com/guides/crah-airflow-failover/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1018">
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Ursa Systems Automation" />
+  <meta property="og:title" content="Data Center CRAH Airflow Proof &amp; N+1 Failover Guide | Ursa Systems" />
+  <meta property="og:description" content="Field guide to data center CRAH airflow proof: differential pressure switch vs current switch, TON proof-delay logic, N+1 standby failover, and 4-step cold aisle checks." />
+  <meta property="og:url" content="https://ursasystemsautomation.com/guides/crah-airflow-failover/" />
+  <meta property="og:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Data Center CRAH Airflow Proof &amp; N+1 Failover Guide | Ursa Systems" />
+  <meta name="twitter:description" content="Field guide to data center CRAH airflow proof: differential pressure switch vs current switch, TON proof-delay logic, N+1 standby failover, and 4-step cold aisle checks." />
+  <meta name="twitter:image" content="https://ursasystemsautomation.com/assets/og-workbench-17.png" />
+  <meta name="twitter:image:alt" content="Ursa Systems Automation: 17 interactive PLC and VFD labs, 10 phone fault calls and 3 data center architecture scenarios" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://ursasystemsautomation.com/guides/crah-airflow-failover/#article",
+        "headline": "Data Center CRAH Airflow Proof & N+1 Failover Guide",
+        "alternativeHeadline": "URSA-FRC-005 Rev A",
+        "description": "Field guide to data center CRAH airflow proof: differential pressure switch vs current switch, TON proof-delay logic, N+1 standby failover, and 4-step cold aisle checks.",
+        "url": "https://ursasystemsautomation.com/guides/crah-airflow-failover/",
+        "mainEntityOfPage": "https://ursasystemsautomation.com/guides/crah-airflow-failover/",
+        "image": "https://ursasystemsautomation.com/assets/og-workbench-17.png",
+        "datePublished": "2027-01-01",
+        "dateModified": "2027-01-01",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "isPartOf": { "@id": "https://ursasystemsautomation.com/guides/#page" },
+        "author": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" },
+        "publisher": { "@type": "Organization", "@id": "https://ursasystemsautomation.com/#organization", "name": "Ursa Systems Automation", "url": "https://ursasystemsautomation.com/" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://ursasystemsautomation.com/guides/crah-airflow-failover/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why isn't a PLC run command or VFD RUN bit enough to prove CRAH airflow?",
+            "acceptedAnswer": { "@type": "Answer", "text": "A run command only proves the controller requested the motor to start, and a VFD RUN bit only proves the drive is outputting frequency. If a belt snaps, a sheave slips, or a coupling shears, the motor still spins while the fan wheel stops moving air." }
+          },
+          {
+            "@type": "Question",
+            "name": "Current switch vs. differential pressure switch — which catches a broken fan belt?",
+            "acceptedAnswer": { "@type": "Answer", "text": "A differential pressure (ΔP) switch directly senses pressure across the fan and drops immediately when the fan stops pushing air. A fixed go/no-go current switch can miss a broken belt because an unloaded motor still draws magnetizing current, though a tightly calibrated adjustable current switch can detect the load drop." }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do you need a proof-delay timer (TON) on N+1 CRAH failover?",
+            "acceptedAnswer": { "@type": "Answer", "text": "A fan wheel takes several seconds to accelerate and build static pressure across the sensing ports. Without a proof-delay timer (typically 10 to 30 seconds depending on ramp time), every normal startup looks like zero airflow and nuisance-starts the standby CRAH." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can a differential pressure switch ever show pressure with almost no cooling airflow?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. If a downstream discharge damper closes or filters completely plug, the fan can dead-head and still generate high static pressure across the wheel with very little air reaching the server cold aisle. Always verify supply/return temperature delta alongside ΔP." }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://ursasystemsautomation.com/guides/crah-airflow-failover/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://ursasystemsautomation.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Field Guides", "item": "https://ursasystemsautomation.com/guides/" },
+          { "@type": "ListItem", "position": 3, "name": "CRAH Airflow & N+1 Failover", "item": "https://ursasystemsautomation.com/guides/crah-airflow-failover/" }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg: #0b1018; --panel: #131b27; --line: #263348; --text: #e5e7eb; --muted: #9fb0c6; --amber: #f59e0b; --green: #22c55e; --red: #ef4444; --blue: #38bdf8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    a { color: var(--blue); }
+    :focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    .skip-link { position: absolute; left: 12px; top: -80px; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border-radius: 99px; background: var(--amber); color: #0b1018; font-size: .9rem; font-weight: 700; text-decoration: none; }
+    .skip-link:focus { top: 8px; outline: 2px solid var(--text); }
+    .mono { font-family: ui-monospace, Consolas, "Liberation Mono", monospace; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 18px; }
+    .site { background: var(--panel); border-bottom: 1px solid var(--line); }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; padding-top: 8px; padding-bottom: 8px; }
+    .brand { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: .9rem; text-decoration: none; }
+    .site nav { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: .84rem; }
+    .site nav a { color: var(--muted); text-decoration: none; padding: 6px 0; }
+    .site nav a:hover, .site nav a[aria-current] { color: var(--amber); }
+    main { padding: 24px 0 36px; }
+    .crumb { color: var(--muted); font-size: .8rem; margin-bottom: 18px; }
+    .num { color: var(--amber); font-size: .8rem; font-weight: 700; }
+    h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.15; margin: 4px 0 10px; }
+    .sub { color: var(--muted); max-width: 740px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 8px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: .88rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { border-color: var(--amber); }
+    .primary { background: var(--amber); border-color: var(--amber); color: #0b1018; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; margin-top: 16px; }
+    h2 { font-size: 1.12rem; line-height: 1.3; margin-bottom: 8px; }
+    .panel p { font-size: .9rem; }
+    .panel p + p { margin-top: 8px; }
+    .panel ul, .panel ol { margin-left: 20px; font-size: .9rem; }
+    .panel li { padding: 4px 0; }
+    .muted { color: var(--muted); }
+    .warn { border: 2px solid var(--red); }
+    .warn h2, .no { color: var(--red); }
+
+    .preset-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+    .fields, .results { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .fields > div { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; }
+    .fields label { font-size: .84rem; color: var(--muted); }
+    .fields input, .fields select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #5b6b84; border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; }
+    .results { margin-top: 14px; }
+    .results > div { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+    .results dt { color: var(--muted); font-size: .8rem; }
+    .results dd { font-size: 1.08rem; font-weight: 700; margin-top: 2px; }
+    .status-pill { display: inline-block; margin-top: 12px; padding: 6px 14px; border-radius: 99px; font-size: .84rem; font-weight: 700; border: 1.5px solid var(--line); }
+    .st-ok { border-color: var(--green); color: var(--green); background: rgba(34, 197, 94, .12); }
+    .st-warn { border-color: var(--amber); color: var(--amber); background: rgba(245, 158, 11, .14); }
+    .st-bad { border-color: var(--red); color: var(--red); background: rgba(239, 68, 68, .15); }
+
+    .scroll { overflow-x: auto; }
+    .scroll svg { display: block; width: 100%; min-width: 860px; height: auto; }
+    svg text { fill: var(--text); font: 600 14px "Segoe UI", Roboto, Arial, sans-serif; text-anchor: middle; }
+    svg .dim { fill: var(--muted); font-weight: 400; font-size: 13px; }
+    svg .ok-t { fill: var(--green); }
+    svg .bad-t { fill: var(--red); }
+    svg .amb-t { fill: var(--amber); }
+
+    table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: .88rem; }
+    caption { text-align: left; color: var(--muted); font-size: .82rem; padding-bottom: 6px; }
+    th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .faq dt { font-weight: 700; font-size: .92rem; margin-top: 12px; }
+    .faq dd { font-size: .9rem; color: var(--muted); }
+    .src { display: none; }
+    .foot { background: var(--panel); border-top: 1px solid var(--line); padding: 26px 0; color: var(--muted); font-size: .84rem; }
+    .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 20px; }
+    .cols b { display: block; color: var(--text); margin-bottom: 4px; }
+    .cols a { display: block; color: var(--muted); text-decoration: none; padding: 4px 0; }
+    .cols a:hover { color: var(--amber); }
+    .legal { font-size: .78rem; }
+    body, table, input, .num, .mono, .results, svg text { font-variant-numeric: tabular-nums; }
+    @media screen and (max-width: 760px) {
+      .two { grid-template-columns: 1fr; }
+      .fields, .results { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media screen and (max-width: 640px) {
+      .cols { grid-template-columns: repeat(2, 1fr); }
+      header.site nav { flex: 0 0 calc(100% + 36px); min-width: 0; margin: 0 -18px; padding: 0 18px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+      header.site nav::-webkit-scrollbar { display: none; }
+      header.site nav a { flex: none; display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+    @page { size: portrait; margin: 8mm; }
+    @media print {
+      :root { color-scheme: light; --bg: #fff; --panel: #fff; --line: #999; --text: #000; --muted: #222; --amber: #92400e; --green: #166534; --red: #b91c1c; --blue: #075985; }
+      .skip-link, .site, .foot, .actions, .crumb, .preset-row, .faq-panel { display: none; }
+      body { font-size: 8pt; line-height: 1.25; }
+      .panel { padding: 6px 10px; margin-top: 6px; break-inside: avoid; }
+      .scroll { overflow: visible; }
+      .scroll svg, table { min-width: 0; }
+      .src { display: block; margin-top: 6px; font-size: 7.5pt; color: #222; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site">
+    <div class="container bar">
+      <a href="/" class="brand"><img src="/favicon.svg" width="34" height="34" alt="" />Ursa Systems Automation</a>
+      <nav aria-label="Main">
+        <a href="/">Home</a>
+        <a href="/lab/">Labs</a>
+        <a href="/call/">Phone Calls</a>
+        <a href="/ursa40/">Ursa 40</a>
+        <a href="/arch/">Data Center</a>
+        <a href="/guides/" aria-current="page">Guides</a>
+        <a href="/tools">Tools</a>
+        <a href="/teams">Teams &amp; Hiring</a>
+        <a href="/partners">Partners</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/guides/">Field Guides</a> / CRAH Airflow &amp; N+1 Failover</nav>
+      <div class="num mono">URSA-FRC-005 Rev A</div>
+      <h1>Data Center CRAH Airflow Proof &amp; N+1 Failover</h1>
+      <p class="sub">A run command is a request, not proof of airflow. Compare ΔP switches against current switches, test proof-delay failover logic, and follow a 4-step cold-aisle troubleshooting flow.</p>
+
+      <div class="actions">
+        <a class="btn primary" href="/lab/?ex=m13_crah_failover">Practice in Lab 15 →</a>
+        <a class="btn" href="/call/?id=crah">60s Phone Call: Lying Fan</a>
+        <a class="btn" href="/arch/">Data Center Architecture Lab</a>
+        <button type="button" class="btn" id="printBtn">Print Card</button>
+      </div>
+
+      <section class="panel" aria-labelledby="simTitle">
+        <h2 id="simTitle">Interactive N+1 Proof-Delay &amp; Failover Evaluator</h2>
+        <p class="muted">Test why instant failover nuisance-trips during startup ramp, and how a TON proof-delay catches a snapped belt cleanly.</p>
+        <div class="preset-row">
+          <button type="button" class="btn" data-run="1" data-dp="0.45" data-sp="0.20" data-el="15" data-del="10" data-temp="68.5">Normal Run</button>
+          <button type="button" class="btn" data-run="1" data-dp="0.06" data-sp="0.20" data-el="4" data-del="10" data-temp="70.0">Startup Ramp (4s)</button>
+          <button type="button" class="btn" data-run="1" data-dp="0.02" data-sp="0.20" data-el="12" data-del="10" data-temp="78.4">Snapped Belt (0.02 inWC)</button>
+          <button type="button" class="btn" data-run="1" data-dp="0.00" data-sp="0.20" data-el="25" data-del="10" data-temp="85.2">Overheating Hall (85°F)</button>
+        </div>
+
+        <div class="fields">
+          <div>
+            <label for="runCmd">Lead CRAH_1_Run_Cmd</label>
+            <select id="runCmd"><option value="1">1 — RUN</option><option value="0">0 — OFF</option></select>
+          </div>
+          <div>
+            <label for="dpInWc">Measured ΔP (inWC)</label>
+            <input id="dpInWc" type="number" step="0.01" min="0" value="0.45" />
+          </div>
+          <div>
+            <label for="dpSetpoint">ΔP Switch Setpoint (inWC)</label>
+            <input id="dpSetpoint" type="number" step="0.01" min="0.01" value="0.20" />
+          </div>
+          <div>
+            <label for="elapsedSec">Time Since Start / Loss (s)</label>
+            <input id="elapsedSec" type="number" step="1" min="0" value="15" />
+          </div>
+          <div>
+            <label for="proofDelaySec">TON Proof-Delay Timer (s)</label>
+            <input id="proofDelaySec" type="number" step="1" min="0" value="10" />
+          </div>
+          <div>
+            <label for="supplyTempF">Cold Aisle Temp (°F)</label>
+            <input id="supplyTempF" type="number" step="0.1" value="68.5" />
+          </div>
+          <div>
+            <label for="alarmTempF">High-Temp Alarm Limit (°F)</label>
+            <input id="alarmTempF" type="number" step="0.5" value="80.0" />
+          </div>
+        </div>
+
+        <div role="status"><span class="status-pill mono st-ok" id="statePill">AIRFLOW PROVEN — LEAD NORMAL</span></div>
+        <dl class="results mono">
+          <div><dt>CRAH_1_Airflow_OK</dt><dd id="outAirflow">1 (TRUE)</dd></div>
+          <div><dt>Airflow Proof Fault</dt><dd id="outFault">0 (OK)</dd></div>
+          <div><dt>CRAH_2_Run_Cmd (Standby)</dt><dd id="outStandby">0 (STANDBY)</dd></div>
+          <div><dt>DC_High_Temp_Alarm</dt><dd id="outAlarm">0 (NORMAL)</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel" aria-labelledby="schemTitle">
+        <h2 id="schemTitle">CRAH Airflow Sensing &amp; N+1 Failover Schematic</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="schemTitle">
+          <svg viewBox="0 0 920 280" role="img" aria-label="CRAH fan duct with LO and HI differential pressure sensing taps wired to N+1 failover ladder logic">
+            <!-- Duct & Fan -->
+            <rect x="20" y="135" width="380" height="110" rx="6" fill="#0b1018" stroke="#9fb0c6" stroke-width="2" />
+            <circle cx="210" cy="190" r="38" fill="#131b27" stroke="#38bdf8" stroke-width="2.5" />
+            <text x="210" y="195">FAN</text>
+            <text class="dim" x="95" y="195">RETURN (LO)</text>
+            <text class="dim" x="325" y="195">SUPPLY (HI)</text>
+
+            <!-- Sensing tubes to DP switch -->
+            <path d="M95 135V62H145 M325 135V62H275" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+            <rect x="145" y="28" width="130" height="68" rx="6" fill="#0b1018" stroke="#f59e0b" stroke-width="2.5" />
+            <text class="amb-t" x="210" y="58">ΔP SWITCH</text>
+            <text class="dim" x="210" y="80">CRAH_1_Airflow_OK</text>
+
+            <!-- Signal arrow to Controller -->
+            <path d="M275 62H450" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4" />
+
+            <!-- N+1 Ladder Logic Box -->
+            <rect x="450" y="22" width="450" height="236" rx="8" fill="#0b1018" stroke="#263348" stroke-width="2" />
+            <text class="amb-t" x="675" y="48">N+1 STANDBY FAILOVER LOGIC (SIMPLIFIED)</text>
+
+            <!-- Rung 0 -->
+            <line x1="472" y1="68" x2="472" y2="236" stroke="#22c55e" stroke-width="4" />
+            <line x1="878" y1="68" x2="878" y2="236" stroke="#22c55e" stroke-width="4" />
+            <path d="M472 104H525 M560 104H610 M690 104H765 M810 104H878" fill="none" stroke="#9fb0c6" stroke-width="2.5" />
+            <text class="dim" x="542" y="90">XIO Airflow_OK</text>
+            <path d="M525 90V118 M560 90V118 M522 118L563 90" stroke="#e5e7eb" stroke-width="2.5" />
+            <rect x="610" y="84" width="80" height="40" rx="4" fill="#131b27" stroke="#f59e0b" stroke-width="2" />
+            <text x="650" y="109">TON 10s</text>
+            <circle cx="788" cy="104" r="20" fill="#131b27" stroke="#22c55e" stroke-width="2.5" />
+            <text class="ok-t" x="788" y="144">CRAH_2_Run_Cmd</text>
+
+            <!-- Rung 1 -->
+            <path d="M472 198H530 M685 198H765 M810 198H878" fill="none" stroke="#9fb0c6" stroke-width="2.5" />
+            <rect x="530" y="178" width="155" height="40" rx="4" fill="#131b27" stroke="#ef4444" stroke-width="2" />
+            <text x="607" y="203">GRT Temp_F 80</text>
+            <circle cx="788" cy="198" r="20" fill="#131b27" stroke="#ef4444" stroke-width="2.5" />
+            <text class="bad-t" x="788" y="236">DC_High_Temp_Alarm</text>
+          </svg>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="cmpTitle">
+        <h2 id="cmpTitle">Fan-Proof Methods Compared: Run Bit vs. Current Switch vs. ΔP Switch</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="cmpTitle">
+          <table>
+            <caption>Use direct airflow or calibrated load proof for critical data center cooling — never rely on the PLC output bit alone.</caption>
+            <thead><tr><th scope="col">Proof Method</th><th scope="col">What It Actually Measures</th><th scope="col">False-Positive Blind Spot</th><th scope="col">Field Verdict</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">PLC Run Command</th><td>Software output request</td><td>Tripped breaker, blown fuse, open disconnect, snapped belt — bit stays 1.</td><td class="no">Never sufficient as proof</td></tr>
+              <tr><th scope="row">VFD Run Contact / Aux</th><td>Drive output stage active</td><td>Snapped belt, sheared coupling, or open local disconnect downstream.</td><td>Good start status, not airflow proof</td></tr>
+              <tr><th scope="row">Current Switch (CT)</th><td>Motor phase current</td><td>Fixed go/no-go CT stays ON from unloaded motor magnetizing current after a belt snaps.</td><td>Only catches belts if set tightly above no-load amps</td></tr>
+              <tr><th scope="row">Differential Pressure (ΔP) Switch</th><td>Static pressure across the fan</td><td>Dead-headed fan (closed fire/isolation damper or plugged filter) builds pressure with minimal flow.</td><td>Best direct belt/wheel proof; pair with supply temp ΔT</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="diagTitle">
+        <h2 id="diagTitle">4-Step Cold-Aisle Check When HMI Says RUN</h2>
+        <ol>
+          <li><b>Confirm real cooling output first:</b> check supply vs. return air temperature (ΔT) and verify whether standby CRAH units have automatically started.</li>
+          <li><b>Check the ΔP airflow proof bit and sensing tubing:</b> inspect for cracked silicone tubing, plugged static probes, or a tripped ΔP switch despite green <span class="mono">Run_Cmd</span>.</li>
+          <li><b>Compare VFD output amps against normal full-load baseline:</b> 60 Hz with abnormally low amps points to a broken belt or sheared coupling; 0.0 A points to an open local disconnect or output fault.</li>
+          <li><b>Verify mechanical air path and chilled-water valve:</b> confirm discharge dampers are open, filters are clear, and the chilled-water control valve is actually modulating open.</li>
+        </ol>
+      </section>
+
+      <section class="panel faq-panel" aria-labelledby="faqTitle">
+        <h2 id="faqTitle">Common questions</h2>
+        <dl class="faq">
+          <dt>Why isn’t a PLC run command or VFD RUN bit enough to prove CRAH airflow?</dt>
+          <dd>A run command only proves the controller requested the motor to start, and a VFD RUN bit only proves the drive is outputting frequency. If a belt snaps, a sheave slips, or a coupling shears, the motor still spins while the fan wheel stops moving air.</dd>
+          <dt>Current switch vs. differential pressure switch — which catches a broken fan belt?</dt>
+          <dd>A differential pressure (ΔP) switch directly senses pressure across the fan and drops immediately when the fan stops pushing air. A fixed go/no-go current switch can miss a broken belt because an unloaded motor still draws magnetizing current, though a tightly calibrated adjustable current switch can detect the load drop.</dd>
+          <dt>Why do you need a proof-delay timer (TON) on N+1 CRAH failover?</dt>
+          <dd>A fan wheel takes several seconds to accelerate and build static pressure across the sensing ports. Without a proof-delay timer (typically 10 to 30 seconds depending on ramp time), every normal startup looks like zero airflow and nuisance-starts the standby CRAH.</dd>
+          <dt>Can a differential pressure switch ever show pressure with almost no cooling airflow?</dt>
+          <dd>Yes. If a downstream discharge damper closes or filters completely plug, the fan can dead-head and still generate high static pressure across the wheel with very little air reaching the server cold aisle. Always verify supply/return temperature delta alongside ΔP.</dd>
+        </dl>
+      </section>
+
+      <div class="two">
+        <section class="panel" aria-labelledby="pracTitle">
+          <h2 id="pracTitle">Practice &amp; Related Guides</h2>
+          <ul>
+            <li><a href="/lab/?ex=m13_crah_failover">Lab 15: CRAH N+1 Lead/Standby Failover</a></li>
+            <li><a href="/call/?id=crah">60s Phone Call: Cold Aisle Overheating</a></li>
+            <li><a href="/arch/">Data Center Architecture Lab (2N / N+1)</a></li>
+            <li><a href="/guides/vfd-motor-reversal-and-output/">URSA-FRC-006: VFD 60 Hz &amp; Motor Reversal</a></li>
+          </ul>
+        </section>
+        <section class="panel warn" aria-labelledby="safeTitle">
+          <h2 id="safeTitle">⚠ Safety notice</h2>
+          <p>Training reference only, not a site operating procedure. Real data center BMS/EPMS failovers include site-specific startup delays, latching resets, fire/smoke damper interlocks, and EPO overrides. Always follow your facility’s SOPs, LOTO program, and equipment manuals.</p>
+        </section>
+      </div>
+      <p class="src">URSA-FRC-005 Rev A · Ursa Systems Automation · ursasystemsautomation.com/guides/crah-airflow-failover/ · Free for individual learning</p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="container">
+      <div class="cols">
+        <div><b>Train</b><a href="/lab/">Labs</a><a href="/call/">Phone Calls</a><a href="/ursa40/">Ursa 40</a><a href="/arch/">Data Center</a></div>
+        <div><b>Reference</b><a href="/guides/">Field Guides</a><a href="/tools">Field Tools</a><a href="/ursa40/summary/">Practice Summary</a></div>
+        <div><b>Business</b><a href="/teams">Teams &amp; Hiring</a><a href="/partners">Partners</a><a href="/bench/">Test Methodology</a></div>
+        <div><b>Company</b><a href="/about/">About</a><a href="/changelog/">Changelog</a><a href="/privacy/">Privacy</a><a href="/LICENSE">License</a></div>
+      </div>
+      <p class="legal">Free for individual learning. Commercial, classroom, training and hiring use is licensed separately: <a href="mailto:sl@ursasystemsautomation.com">sl@ursasystemsautomation.com</a>. Independent of, and not endorsed by, any manufacturer or standards body.</p>
+    </div>
+  </footer>
+
+  <script>
+    /* Pure logic: zero DOM access, unit-tested in tests/verify_site.py */
+    function evalCrahFailover({ runCmd, dpInWc, dpSetpoint, elapsedSec, proofDelaySec, supplyTempF, alarmTempF }) {
+      const nums = [dpInWc, dpSetpoint, elapsedSec, proofDelaySec, supplyTempF, alarmTempF];
+      if (nums.some((n) => !Number.isFinite(n)) || dpInWc < 0 || dpSetpoint <= 0 || elapsedSec < 0 || proofDelaySec < 0) {
+        return { valid: false, airflowOk: false, proofFault: false, startStandby: false, highTempAlarm: false, stateLabel: 'INVALID INPUT' };
+      }
+      const running = Boolean(runCmd);
+      const airflowOk = running && dpInWc >= dpSetpoint;
+      const proofFault = running && !airflowOk && elapsedSec >= proofDelaySec;
+      const startStandby = proofFault;
+      const highTempAlarm = supplyTempF > alarmTempF;
+      let stateLabel = 'LEAD UNIT COMMANDED OFF';
+      if (airflowOk) stateLabel = 'AIRFLOW PROVEN — LEAD NORMAL';
+      else if (running && !proofFault) stateLabel = 'STARTUP RAMP (IN PROOF DELAY)';
+      else if (proofFault) stateLabel = 'NO AIRFLOW — STANDBY CRAH_2 STARTED';
+      return { valid: true, airflowOk, proofFault, startStandby, highTempAlarm, stateLabel };
+    }
+  </script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const ids = ['runCmd', 'dpInWc', 'dpSetpoint', 'elapsedSec', 'proofDelaySec', 'supplyTempF', 'alarmTempF'];
+      const update = () => {
+        const res = evalCrahFailover({
+          runCmd: $('runCmd').value === '1',
+          dpInWc: Number($('dpInWc').value),
+          dpSetpoint: Number($('dpSetpoint').value),
+          elapsedSec: Number($('elapsedSec').value),
+          proofDelaySec: Number($('proofDelaySec').value),
+          supplyTempF: Number($('supplyTempF').value),
+          alarmTempF: Number($('alarmTempF').value)
+        });
+        const pill = $('statePill');
+        pill.textContent = res.stateLabel;
+        pill.className = 'status-pill mono ' + (!res.valid || res.proofFault || res.highTempAlarm ? 'st-bad' : res.airflowOk ? 'st-ok' : 'st-warn');
+        $('outAirflow').textContent = res.valid ? (res.airflowOk ? '1 (TRUE)' : '0 (FALSE)') : '—';
+        $('outFault').textContent = res.valid ? (res.proofFault ? '1 (TRIPPED)' : '0 (OK)') : '—';
+        $('outStandby').textContent = res.valid ? (res.startStandby ? '1 (RUNNING)' : '0 (STANDBY)') : '—';
+        $('outAlarm').textContent = res.valid ? (res.highTempAlarm ? '1 (ALARM)' : '0 (NORMAL)') : '—';
+      };
+      ids.forEach((id) => $(id).addEventListener('input', update));
+      document.querySelectorAll('.preset-row button').forEach((btn) => btn.addEventListener('click', () => {
+        const d = btn.dataset;
+        $('runCmd').value = d.run;
+        $('dpInWc').value = d.dp;
+        $('dpSetpoint').value = d.sp;
+        $('elapsedSec').value = d.el;
+        $('proofDelaySec').value = d.del;
+        $('supplyTempF').value = d.temp;
+        update();
+      }));
+      update();
+      $('printBtn').addEventListener('click', () => window.print());
+      window.addEventListener('load', () => {
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+        if (location.hash === '#print') setTimeout(() => window.print(), 300);
+      });
+    })();
+  </script>
+</body>
+</html>

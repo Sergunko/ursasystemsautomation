@@ -17,7 +17,7 @@
 | [UrsaLadder Workbench](https://ursasystemsautomation.com/lab/) | 17 PLC, VFD and wiring labs in 5 industry tracks |
 | [Data Center Architecture](https://ursasystemsautomation.com/arch/) | 3 scenarios: 2N power, chilled water, and BMS/EPMS networks |
 | [Field Calculators](https://ursasystemsautomation.com/tools) | Offline-ready 4–20 mA scaling, VFD speed/slip/DC bus and IPv4 subnet tools |
-| [Field Guides](https://ursasystemsautomation.com/guides/) | 4 field guides: VFD/LOTO, IEEE 43 / 4–20 mA, Dual-Channel Safety, Industrial Laser Marking |
+| [Field Guides](https://ursasystemsautomation.com/guides/) | 6 field guides: VFD/LOTO, IEEE 43 / 4–20 mA, Dual-Channel Safety, Industrial Laser Marking, CRAH Failover, VFD Reversal |
 | [Bench](https://ursasystemsautomation.com/bench/) | Published test methodology |
 | [Teams](https://ursasystemsautomation.com/teams) | Hiring and classroom pilots |
 | [Partners](https://ursasystemsautomation.com/partners) | Hardware reviews and media kit |

@@ -11,13 +11,15 @@
 - The Ursa 40, 40 controls faults with 22 live: https://ursasystemsautomation.com/ursa40/
 - Printable Practice Summary for The Ursa 40 (self-paced record, not a certification): https://ursasystemsautomation.com/ursa40/summary/
 - 3 field calculators + IEEE 43 reference (4–20 mA scaling, VFD/motor RPM and DC bus, IPv4 subnet): https://ursasystemsautomation.com/tools
-- 4 field guides: https://ursasystemsautomation.com/guides/
+- 6 field guides: https://ursasystemsautomation.com/guides/
 
 ## Field guides (`/guides/`)
 - URSA-FRC-001, LOTO, Live-Dead-Live & VFD DC Bus Discharge: https://ursasystemsautomation.com/guides/loto-vfd-dcbus/
 - URSA-FRC-002, IEEE 43 Motor Insulation & 4–20 mA NAMUR NE43: https://ursasystemsautomation.com/guides/ieee43-420ma/
 - URSA-FRC-003, Dual-Channel Cat-3 Safety Relay & Discrepancy: https://ursasystemsautomation.com/guides/dual-channel-safety/
 - URSA-FRC-004, Industrial Laser Marking & Panel Tagging Spec Guide (wavelength selector, ROI calculator, Class 4 safety): https://ursasystemsautomation.com/guides/industrial-laser-marking/
+- URSA-FRC-005, Data Center CRAH Airflow Proof & N+1 Failover (TON proof-delay evaluator, ΔP vs current switch): https://ursasystemsautomation.com/guides/crah-airflow-failover/
+- URSA-FRC-006, VFD 60 Hz / 0 RPM & 3-Phase Motor Reversal (L1/L2 rectifier rule, T1/T2 vs parameter, bypass & spring brake): https://ursasystemsautomation.com/guides/vfd-motor-reversal-and-output/
 
 ## Key technical values
 - IEEE 43 insulation test: 500 VDC for motor windings rated <1,000 V (including 480 V motors). Disconnect `T1/T2/T3` from the VFD first.

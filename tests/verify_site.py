@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {'.git', 'node_modules'}
-SITEMAP_COUNT = 18
+SITEMAP_COUNT = 20
 NODE_TIMEOUT = 60
 
 CANONICAL_PAGES = [
@@ -25,6 +25,8 @@ CANONICAL_PAGES = [
     'guides/loto-vfd-dcbus/index.html', 'guides/ieee43-420ma/index.html',
     'guides/dual-channel-safety/index.html',
     'guides/industrial-laser-marking/index.html',
+    'guides/crah-airflow-failover/index.html',
+    'guides/vfd-motor-reversal-and-output/index.html',
     'bench/index.html', 'about/index.html', 'privacy/index.html',
     'changelog/index.html',
 ]
@@ -297,17 +299,52 @@ def check_text_files(errors):
     require('LICENSE', ['(e)', 'classroom'], ignore_case=True)
 
 
-def check_roi(node, temp, errors):
+CRAH_PAGE = 'guides/crah-airflow-failover/index.html'
+CRAH_TESTS = r"""
+import assert from 'node:assert/strict';
+const ok = evalCrahFailover({ runCmd: true, dpInWc: 0.45, dpSetpoint: 0.2, elapsedSec: 15, proofDelaySec: 10, supplyTempF: 68.5, alarmTempF: 80 });
+assert.equal(ok.valid, true); assert.equal(ok.airflowOk, true); assert.equal(ok.startStandby, false); assert.equal(ok.highTempAlarm, false);
+const ramp = evalCrahFailover({ runCmd: true, dpInWc: 0.05, dpSetpoint: 0.2, elapsedSec: 4, proofDelaySec: 10, supplyTempF: 70, alarmTempF: 80 });
+assert.equal(ramp.airflowOk, false); assert.equal(ramp.proofFault, false); assert.equal(ramp.startStandby, false);
+const snap = evalCrahFailover({ runCmd: true, dpInWc: 0.02, dpSetpoint: 0.2, elapsedSec: 10, proofDelaySec: 10, supplyTempF: 85, alarmTempF: 80 });
+assert.equal(snap.proofFault, true); assert.equal(snap.startStandby, true); assert.equal(snap.highTempAlarm, true);
+assert.equal(evalCrahFailover({ runCmd: false, dpInWc: 0, dpSetpoint: 0.2, elapsedSec: 99, proofDelaySec: 10, supplyTempF: 70, alarmTempF: 80 }).startStandby, false);
+assert.equal(evalCrahFailover({ runCmd: true, dpInWc: -1, dpSetpoint: 0.2, elapsedSec: 5, proofDelaySec: 10, supplyTempF: 70, alarmTempF: 80 }).valid, false);
+assert.equal(evalCrahFailover({ runCmd: true, dpInWc: 0.2, dpSetpoint: 0, elapsedSec: 5, proofDelaySec: 10, supplyTempF: 70, alarmTempF: 80 }).valid, false);
+"""
+
+VFD_PAGE = 'guides/vfd-motor-reversal-and-output/index.html'
+VFD_TESTS = r"""
+import assert from 'node:assert/strict';
+const revVfd = diagnoseVfdMotor({ mode: 'vfd', outputHz: 60, outputAmps: 6, shaftState: 'reverse', brakeEnergized: true });
+assert.equal(revVfd.valid, true); assert.equal(revVfd.severity, 'warn'); assert.match(revVfd.action, /T1 and T2/);
+const revByp = diagnoseVfdMotor({ mode: 'bypass', outputHz: 60, outputAmps: 6, shaftState: 'reverse', brakeEnergized: true });
+assert.equal(revByp.valid, true); assert.match(revByp.action, /bypass/i);
+const openDisc = diagnoseVfdMotor({ mode: 'vfd', outputHz: 60, outputAmps: 0, shaftState: 'stopped', brakeEnergized: true });
+assert.equal(openDisc.severity, 'bad'); assert.match(openDisc.summary, /Open output/);
+const brake = diagnoseVfdMotor({ mode: 'vfd', outputHz: 60, outputAmps: 10, shaftState: 'stopped', brakeEnergized: false });
+assert.equal(brake.severity, 'bad'); assert.match(brake.summary, /brake/i);
+assert.equal(diagnoseVfdMotor({ mode: 'vfd', outputHz: Infinity, outputAmps: 0, shaftState: 'forward', brakeEnergized: true }).valid, false);
+"""
+
+
+def check_guide_fn(node, temp, errors, page, fn_name, test_code):
     try:
-        source = extract_function(read(ROOT / ROI_PAGE), 'calcTagRoi')
+        source = extract_function(read(ROOT / page), fn_name)
     except (OSError, ValueError) as exc:
-        errors.append(f'{ROI_PAGE}: {exc}')
+        errors.append(f'{page}: {exc}')
         return
-    script = temp / 'roi-test.mjs'
-    script.write_text(source + '\n' + ROI_TESTS, encoding='utf-8')
+    script = temp / f'{fn_name}-test.mjs'
+    script.write_text(source + '\n' + test_code, encoding='utf-8')
     problem = run_node(node, script)
     if problem:
-        errors.append(f'{ROI_PAGE}: ROI unit tests failed\n{problem}')
+        errors.append(f'{page}: {fn_name} unit tests failed\n{problem}')
+
+
+def check_roi(node, temp, errors):
+    check_guide_fn(node, temp, errors, ROI_PAGE, 'calcTagRoi', ROI_TESTS)
+    check_guide_fn(node, temp, errors, CRAH_PAGE, 'evalCrahFailover', CRAH_TESTS)
+    check_guide_fn(node, temp, errors, VFD_PAGE, 'diagnoseVfdMotor', VFD_TESTS)
 
 
 def main():
